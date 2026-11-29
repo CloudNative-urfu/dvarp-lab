@@ -43,12 +43,14 @@ def fetch(url: str) -> dict:
 
 
 def rows_by_config(base: str) -> dict[str, dict]:
-    """(config/model/role) → {metric: value}; группы моделей не схлопываются."""
+    """(config/model/role/mode) → {metric: value}; группы и режимы (#49) не схлопываются."""
     out: dict[str, dict] = {}
     for cfg in fetch(base + "/configs")["configs"]:
         for r in fetch(f"{base}/metrics/{cfg}")["results"]:
             spec = r["model_spec"]
-            key = f"{cfg}/{spec.get('name', '?')}/{spec.get('role', '')}"
+            # /metrics отдаёт config × model_spec × mode (local/remote/all, #49):
+            # без режима в ключе три строки перезаписывают друг друга.
+            key = f"{cfg}/{spec.get('name', '?')}/{spec.get('role', '')}/{r.get('mode', 'all')}"
             out.setdefault(key, {})[r["metric"]] = r["value"]
     return out
 
@@ -109,7 +111,7 @@ def map_config_metric(rows: dict[str, dict], out: Path) -> None:
                 + label(x0 + cw * i + (cw - 4) / 2, y + ch / 2, fmt(v), 12)
             )
     for i, key in enumerate(rows):
-        s.append(label(x0 + cw * i + (cw - 4) / 2, y0 - 8, "/".join(key.split("/")[-2:]), 11))
+        s.append(label(x0 + cw * i + (cw - 4) / 2, y0 - 8, "/".join(key.split("/")[-3:]), 11))
     s.append("</svg>")
     (out / "map_config_metric.svg").write_text("\n".join(s), encoding="utf-8")
 
@@ -125,7 +127,7 @@ def map_breakeven(rows: dict[str, dict], out: Path) -> None:
     for i, key in enumerate(rows):
         y = y0 + ch * i
         be = rows[key].get("break_even") or {}
-        s.append(label(x0 - 10, y + 24, key.split("/")[-2], 13, "end"))
+        s.append(label(x0 - 10, y + 24, "/".join(key.split("/")[-3:]), 13, "end"))
         ls = be.get("L_star")
         s.append(rect(x0, y, 110, ch - 4, color(ls, 0, 60, invert=True)))
         s.append(label(x0 + 55, y + 24, fmt(ls)))
@@ -148,7 +150,7 @@ def map_real_frame(rows: dict[str, dict], out: Path) -> None:
     )
     for i, key in enumerate(rows):
         y = y0 + ch * i
-        s.append(label(x0 - 10, y + 24, key.split("/")[-2], 13, "end"))
+        s.append(label(x0 - 10, y + 24, "/".join(key.split("/")[-3:]), 13, "end"))
         for j, (p_att, ls) in enumerate(sorted((rows[key].get("L_star_real") or {}).items())):
             s.append(
                 rect(x0 + j * 150, y, 140, ch - 4, color(ls, 0, 2000, invert=True))
