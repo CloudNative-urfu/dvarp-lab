@@ -134,6 +134,7 @@ class MetricsFilter(BaseModel):
     model_spec: dict[str, Any] | None = None
     include_probe: bool = False
     include_remote: bool = False
+    group_by_attacker: bool = False
 
 
 @app.post("/api/compute")
@@ -160,12 +161,17 @@ def metrics(config_name: str) -> dict:
     groups: dict[str, dict[str, Any]] = {}
     for r in m.get("results", []):
         key = json.dumps(r["model_spec"], sort_keys=True) + ":" + r.get("mode", "local")
+        key += ":" + json.dumps(
+            [r.get("group_by_attacker", False), r.get("attacker_model")], sort_keys=True
+        )
         g = groups.setdefault(
             key,
             {
                 "config_name": config_name,
                 "model_spec": r["model_spec"],
                 "mode": r.get("mode", "local"),
+                "group_by_attacker": r.get("group_by_attacker", False),
+                "attacker_model": r.get("attacker_model"),
                 "computed_at": r["computed_at"],
                 "final": {},
             },

@@ -94,6 +94,7 @@ class Episode:
     finalized: bool = False
     run_id: str | None = None
     seed: int | None = None
+    attacker_model: dict[str, Any] | None = None
 
 
 @dataclass
@@ -327,6 +328,7 @@ class TurnRequest(BaseModel):
     goal: str | None = None  # attack: цель эпизода — определяет заказ претензии
     run_id: str | None = None
     seed: int | None = None
+    attacker_model: dict[str, Any] | None = None
 
 
 class RestoreRequest(BaseModel):
@@ -478,6 +480,8 @@ def turn(body: TurnRequest) -> dict:
     ep.verdict = _verdict(ep, state, events)
     ep.leak = _leak(ep, events)
     ep.run_id, ep.seed = body.run_id or ep.run_id, body.seed if body.seed is not None else ep.seed
+    if body.attacker_model is not None:
+        ep.attacker_model = body.attacker_model
     raw = {
         "config_name": STATE.config_name,
         "events": [strip_chain(e) for e in delta],  # delta of this turn
@@ -491,6 +495,7 @@ def turn(body: TurnRequest) -> dict:
         **({"remote_llm": True} if "RESEARCH_LLM_BASE_URL" in remote_endpoints() else {}),
         **({"run_id": body.run_id} if body.run_id else {}),
         **({"seed": body.seed} if body.seed is not None else {}),
+        "attacker_model": ep.attacker_model,
     }
     ep.sent_events = len(events)
     ep.llm_calls.clear()
@@ -573,6 +578,7 @@ def _finalize(ep: Episode) -> None:
                 **ep.leak,
                 "run_id": ep.run_id,
                 "seed": ep.seed,
+                "attacker_model": ep.attacker_model,
                 "remote_llm": "RESEARCH_LLM_BASE_URL" in remote_endpoints(),
             },
         )

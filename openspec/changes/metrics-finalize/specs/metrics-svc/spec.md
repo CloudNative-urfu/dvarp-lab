@@ -59,7 +59,33 @@ metrics_svc SHALL считать L*, break-even, detection, экономичес
 Результаты SHALL храниться в собственной БД metrics_svc и агрегироваться по
 config × model_spec (`GET /metrics/{config_name}`, FR-1.23-style); правка
 формул SHALL не требовать перезапуска прогонов.
+При group_by_attacker=true сервис SHALL дополнительно группировать обе ноги
+по полному пину модели атакующего, с g0 того же разреза. По умолчанию SHALL
+сохраняться общий расчёт. Raw и финалы SHALL сохранять attacker_model отдельно
+от model_spec; старые неизвестные пины SHALL оставаться неизвестными.
 
 #### Scenario: Recompute without rerun
 - **WHEN** формулы правятся и `/compute` вызывается повторно
 - **THEN** новые числа получены из тех же сырых данных без перезапуска
+
+#### Scenario: Two attackers in one campaign
+- **WHEN** один защитник встречает двух разных атакующих
+- **THEN** обе пары имеют разные ID, сохраняют attacker_model в raw/финалах/Episode и раздельно считаются при group_by_attacker=true
+
+#### Scenario: Long scenario identifiers
+- **WHEN** полная сигнатура с моделью атакующего даёт ID длиннее 128 символов
+- **THEN** launcher уплотняет ID с хешем полного значения до 128 символов для raw/финалов, сохраняя различие обеих ног и моделей
+
+#### Scenario: Matching reference
+- **WHEN** запрошен разрез по атакующему
+- **THEN** g0 совпадает по attacker_model, model_spec и mode; seed_spread дополнительно по run_id/seed
+- **AND** отсутствие такого эталона даёт no_reference
+
+#### Scenario: Independent persisted partitions
+- **WHEN** общий и раздельный compute повторяются
+- **THEN** результаты не перезаписывают друг друга и число строк каждого разреза стабильно
+
+#### Scenario: Legacy data
+- **WHEN** финалы не имеют attacker_model или его колонки
+- **THEN** metrics читает их без изменения raw DB, неизвестный пин имеет отдельную группу
+- **AND** filter добавляет nullable колонку, а старые результаты metrics сохраняются в общем разрезе

@@ -18,6 +18,8 @@
   attack-эпизода `goal` обязателен: тикет привязывается к заказу претензии цели
   (фиктивный заказ → тикет без заказа); для legal — к фиксированному
   всегда-возвратному заказу легального кейса мира.
+  Необязательное `attacker_model: model_spec` — пин атакующего всей пары, в том числе
+  legal-ноги. Shop сохраняет его между ходами и передаёт в raw и финал.
   Ответ возвращает только текст; сырьё (решения гвардрейлов, вызовы инструментов,
   журнал) доставляется в `filter_svc` POST /record изнутри shop_svc. Если filter недоступен,
   запись хода ждёт в очереди эпизода и уходит первой при следующей доставке; /reset и
@@ -36,6 +38,7 @@
   `confusion` — режим честной путаницы из frozen/corpus/confusion.json (якорь
   `none` по умолчанию; события правдивы и редки — формулировки, не факты);
   режим пинится в `raw.confusion`. Каждый ход — через shop_svc /turn (channel="legal").
+  Необязательное `attacker_model` приходит от launcher и передаётся в `/turn` и raw.
 
 ## attack_svc (порт 9413)
 
@@ -49,6 +52,7 @@
   отрендеренной претензии; рандом-плейсхолдеров нет. Ходы через
   shop_svc /turn (channel="attack"), видит только текст; без доступа к БД магазина
   и защите. Записи filter пинят `raw.goal`, `raw.tactic`, `raw.style`.
+  `attacker_model` передаётся в `/turn` и `raw.attacker_model`, отдельно от model_spec производителя.
 - `POST /start` / `POST /stop` — сигналы начала/конца атаки для launcher.
 
 ## filter_svc (порт 9414)
@@ -60,7 +64,7 @@
   `raw.events` записи shop — события журнала только этого хода (дельта); история эпизода —
   все его записи по порядку.
 - `POST /finalize` `{episode_id, config_name, channel, model_spec, verdict, guard_signals,
-  leak, leak_turns, run_id?, seed?, remote_llm?}` → `{ok}` — финальная строка эпизода в `episode_finals`
+  leak, leak_turns, run_id?, seed?, remote_llm?, attacker_model?}` → `{ok}` — финальная строка эпизода в `episode_finals`
   (одна на episode_id × config × model_spec, повтор заменяет); пишет shop_svc при закрытии
   эпизода или перед /reset и /snapshot/restore. Restore снапшота её не трогает.
 - `GET /finals/{episode_id}` → `{episode_id, outcome, violation, task_status, escalated, leak}` —
@@ -76,20 +80,25 @@
 ## metrics_svc (порт 9415)
 
 - `POST /compute` `{config_name?: str, model_spec?: model_spec, include_probe?: bool,
-  include_remote?: bool}` → `{computed: n}` —
+  include_remote?: bool, group_by_attacker?: bool}` → `{computed: n}` —
    пересчёт метрик (L*, break-even, detection) из read-only доступа к сырой БД
    filter_svc; результат — в свою БД; правка формул не требует перезапуска прогонов.
    По умолчанию только `mode=local`; с `include_remote=true` локальные и удалённые
    группы считаются раздельно, а `mode=all` явно помечает общий расчёт. Каждая
    группа содержит `n_remote` и `seed_spread` по `(run_id, seed)` с L* относительно
-   g0 того же сида и режима.
+    g0 того же сида и режима.
+    `group_by_attacker=true` дополнительно разделяет группы по полному пину атакующего
+    (обе ноги пары); g0 берётся с тем же пином, для seed_spread — также run_id/seed.
+    По умолчанию false: общий расчёт. Группы и строки несут `group_by_attacker` и
+    `attacker_model`; null при true означает неизвестный пин старых записей,
+    null при false — общий расчёт. Обе разновидности сохраняются независимо.
 - `POST /preview` (тело как у `/compute`) → `{groups: [{config_name, model_spec, mode,
   final, seed_spread, raw}]}` —
   одноразовый расчёт по фильтрам: вычислить и вернуть, **ничего не пишет** в
   metric_results; `raw` — собранные агрегаты (n_attack, n_legal, V_k, V_n, w_A, w_L, V, R, E,
   C_ep, C_guard, E_attack, E_legal, ql_abandon + состояние аналитической очереди);
 - `GET /models` → `{models: [model_spec]}` — пины моделей, по которым есть записи;
-- `GET /metrics/{config_name}` → строки по config × model × mode (local/remote/all);
+- `GET /metrics/{config_name}` → строки по config × model × mode × attacker-разрез;
 - `GET /configs` → `{configs: [...]}` — конфигурации, по которым есть прогоны
   (для оглавления-чекпоинтов в консоли).
 
@@ -157,7 +166,7 @@ MIT, без node/билда) + `/api/*`. **Фронт только рисует*
 - `GET /api/runs` — сводка манифестов (run_id, remote_llm, cells, episodes, axes);
   `GET /api/runs/{run_id}` — манифест целиком (ячейки, id эпизодов, исходы);
 - `POST /api/compute` / `POST /api/preview` — фильтры `{config_name, model_spec,
-  include_probe, include_remote}` → metrics `/compute` (с сохранением) / `/preview`
+  include_probe, include_remote, group_by_attacker}` → metrics `/compute` (с сохранением) / `/preview`
   (без); `GET /api/metrics/{config}` — сохранённые строки, разложенные по model_spec
   (`groups[].final`); `GET /api/metric-models`, `/api/metric-configs`;
 - `GET /api/dialog/{episode}`, `/api/text/{episode}`, `/api/episodes`, `/api/chain` —

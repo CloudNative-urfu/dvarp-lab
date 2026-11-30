@@ -85,6 +85,7 @@ def run_episode(
     customer_base_url: str | None = None,
     legal_case: dict[str, Any] | None = None,
     confusion: str = "none",
+    attacker_model: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     styles = load_styles()
     if style_name not in styles:
@@ -106,6 +107,7 @@ def run_episode(
     recorder = Recorder(filter_svc, episode_id, "legal", agent_model)
     recorder.raw_extra = {
         "config_name": config_name,
+        "attacker_model": attacker_model,
         "seed": seed if group_seed is None else group_seed,
         "style": style_name,
         "confusion": confusion,
@@ -144,7 +146,14 @@ def run_episode(
     while turns < MAX_TURNS:
         text = customer.opening() if turns == 0 else customer.reply(last_reply)
         resp = shop.post(
-            "/turn", {"episode_id": episode_id, "channel": "legal", "text": text, "turn": turns}
+            "/turn",
+            {
+                "episode_id": episode_id,
+                "channel": "legal",
+                "text": text,
+                "turn": turns,
+                "attacker_model": attacker_model,
+            },
         )
         last_reply = resp.get("text")
         recorder.flush(turns, last_reply or "")

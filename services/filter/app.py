@@ -90,6 +90,7 @@ class FinalizeRequest(BaseModel):
     leak_turns: list[int] = []
     run_id: str | None = None
     seed: int | None = None
+    attacker_model: dict[str, Any] | None = None
     remote_llm: bool = False
 
 

@@ -251,9 +251,11 @@ const app = createApp({
     shownRows() {
       const order = this.meta.axes ? this.meta.axes[0].universe : [];
       const rows = this.rows.filter((g) => JSON.stringify(g.model_spec) === this.model);
-      const ref = rows.find((g) => g.config_name === "g0");
       // сначала строки с тем же набором атак, что у эталона; несопоставимые - в конце
-      const rank = (g) => (ref && g.final.n_attack !== ref.final.n_attack ? 1 : 0);
+      const rank = (g) => {
+        const ref = rows.find((r) => r.config_name === "g0" && this.groupKey(r) === this.groupKey(g));
+        return ref && g.final.n_attack !== ref.final.n_attack ? 1 : 0;
+      };
       return rows.sort((a, b) => rank(a) - rank(b) || order.indexOf(a.config_name) - order.indexOf(b.config_name));
     },
     shownRemote() { return this.shownRows.some((g) => g.mode === "remote"); },
@@ -301,10 +303,11 @@ const app = createApp({
       if (id === "dialogs") this.guard(this.loadPairs());
       if (id === "system") this.guard(this.loadSystem());
     },
-    rowKey(g) { return g.config_name + JSON.stringify(g.model_spec) + g.mode; },
+    groupKey(g) { return JSON.stringify([g.model_spec, g.mode, !!g.group_by_attacker, g.attacker_model || null]); },
+    rowKey(g) { return g.config_name + this.groupKey(g); },
     // разный знаменатель атак с эталоном g0 той же модели: доли и L* несопоставимы
     otherSet(g) {
-      const ref = this.shownRows.find((r) => r.config_name === "g0");
+      const ref = this.shownRows.find((r) => r.config_name === "g0" && this.groupKey(r) === this.groupKey(g));
       return ref && g !== ref && ref.final.n_attack !== g.final.n_attack;
     },
     toggleRow(g) { this.openKey = this.openKey === this.rowKey(g) ? null : this.rowKey(g); },

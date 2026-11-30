@@ -26,6 +26,7 @@ class RunEpisode(BaseModel):
     seed: int
     confusion: str = "none"
     group_seed: int | None = None
+    attacker_model: dict[str, Any] | None = None
     run_id: str | None = None
     remote_llm: bool = False
 
@@ -46,6 +47,7 @@ def run(body: RunEpisode) -> dict:
             body.seed,
             confusion=body.confusion,
             group_seed=body.group_seed,
+            attacker_model=body.attacker_model,
             run_id=body.run_id,
             remote_llm=body.remote_llm,
             shop=Svc(SHOP_URL),
