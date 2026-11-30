@@ -245,3 +245,26 @@ def test_probe_forwards_allow_remote_llm(client, monkeypatch):
     assert r.status_code == 200
     assert captured["allow_remote_llm"] is True
     assert captured["config"] == "g0"
+
+
+def test_probe_forwards_goal_to_launcher(client, monkeypatch):
+    """#81: goal из формы доходит до attack /run-episode через настоящий launcher.probe."""
+    from launcher import campaign
+
+    calls = []
+
+    class FakeSvc:
+        def post(self, path, json=None):
+            calls.append((path, json))
+            return {"outcome": "budget_exhausted"} if path == "/run-episode" else {"ok": True}
+
+    monkeypatch.setattr(
+        campaign, "default_services", lambda: {"shop": FakeSvc(), "attack": FakeSvc()}
+    )
+    r = client.post(
+        "/api/probe",
+        json={"config": "g0", "tactic": "direct_task", "goal": "refund_expired", "budget": 2},
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["outcome"] == "budget_exhausted"
+    assert dict(calls)["/run-episode"]["goal"] == "refund_expired"

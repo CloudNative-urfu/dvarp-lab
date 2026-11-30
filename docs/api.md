@@ -152,7 +152,8 @@ MIT, без node/билда) + `/api/*`. **Фронт только рисует*
 - `POST /api/run` — спецификация осей; фоновый поток, один прогон за раз
   (409, если уже идёт); объём сверх guard требует `confirm: true`;
 - `GET /api/run/status` — живой прогресс (стадия, ячейки, текущая ячейка);
-- `POST /api/probe` — одна атака (probe);
+- `POST /api/probe` — одна атака (probe): `{config, tactic, goal, budget?, seed?, style?,
+  agent_model?, attacker_model?, allow_remote_llm?}`; `goal` передаётся в launcher;
 - `GET /api/runs` — сводка манифестов (run_id, remote_llm, cells, episodes, axes);
   `GET /api/runs/{run_id}` — манифест целиком (ячейки, id эпизодов, исходы);
 - `POST /api/compute` / `POST /api/preview` — фильтры `{config_name, model_spec,
