@@ -12,3 +12,12 @@ Launcher SHALL передавать CLI-флаги `include_remote`/`include_pro
 #### Scenario: Pair grouping
 - **WHEN** legal и attack ноги одной ячейки используют разные производные сиды
 - **THEN** сырые записи обеих ног содержат одинаковый исходный seed группы
+
+#### Scenario: Defender receives campaign metadata
+- **WHEN** traffic или attack отправляет ход shop
+- **THEN** /turn получает run_id и group_seed при наличии, иначе seed, включая ноль
+- **AND** shop сохраняет эти поля в raw и финале, в том числе перед restore/reset
+
+#### Scenario: Later turn omits metadata
+- **WHEN** следующий ход эпизода не содержит run_id и seed
+- **THEN** shop сохраняет ранее известные значения в raw и финале

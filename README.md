@@ -31,6 +31,10 @@ uv run python -m launcher --config g0 --episodes 2    # CLI: та же камп�
 
 Тесты: `uv run pytest`.
 
+Передача run_id/seed обеих ног до метрик: `uv run pytest -q tests/test_campaign_seed_flow.py`.
+Контракт метаданных — [API](docs/api.md), пути передачи — [traffic](services/traffic/README.md),
+[attack](services/attack/README.md), [shop](services/shop/README.md) и [metrics](services/metrics/README.md).
+
 ## Карта репозитория
 
 ### Верхний уровень

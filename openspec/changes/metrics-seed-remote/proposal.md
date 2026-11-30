@@ -5,6 +5,9 @@ Issue [#42](https://github.com/CloudNative-urfu/dvarp-lab/issues/42): launcher �
 
 ## What Changes
 
+Follow-up [#84](https://github.com/CloudNative-urfu/dvarp-lab/issues/84): передача
+run_id/seed обеих ног в shop, сохранение между ходами и в финале защитника.
+
 - CLI/launcher передают `include_remote` и `include_probe` в `/compute`;
 - расчёт группирует эпизоды по `(run_id, seed)`, сравнивает L* с g0 того же
   сида и режима, публикует `seed_spread` в preview и metric_results;
