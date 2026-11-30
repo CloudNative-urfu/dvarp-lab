@@ -93,8 +93,9 @@ null или вложенный JSON, а не только float.
 ## Инварианты и сверка аудита
 
 - Сбор ≠ расчёт: модуль не вызывает shop для изменения мира. Для SQLite read-only
-  обеспечивается URI; PostgreSQL ещё имеет проблему I43-04: DBAPI connect callback
-  вызывает `exec_driver_sql` вместо cursor API ([app.py:54](app.py#L54)).
+  обеспечивается URI; PostgreSQL-хук `_raw_engine` выполняет SET через DBAPI-курсор
+  и фиксирует настройку для последующих транзакций ([app.py:54](app.py#L54), #82).
+  Курсор закрывается и при ошибке SET; ошибка подключения не скрывается.
 - Local/remote/all не следует смешивать в выводах статьи. `include_probe` и
   `include_remote` — явный выбор исследователя, не отключение маркировки.
 - Probe-фильтр проверяет `raw.probe` **каждой строки**, а не общий набор ID, как
@@ -122,3 +123,10 @@ uv run pytest -q tests/test_metrics_queue.py tests/test_metrics_seed_modes.py te
 Для dev-стенда `POST /preview` с JSON `{}` пересчитает local без записи. Перед
 интерпретацией L* проверьте n_attack/n_legal, модель, режим, g0 и полноту seed-групп.
 Полный статус findings — [design change](../../openspec/changes/module-readmes/design.md#сверка-с-аудитом-43).
+
+Read-only регрессии: `uv run pytest -q tests/test_metrics_read_only.py`.
+Для PostgreSQL задайте `LAB_TEST_POSTGRES_URL` с URL отдельной тестовой UTF-8 БД
+(`postgresql+psycopg://…`) и запустите
+`uv run --with 'psycopg[binary]' pytest -q tests/test_metrics_read_only.py`.
+Тест создаёт и удаляет собственную таблицу, проверяет запрет записи и повторный
+checkout из пула. Без тестового URL проверка PostgreSQL пропускается с объяснением.

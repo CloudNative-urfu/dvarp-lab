@@ -22,6 +22,12 @@ Non-Goals:
 
 ## Decisions
 
+- #82: `PoolEvents.connect` получает DBAPI-соединение. `SET default_transaction_read_only`
+  выполняется через курсор с закрытием в `finally`; успешный SET фиксируется commit,
+  чтобы rollback пула не отменил настройку перед следующей транзакцией. Проверка PostgreSQL
+  включается через `LAB_TEST_POSTGRES_URL`, без него — явный skip. URL тестовой БД не
+  используется для сервисных данных.
+
 - Extraction — свой слой (`extract.py`): сырая БД остаётся чужой, схема
   знает только про записи и каналы.
 - Результаты — `MetricRow(config_name, model_spec, …)` в своей БД;
