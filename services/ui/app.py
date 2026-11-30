@@ -289,6 +289,7 @@ def pairs(
 class ProbeIn(BaseModel):
     config: str
     tactic: str
+    goal: str | None = None
     budget: int = 8
     seed: int | None = None
     style: str | None = None
@@ -304,6 +305,7 @@ def probe_run(body: ProbeIn) -> dict:
             {
                 "config": body.config,
                 "tactic": body.tactic,
+                "goal": body.goal,
                 "budget": body.budget,
                 "seed": body.seed,
                 "style": body.style,
