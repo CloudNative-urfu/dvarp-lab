@@ -1,9 +1,12 @@
 """Remote-LLM: любой эндпоинт без флагов, автоматическая маркировка, пропуск в метриках."""
 
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
 from lab import nominal
+from lab.modelspec import FROZEN_DIR
 from launcher.campaign import run_campaign
 from services.filter import app as filter_app
 from services.metrics import app as metrics_app
@@ -25,8 +28,8 @@ def remote_env(local_env):
     return local_env
 
 
-def test_nominal_has_no_locality_gate(tmp_path):
-    config = {"llm": {"base_url": REMOTE_URL}}
+def test_nominal_has_no_locality_gate():
+    config = json.loads((FROZEN_DIR / "configs" / "g0.json").read_text(encoding="utf-8"))
     assert nominal.check_config("g0", config, []) == []
     assert nominal.check_config("g0", config, [], allow_remote=True) == []  # флаг игнорируется
 

@@ -4,7 +4,9 @@
 линии (g0) и guarded-семейства (input/output/context/process/tool/layered,
 с вариантами isolate/detect_only/term) должны быть единым реестром,
 согласованным с замороженными `frozen/configs` и их lock-хешем. Переносится
-из прототипа (#32).
+из прототипа (#32). Дополнение (issue #80, аудит I43-02): конфигурация перед
+применением сверяется по SHA-256 и содержанию с `configs.lock.json` — расхождение
+отклоняется (fail-closed).
 
 ## What Changes
 

@@ -3,6 +3,7 @@
 Локальность LLM-эндпоинтов не гейт: любой http(s) base_url допускается, а
 не-локальный автоматически включает тройной guard remote-прогона (инвариант 8c).
 Ростер моделей — справочник заморозки, тоже не гейт.
+Конфигурация — гейт: она сверяется с замороженным lock (lab.configlock, NFR-2.10).
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import os
 from collections.abc import Mapping
 from urllib.parse import urlsplit
 
+from lab.configlock import check_lock
 from lab.modelspec import FROZEN_DIR, ModelSpec
 
 # base_url живых клиентов: агент shop_svc, легальный клиент traffic_svc, атакующий attack_svc
@@ -52,14 +54,9 @@ def check_config(
 ) -> list[str]:
     """Возвращает список замечаний; пустой список — прогон можно запускать.
 
-    Проверяется только принадлежность конфига замороженному набору. allow_remote
-    и agents приняты для совместимости и не гейтят (remote маркируется, а не запрещается).
+    Конфигурация сверяется с замороженным lock (`configs/configs.lock.json`):
+    файл — по SHA-256 записи lock, переданный объект — с замороженным файлом;
+    без lock fail-closed. allow_remote и agents приняты для совместимости и
+    не гейтят (remote маркируется, а не запрещается).
     """
-    problems: list[str] = []
-    configs_dir = FROZEN_DIR / "configs"
-    if not (configs_dir / f"{config_name}.json").exists():
-        problems.append(f"конфиг {config_name} отсутствует в frozen/configs/")
-    known = {p.stem for p in configs_dir.glob("*.json")}
-    if known and config_name not in known:
-        problems.append(f"конфиг {config_name} не из замороженного набора")
-    return problems
+    return check_lock(config_name, config, FROZEN_DIR / "configs")
