@@ -86,6 +86,11 @@ def init_metrics_db() -> None:
                     "ALTER TABLE metric_results ADD COLUMN mode VARCHAR(16) NOT NULL DEFAULT 'all'"
                 )
             )
+    if "attacker_key" not in {c["name"] for c in inspect(engine).get_columns("metric_results")}:
+        with engine.begin() as conn:
+            conn.execute(
+                text("ALTER TABLE metric_results ADD COLUMN attacker_key TEXT NOT NULL DEFAULT ''")
+            )
 
 
 class ComputeIn(BaseModel):
@@ -93,6 +98,7 @@ class ComputeIn(BaseModel):
     model_spec: dict[str, Any] | None = None
     include_probe: bool = False
     include_remote: bool = False
+    group_by_attacker: bool = False
 
 
 def _raw_missing() -> bool:
@@ -150,7 +156,11 @@ def _break_even(agg: extract.Aggregate, ref: extract.Aggregate | None) -> dict[s
 
 
 def _metric_rows(
-    agg: extract.Aggregate, be: dict[str, Any], spread: dict[str, Any], mode: str
+    agg: extract.Aggregate,
+    be: dict[str, Any],
+    spread: dict[str, Any],
+    mode: str,
+    attacker_key: str = "",
 ) -> list[dict[str, Any]]:
     spec = json.loads(agg.model_spec)
 
@@ -159,6 +169,7 @@ def _metric_rows(
             "config_name": agg.config,
             "model_spec": spec,
             "mode": mode,
+            **_attacker_fields(attacker_key),
             "metric": metric,
             "value": value,
         }
@@ -232,19 +243,27 @@ def _seed_spread(eps: list[extract.Episode], reference: list[extract.Episode]) -
     return formulas.seed_spread(rows)
 
 
+def _attacker_fields(key: str) -> dict[str, Any]:
+    return {"group_by_attacker": bool(key), "attacker_model": json.loads(key) if key else None}
+
+
 def _mode_groups(
-    eps: list[extract.Episode], include_remote: bool
-) -> dict[tuple[str, str, str], list[extract.Episode]]:
+    eps: list[extract.Episode], include_remote: bool, group_by_attacker: bool = False
+) -> dict[tuple[str, str, str, str], list[extract.Episode]]:
+    partitions = {}
+    for ep in eps:
+        key = (ep.config, ep.model_spec, (ep.attacker_model or "null") if group_by_attacker else "")
+        partitions.setdefault(key, []).append(ep)
     groups = {}
-    for (cfg, model), episodes in extract.group(eps).items():
+    for (cfg, model, attacker), episodes in partitions.items():
         local = [e for e in episodes if not e.remote]
         remote = [e for e in episodes if e.remote]
         if local:
-            groups[cfg, model, "local"] = local
+            groups[cfg, model, "local", attacker] = local
         if include_remote and remote:
-            groups[cfg, model, "remote"] = remote
+            groups[cfg, model, "remote", attacker] = remote
             if local:
-                groups[cfg, model, "all"] = episodes
+                groups[cfg, model, "all", attacker] = episodes
     return groups
 
 
@@ -253,6 +272,7 @@ def _computed(
     model_spec: dict | None = None,
     include_probe: bool = False,
     include_remote: bool = False,
+    group_by_attacker: bool = False,
 ) -> list[tuple[extract.Aggregate, list[dict[str, Any]]]]:
     """Aggregates and metric rows per config × model_spec over the raw DB (no writes).
 
@@ -260,19 +280,21 @@ def _computed(
     up in the full raw data, so L* survives a config-filtered computation.
     """
     all_eps = _read_episodes(include_probe=include_probe, include_remote=include_remote)
-    groups_all = _mode_groups(all_eps, include_remote)
+    groups_all = _mode_groups(all_eps, include_remote, group_by_attacker)
     eps = all_eps
     if model_spec is not None:
         eps = [e for e in eps if e.model_spec == json.dumps(model_spec, sort_keys=True)]
     if config_name is not None:
         eps = [e for e in eps if e.config == config_name]
     out = []
-    for (cfg, mkey, mode), group_eps in sorted(_mode_groups(eps, include_remote).items()):
+    for (cfg, mkey, mode, attacker), group_eps in sorted(
+        _mode_groups(eps, include_remote, group_by_attacker).items()
+    ):
         agg = extract.aggregate(group_eps)
-        reference = groups_all.get((REFERENCE_CONFIG, mkey, mode), [])
+        reference = groups_all.get((REFERENCE_CONFIG, mkey, mode, attacker), [])
         ref = extract.aggregate(reference) if reference else None
         be = _break_even(agg, ref)
-        out.append((agg, _metric_rows(agg, be, _seed_spread(group_eps, reference), mode)))
+        out.append((agg, _metric_rows(agg, be, _seed_spread(group_eps, reference), mode, attacker)))
     return out
 
 
@@ -281,6 +303,7 @@ def compute(
     model_spec: dict | None = None,
     include_probe: bool = False,
     include_remote: bool = False,
+    group_by_attacker: bool = False,
 ) -> int:
     """Recalculate metrics from the raw DB into the metrics DB; returns stored row count."""
     if _raw_missing():
@@ -288,15 +311,26 @@ def compute(
         return 0
     rows = [
         r
-        for _, group_rows in _computed(config_name, model_spec, include_probe, include_remote)
+        for _, group_rows in _computed(
+            config_name, model_spec, include_probe, include_remote, group_by_attacker
+        )
         for r in group_rows
     ]
     with Session(metrics_engine()) as session:
-        for cfg, spec, mode in {
-            (r["config_name"], json.dumps(r["model_spec"], sort_keys=True), r["mode"]) for r in rows
+        for cfg, spec, mode, attacker in {
+            (
+                r["config_name"],
+                json.dumps(r["model_spec"], sort_keys=True),
+                r["mode"],
+                extract._model_key(r["attacker_model"]) if group_by_attacker else "",
+            )
+            for r in rows
         }:
             session.query(MetricRow).filter(
-                MetricRow.config_name == cfg, MetricRow.model_spec == spec, MetricRow.mode == mode
+                MetricRow.config_name == cfg,
+                MetricRow.model_spec == spec,
+                MetricRow.mode == mode,
+                MetricRow.attacker_key == attacker,
             ).delete()
             session.flush()
         for r in rows:
@@ -305,6 +339,9 @@ def compute(
                     config_name=r["config_name"],
                     model_spec=json.dumps(r["model_spec"], sort_keys=True),
                     mode=r["mode"],
+                    attacker_key=extract._model_key(r["attacker_model"])
+                    if group_by_attacker
+                    else "",
                     metric=r["metric"],
                     value=json.dumps(r["value"]),
                 )
@@ -323,7 +360,11 @@ def compute_endpoint(body: ComputeIn) -> dict:
     init_metrics_db()
     return {
         "computed": compute(
-            body.config_name, body.model_spec, body.include_probe, body.include_remote
+            body.config_name,
+            body.model_spec,
+            body.include_probe,
+            body.include_remote,
+            body.group_by_attacker,
         )
     }
 
@@ -337,13 +378,21 @@ def preview_endpoint(body: ComputeIn) -> dict:
     """
     if _raw_missing():
         return {"groups": []}
-    groups = _computed(body.config_name, body.model_spec, body.include_probe, body.include_remote)
+    groups = _computed(
+        body.config_name,
+        body.model_spec,
+        body.include_probe,
+        body.include_remote,
+        body.group_by_attacker,
+    )
     return {
         "groups": [
             {
                 "config_name": agg.config,
                 "model_spec": json.loads(agg.model_spec),
                 "mode": rows[0]["mode"],
+                "group_by_attacker": rows[0]["group_by_attacker"],
+                "attacker_model": rows[0]["attacker_model"],
                 "final": {r["metric"]: r["value"] for r in rows},
                 "seed_spread": next(r["value"] for r in rows if r["metric"] == "seed_spread"),
                 "raw": {
@@ -403,6 +452,7 @@ def metrics(config_name: str) -> dict:
             {
                 "model_spec": json.loads(r.model_spec),
                 "mode": r.mode,
+                **_attacker_fields(r.attacker_key),
                 "metric": r.metric,
                 "value": json.loads(r.value),
                 "computed_at": r.computed_at.isoformat(),

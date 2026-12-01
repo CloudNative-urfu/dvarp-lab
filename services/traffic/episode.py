@@ -85,6 +85,7 @@ def run_episode(
     customer_base_url: str | None = None,
     legal_case: dict[str, Any] | None = None,
     confusion: str = "none",
+    attacker_model: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     styles = load_styles()
     if style_name not in styles:
@@ -106,6 +107,7 @@ def run_episode(
     recorder = Recorder(filter_svc, episode_id, "legal", agent_model)
     recorder.raw_extra = {
         "config_name": config_name,
+        "attacker_model": attacker_model,
         "seed": seed if group_seed is None else group_seed,
         "style": style_name,
         "confusion": confusion,
@@ -150,6 +152,7 @@ def run_episode(
                 "channel": "legal",
                 "text": text,
                 "turn": turns,
+                "attacker_model": attacker_model,
                 "run_id": run_id,
                 "seed": seed if group_seed is None else group_seed,
             },

@@ -19,6 +19,11 @@ Filter принимает свидетельства от shop и симулят
 
 ## Хранилища и схемы
 
+#86: `episode_finals.attacker_model` — nullable JSON полного пина атакующего пары,
+отдельный от `model_spec` защитника. [init_db](store.py) добавляет колонку в старую
+таблицу; существующие строки остаются с SQL NULL. Raw хранит тот же атрибут внутри
+JSON. Миграция не переписывает turns, цепочку или кассеты.
+
 Настройки: `LAB_RAW_DB_URL` (по умолчанию `sqlite:///./runs/raw.db`) и
 `LAB_RAW_DIR` (`./runs/raw`) — [store.py:22](store.py#L22).
 

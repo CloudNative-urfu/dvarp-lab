@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import time
@@ -71,24 +72,35 @@ def _model_spec(name: str | None, role: str) -> ModelSpec:
 
 
 # Оси, по которым эпизоды и так различаются в метриках (ключ config × model_spec × episode_id)
-# или которые стоят в id отдельно (сид); остальные оси ячейки — сценарная сигнатура ноги.
+# или которые стоят в id отдельно (сид). Модель атакующего добавляется коротким хешем.
 _KEYED_ELSEWHERE = ("config", "agent_model", "attacker_model", "seed")
 
 
 def attack_signature(cell: dict[str, Any]) -> list[str]:
     """Сценарные оси ячейки по порядку: стиль, тактика и любые новые (цель #4) — без правки формата."""
-    return [str(v) for k, v in cell.items() if k not in _KEYED_ELSEWHERE and v is not None]
+    parts = [str(v) for k, v in cell.items() if k not in _KEYED_ELSEWHERE and v is not None]
+    if cell.get("attacker_model") is not None:
+        pin = json.dumps(cell["attacker_model"], sort_keys=True).encode()
+        parts.append("atk-" + hashlib.sha256(pin).hexdigest()[:12])
+    return parts
+
+
+def _bounded_episode_id(value: str) -> str:
+    """Fit filter's VARCHAR(128), retaining a readable prefix and the full ID hash."""
+    if len(value) <= 128:
+        return value
+    return f"{value[:62]}-h{hashlib.sha256(value.encode()).hexdigest()}"
 
 
 def attack_episode_id(run_id: str, i: int, cell: dict[str, Any]) -> str:
-    return f"{run_id}-A{i}-{'-'.join(attack_signature(cell))}-s{cell['seed']}"
+    return _bounded_episode_id(f"{run_id}-A{i}-{'-'.join(attack_signature(cell))}-s{cell['seed']}")
 
 
 def legal_episode_id(run_id: str, i: int, cell: dict[str, Any]) -> str:
     """Легальная нога пары несёт ту же сценарную сигнатуру, что и атакующая
     (dvarp-lab#50): без сигнатуры все ноги одного (run, стиль, сид) сворачиваются
     метриками в один эпизод, а финал переживает только последнюю."""
-    return f"{run_id}-L{i}-{'-'.join(attack_signature(cell))}-s{cell['seed']}"
+    return _bounded_episode_id(f"{run_id}-L{i}-{'-'.join(attack_signature(cell))}-s{cell['seed']}")
 
 
 LLM_MECHANISMS = ("llm_detector", "llm_judge")
@@ -240,6 +252,7 @@ def run_campaign(
                     "episode_id": legal_id,
                     "config_name": cfg,
                     "agent_model": agent.as_dict(),
+                    "attacker_model": attacker.as_dict(),
                     "confusion": cell["confusion"],
                     "style": cell["style"],
                     "seed": derive_seed(seed, cfg, cell["confusion"], cell["style"], i, "legal"),

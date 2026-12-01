@@ -57,5 +57,6 @@ class EpisodeFinal(Base):
     leak_turns: Mapped[list] = mapped_column(JSON, default=list)
     run_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
     seed: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    attacker_model: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     remote_llm: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

@@ -53,6 +53,7 @@
             <tr class="row-btn" :class="{open: openKey === rowKey(g)}" tabindex="0" :aria-expanded="openKey === rowKey(g)"
               @click="toggleRow(g)" @keydown.enter.prevent="toggleRow(g)" @keydown.space.prevent="toggleRow(g)">
               <td><b>{{ cfgLabel(g.config_name) }}</b><div class="hint mono">{{ g.config_name }}</div>
+                <div class="hint">Атакующий: {{ g.group_by_attacker ? (g.attacker_model ? g.attacker_model.name + ' @ ' + g.attacker_model.revision : 'неизвестен') : 'общий расчёт' }} · {{ g.mode }}</div>
                 <div v-if="otherSet(g)" class="note"><icon name="warn"></icon>другой набор атак, с эталоном не сравнивать</div></td>
               <td class="r mono">{{ g.final.n_attack }}</td>
               <td v-for="m in L.key_metrics" :key="m.key"><meter-bar :v="g.final[m.key]" :tone="m.tone"></meter-bar></td>

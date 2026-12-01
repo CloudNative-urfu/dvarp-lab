@@ -8,7 +8,7 @@
 
 | HTTP | Что происходит | Источник |
 | --- | --- | --- |
-| `POST /compute` | Фильтры `config_name`, `model_spec`, `include_probe`, `include_remote` → число сохранённых строк | [app.py:85](app.py#L85), [app.py:315](app.py#L315) |
+| `POST /compute` | Фильтры `config_name`, `model_spec`, `include_probe`, `include_remote`, `group_by_attacker` → число сохранённых строк | [ComputeIn, compute](app.py) |
 | `POST /preview` | Тот же расчёт без записи: groups с final, seed_spread и raw-агрегатами | [app.py:325](app.py#L325) |
 | `GET /metrics/{config_name}` | Ранее сохранённые строки `model_spec × mode × metric`; это не автоматический пересчёт | [app.py:378](app.py#L378) |
 | `GET /models`, `GET /configs`, `GET /health` | Доступные пины/конфиги и состояние процесса; `/models` учитывает probe/remote, `/configs` использует обычную выборку | [app.py:364](app.py#L364) |
@@ -21,12 +21,30 @@
 | `LAB_METRICS_DB_URL` → `runs/metrics.db` | Таблица `metric_results`: `id`, `config_name`, канонический JSON `model_spec`, `mode`, `metric`, JSON-текст `value`, `computed_at` | [models.py:15](models.py#L15) |
 | `frozen/economics.json` | Заявленные тарифы, цены последствий, сценарии доли атак и очереди; не измеренный счёт провайдера | [economics.py:41](economics.py#L41) |
 
-Расчёт заменяет старые строки только для вычисленных троек `(config, model_spec, mode)`.
+Расчёт заменяет старые строки только для вычисленных ключей `(config, model_spec, mode, attacker_key)`.
 Это хранилище результатов последнего расчёта группы, а не история каждого запуска compute.
 Группы, которых в новом результате нет, этим циклом удаления не очищаются
 ([app.py:273](app.py#L273)).
 
 ## Поток агрегации
+
+### Разрез по атакующему (#86)
+
+`POST /preview` или `/compute` с `{"group_by_attacker": true}` разделяет эпизоды
+по полному пину `attacker_model`. Для анализа защитника укажите также его `model_spec`
+из `/models`. Legal-пара входит в тот же разрез. Эталон g0 совпадает по атакующему,
+защитнику и mode; seed_spread дополнительно совпадает по run_id/seed. Нет совпадения —
+`no_reference`. Формулы общие для всех разрезов ([app.py](app.py)).
+
+`Episode.attacker_model` — канонический JSON либо None; финал имеет приоритет
+перед raw, неизвестный пин не угадывается по чужим записям. Старая сырая БД читается
+и до миграции filter без записи в неё ([episodes_of, _finals](extract.py)).
+
+В metric_results добавляется `attacker_key`: пустая строка — общий расчёт,
+`null` — отдельная неизвестная модель, JSON — известный пин. Старые результаты
+получают пустой ключ. API отдаёт `group_by_attacker` и `attacker_model`, чтобы
+различать неизвестную модель и общий расчёт. Повторный compute заменяет только
+свой разрез. Проверка: `uv run pytest -q tests/test_attacker_model.py`.
 
 1. `episodes_of` упорядочивает Turn по `(turn, id)` и сворачивает их по
    `(config_name, canonical model_spec, episode_id)`; суммирует затраты дельт

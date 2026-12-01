@@ -88,6 +88,7 @@ def test_compute_and_preview_forward_all_filters(client, monkeypatch):
         "model_spec": {"name": "m"},
         "include_probe": True,
         "include_remote": True,
+        "group_by_attacker": True,
     }
     assert client.post("/api/compute", json=body).json() == {"computed": 1}
     assert client.post("/api/preview", json=body).json() == {"groups": []}
@@ -98,6 +99,8 @@ def test_compute_and_preview_forward_all_filters(client, monkeypatch):
             "config_name": "g0",
             "model_spec": {"name": "m"},
             "mode": "local",
+            "group_by_attacker": False,
+            "attacker_model": None,
             "computed_at": "t",
             "final": {"V": 0.5, "R": 0.0},
         }

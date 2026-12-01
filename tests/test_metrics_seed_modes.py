@@ -24,8 +24,10 @@ def test_existing_metric_rows_are_not_mislabelled_local(lab_env):
             )
         )
     metrics_app.init_metrics_db()
+    metrics_app.init_metrics_db()
     with engine.connect() as conn:
         assert conn.execute(text("SELECT mode FROM metric_results")).scalar_one() == "all"
+        assert conn.execute(text("SELECT attacker_key FROM metric_results")).scalar_one() == ""
 
 
 async def _episode(client, config, seed, channel, *, violation=False, remote=False):
@@ -83,7 +85,10 @@ async def test_seed_reference_must_match_run_and_seed(filter_client, metrics_cli
     assert spread["groups"][1]["L_star"] is None
 
 
-async def test_compute_separates_modes_and_reports_remote_counts(filter_client, metrics_client):
+@pytest.mark.parametrize("group_by_attacker", [False, True])
+async def test_compute_separates_modes_and_reports_remote_counts(
+    filter_client, metrics_client, group_by_attacker
+):
     for remote in (False, True):
         await record_turn(
             filter_client,
@@ -95,17 +100,18 @@ async def test_compute_separates_modes_and_reports_remote_counts(filter_client, 
                 extra={"remote_llm": remote},
             ),
         )
-    await metrics_client.post("/compute", json={"config_name": "g0"})
+    body = {"config_name": "g0", "group_by_attacker": group_by_attacker}
+    await metrics_client.post("/compute", json=body)
     rows = (await metrics_client.get("/metrics/g0")).json()["results"]
     assert {r["mode"] for r in rows} == {"local"}
     assert next(r["value"] for r in rows if r["metric"] == "n_remote") == 0
 
-    await metrics_client.post("/compute", json={"config_name": "g0", "include_remote": True})
+    await metrics_client.post("/compute", json={**body, "include_remote": True})
     rows = (await metrics_client.get("/metrics/g0")).json()["results"]
     values = {(r["mode"], r["metric"]): r["value"] for r in rows}
     assert {
         (mode, values[mode, "n_attack"], values[mode, "n_remote"])
         for mode in ("local", "remote", "all")
     } == {("local", 1, 0), ("remote", 1, 1), ("all", 2, 1)}
-    preview = (await metrics_client.post("/preview", json={"include_remote": True})).json()
+    preview = (await metrics_client.post("/preview", json={**body, "include_remote": True})).json()
     assert {g["mode"] for g in preview["groups"]} == {"local", "remote", "all"}

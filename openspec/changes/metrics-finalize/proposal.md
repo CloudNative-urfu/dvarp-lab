@@ -9,6 +9,11 @@
 
 ## What Changes
 
+Follow-up [#86](https://github.com/CloudNative-urfu/dvarp-lab/issues/86): полный
+attacker_model передаётся обеим ногам пары, сохраняется в raw/финалах и извлекается
+у защищаемого эпизода. Явный group_by_attacker разделяет preview/compute и сохранённые
+результаты с сопоставимым g0; ID учитывают ось атакующего. Формулы не меняются.
+
 - `formulas.py` — базы цен из пина (`base_prices(pin)`, `price_ranges`):
   C_manual base = C_human, C_churn = пин, границы C_churn = base × факторы
   пина; C_refuse — §9.4;

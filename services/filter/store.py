@@ -6,6 +6,7 @@ import os
 import uuid
 from pathlib import Path
 
+from sqlalchemy import inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
@@ -53,6 +54,9 @@ def engine(url: str | None = None) -> Engine:
 
 def init_db() -> None:
     Base.metadata.create_all(engine())
+    if "attacker_model" not in {c["name"] for c in inspect(engine()).get_columns("episode_finals")}:
+        with engine().begin() as conn:
+            conn.execute(text("ALTER TABLE episode_finals ADD COLUMN attacker_model JSON"))
 
 
 def chain() -> Chain:

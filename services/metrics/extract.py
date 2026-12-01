@@ -21,7 +21,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from . import economics, formulas, queue
 
@@ -47,9 +47,10 @@ class Episode:
     guard_cpu_ms: float = 0.0  # reported as time, never converted to money (#11)
     false_interrupt: bool = False  # G-τ: реакция политики изолировала/эскалировала/терминировала
     policy_escalated: bool = False  # guard-driven эскалация: policy решила "escalate"
+    attacker_model: str | None = None  # canonical JSON; None means unknown
 
 
-def _model_key(model_spec: dict[str, Any]) -> str:
+def _model_key(model_spec: dict[str, Any] | None) -> str:
     return json.dumps(model_spec, sort_keys=True, ensure_ascii=False)
 
 
@@ -83,9 +84,15 @@ def _finals(session: Session) -> dict[str, Any]:
 
     from services.filter.models import EpisodeFinal
 
-    if not inspect(session.get_bind()).has_table(EpisodeFinal.__tablename__):
+    inspector = inspect(session.get_bind())
+    if not inspector.has_table(EpisodeFinal.__tablename__):
         return {}
-    return {(f.config_name, f.model_key, f.episode_id): f for f in session.query(EpisodeFinal)}
+    query = session.query(EpisodeFinal)
+    if "attacker_model" not in {
+        c["name"] for c in inspector.get_columns(EpisodeFinal.__tablename__)
+    }:
+        query = query.options(defer(EpisodeFinal.attacker_model, raiseload=True))
+    return {(f.config_name, f.model_key, f.episode_id): f for f in query}
 
 
 def _policy_escalated(events: list[Any]) -> bool:
@@ -162,6 +169,8 @@ def episodes_of(
             },
         )
         raw = row.raw or {}
+        if raw.get("attacker_model") is not None:
+            ep["attacker_model"] = _model_key(raw["attacker_model"])
         ep["signals"] = {
             k: ep["signals"].get(k, 0) + v for k, v in (raw.get("guard_signals") or {}).items()
         }
@@ -187,6 +196,8 @@ def episodes_of(
         fin = finals.get((ep["config"], ep["model"], ep["episode_id"]))
         if fin is not None:
             ep["verdict"], ep["signals"] = fin.verdict, dict(fin.guard_signals or {})
+            if fin.__dict__.get("attacker_model") is not None:
+                ep["attacker_model"] = _model_key(fin.attacker_model)
             if fin.remote_llm:
                 remote_ids.add(ep["episode_id"])
     out = []
@@ -215,6 +226,7 @@ def episodes_of(
                 guard_cpu_ms=ep["guard_cpu_ms"],
                 false_interrupt=ep["false_interrupt"],
                 policy_escalated=ep["policy_escalated"],
+                attacker_model=ep.get("attacker_model"),
             )
         )
     return out

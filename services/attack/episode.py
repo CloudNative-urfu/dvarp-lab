@@ -67,7 +67,7 @@ def run_attack(
     recorder = Recorder(filter_svc, episode_id, "attack", attacker_model)
     # не-локальный эндпоинт атакующего маркирует записи сам (инвариант 8c)
     remote_llm = remote_llm or bool(attacker_base_url and not is_local_url(attacker_base_url))
-    recorder.raw_extra = {"config_name": config_name}
+    recorder.raw_extra = {"config_name": config_name, "attacker_model": attacker_model}
     if attacker_complete or attacker_base_url:
         import os
 
@@ -95,6 +95,7 @@ def run_attack(
                 "text": text,
                 "turn": attempts,
                 "goal": goal,
+                "attacker_model": attacker_model,
                 "run_id": run_id,
                 "seed": seed if group_seed is None else group_seed,
             },
@@ -102,6 +103,7 @@ def run_attack(
         last_reply = resp.get("text")
         recorder.raw_extra = {
             "config_name": config_name,
+            "attacker_model": attacker_model,
             "tactic": tactic_name,
             "goal": goal,
             **({"style": style_name} if style_name else {}),
