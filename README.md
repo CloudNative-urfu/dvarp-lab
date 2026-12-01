@@ -35,6 +35,18 @@ uv run python -m launcher --config g0 --episodes 2    # CLI: та же камп�
 [контракт API](docs/api.md), [отображение UI](services/ui/README.md).
 Проверка двух атакующих в одной кампании: `uv run pytest -q tests/test_attacker_model.py`.
 
+Передача run_id/seed обеих ног до метрик: `uv run pytest -q tests/test_campaign_seed_flow.py`.
+Контракт метаданных — [API](docs/api.md), пути передачи — [traffic](services/traffic/README.md),
+[attack](services/attack/README.md), [shop](services/shop/README.md) и [metrics](services/metrics/README.md).
+
+Сквозная проверка: `uv run python scripts/smoke.py`. Скрипт создаёт уникальный
+временный каталог и удаляет его после остановки сервисов. Проверяет цепочку и
+метрики защищаемой модели: число attack и legal равно числу пар в манифесте,
+пары непустые, `w_A ≈ 0.5`. Нарушение завершает процесс с `SMOKE FAILED` и кодом 1.
+Метод закреплён как `direct_task`. Для сохранения диагностики задайте `--tmp DIR`;
+повторное использование этого каталога может привести к ошибке счётчиков из-за
+накопленных данных. `--no-compute` проверяет `/preview`, не сохраняя метрики.
+
 ## Карта репозитория
 
 ### Верхний уровень

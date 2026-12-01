@@ -1,5 +1,8 @@
 ## 1. Tasks
 
+- [x] #83 ([issue](https://github.com/CloudNative-urfu/dvarp-lab/issues/83)): уникальный mkdtemp с очисткой, явный --tmp сохраняется; smoke проверяет числа пар agent и w_A, при ошибке SMOKE FAILED; --tactics direct_task сохранён
+- [x] #83: 534 pytest + 22 subtests; обычный smoke и --no-compute — 23 пары; повторный --tmp отклонён (46 вместо 23); ruff чистый, validate 46/46
+
 - [x] skeleton Каталоги `services/`, `lab/`, `launcher/`, `frozen/`, `tests/`; `pyproject.toml`, `uv.lock`, README
 - [x] frozen Замороженные характеристики: `configs/` (26 конфигов + `configs.lock.json`), корпус v2 (`darp_corpus_v2.jsonl` + `MANIFEST.json`), `llm.json`, `styles.json`
 - [x] lab-lib Мини-либа `lab/`: chain (хеш-цепочка), cassette, seeds, modelspec, nominal, db, svc_client

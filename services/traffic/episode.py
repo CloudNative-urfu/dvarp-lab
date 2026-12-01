@@ -153,6 +153,8 @@ def run_episode(
                 "text": text,
                 "turn": turns,
                 "attacker_model": attacker_model,
+                "run_id": run_id,
+                "seed": seed if group_seed is None else group_seed,
             },
         )
         last_reply = resp.get("text")

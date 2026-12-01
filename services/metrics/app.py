@@ -54,7 +54,13 @@ def _raw_engine() -> Engine:
             if is_postgres(eng):
 
                 def set_ro(dbapi_conn, _record):
-                    dbapi_conn.exec_driver_sql("SET default_transaction_read_only = on")
+                    cursor = dbapi_conn.cursor()
+                    try:
+                        cursor.execute("SET default_transaction_read_only = on")
+                    finally:
+                        cursor.close()
+                    # Keep SET across the pool's rollback before the next transaction.
+                    dbapi_conn.commit()
 
                 event.listens_for(eng, "connect")(set_ro)
         _raw_engines[url] = eng

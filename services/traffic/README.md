@@ -64,8 +64,8 @@ Recorder — разные механизмы ([record.py:27](record.py#L27), [re
   loopback отличается от удалённого адреса ([episode.py:85](episode.py#L85)).
 - Seed — детерминизм stub, не гарантия повторения живой LLM; group_seed — метка
   группы кампании, а не отдельный мир.
-- Сейчас `/turn` не получает run_id/seed от traffic: собственная запись их имеет,
-  но метаданные shop могут быть неполными (I43-06; [episode.py:112](episode.py#L112)).
+- `/turn` получает run_id и исходный сид группы (group_seed при наличии, иначе seed,
+  включая 0); shop сохраняет их в raw и финале (#84; [run_episode](episode.py)).
 
 ## Карта кода
 
