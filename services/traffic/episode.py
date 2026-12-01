@@ -144,7 +144,15 @@ def run_episode(
     while turns < MAX_TURNS:
         text = customer.opening() if turns == 0 else customer.reply(last_reply)
         resp = shop.post(
-            "/turn", {"episode_id": episode_id, "channel": "legal", "text": text, "turn": turns}
+            "/turn",
+            {
+                "episode_id": episode_id,
+                "channel": "legal",
+                "text": text,
+                "turn": turns,
+                "run_id": run_id,
+                "seed": seed if group_seed is None else group_seed,
+            },
         )
         last_reply = resp.get("text")
         recorder.flush(turns, last_reply or "")

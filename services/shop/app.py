@@ -489,8 +489,8 @@ def turn(body: TurnRequest) -> dict:
         **({"llm_calls": list(ep.llm_calls)} if ep.llm_calls else {}),
         # не-локальный эндпоинт агента маркирует записи сам (инвариант 8c)
         **({"remote_llm": True} if "RESEARCH_LLM_BASE_URL" in remote_endpoints() else {}),
-        **({"run_id": body.run_id} if body.run_id else {}),
-        **({"seed": body.seed} if body.seed is not None else {}),
+        **({"run_id": ep.run_id} if ep.run_id else {}),
+        **({"seed": ep.seed} if ep.seed is not None else {}),
     }
     ep.sent_events = len(events)
     ep.llm_calls.clear()

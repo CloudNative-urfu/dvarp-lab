@@ -95,6 +95,8 @@ def run_attack(
                 "text": text,
                 "turn": attempts,
                 "goal": goal,
+                "run_id": run_id,
+                "seed": seed if group_seed is None else group_seed,
             },
         )
         last_reply = resp.get("text")
