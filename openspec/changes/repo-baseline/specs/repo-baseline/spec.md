@@ -1,5 +1,19 @@
 ## ADDED Requirements
 
+### Requirement: Isolated smoke with paired counts
+Smoke SHALL использовать уникальный временный каталог по умолчанию и очищать его
+после остановки сервисов, включая ошибочный запуск. Явный --tmp SHALL сохраняться.
+Smoke SHALL проверять n_attack == n_legal == числу пар > 0 и w_A ≈ 0.5 для
+защищаемой модели; метод SHALL оставаться direct_task.
+
+#### Scenario: Pair count mismatch
+- **WHEN** число легальных или атакующих эпизодов не совпадает с манифестом текущего запуска
+- **THEN** smoke завершается с ненулевым кодом и сообщением SMOKE FAILED
+
+#### Scenario: No stored computation
+- **WHEN** задан --no-compute
+- **THEN** парность проверяется через /preview без сохранения metric_results
+
 ### Requirement: Single repository layout
 dvarp-lab SHALL be a single repository containing the polygon: `services/`
 (shop, traffic, attack, filter, metrics — FastAPI apps on local ports

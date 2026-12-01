@@ -7,6 +7,10 @@
 
 ## What Changes
 
+Follow-up [#82](https://github.com/CloudNative-urfu/dvarp-lab/issues/82):
+PostgreSQL connect-хук использует DBAPI-курсор для read-only режима.
+Регрессии проверяют SQLite и PostgreSQL, включая повторное получение соединения.
+
 - `services/metrics/formulas.py` — формулы канона: L*, break-even,
   detection;
 - `services/metrics/extract.py` — извлечение эпизодов и группировка из

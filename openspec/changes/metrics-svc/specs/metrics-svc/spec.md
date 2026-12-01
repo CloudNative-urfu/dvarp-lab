@@ -14,6 +14,15 @@ metrics_svc SHALL считать L*, break-even и detection из read-only до
 - **WHEN** `/compute` ограничен подмножеством конфигов
 - **THEN** эталонный конфиг ищется по полным данным, L* не вырождается
 
+#### Scenario: PostgreSQL raw connection is read-only
+- **WHEN** metrics_svc получает новое или повторно используемое соединение PostgreSQL
+- **THEN** чтение разрешено, запись отклоняется режимом read-only, установленным через DBAPI cursor
+- **AND** курсор настройки закрывается, в том числе при ошибке SET
+
+#### Scenario: SQLite raw connection stays read-only
+- **WHEN** metrics_svc открывает существующий SQLite-файл сырья
+- **THEN** соединение использует mode=ro, чтение разрешено, запись отклоняется
+
 ### Requirement: Metric storage and aggregation
 Результаты SHALL храниться в собственной БД metrics_svc и агрегироваться по
 config × model_spec (`GET /metrics/{config_name}`, FR-1.23-style); правка
