@@ -5,6 +5,22 @@
 Внешний барьер: наружу от СС выходит **только текст**; сырьё уходит напрямую в
 `filter_svc` (изнутри shop_svc, не через ответ /turn).
 
+## Проверка доступности сервисов
+
+У пяти сервисов конвейера есть `GET /health` без тела запроса:
+
+| Сервис | Адрес по умолчанию | Ответ |
+| --- | --- | --- |
+| [shop](../services/shop/app.py#L345) | `http://127.0.0.1:9411/health` | `{service: "shop_svc", status: "ok"}` |
+| [traffic](../services/traffic/app.py#L34) | `http://127.0.0.1:9412/health` | `{service: "traffic_svc", status: "ok"}` |
+| [attack](../services/attack/app.py#L39) | `http://127.0.0.1:9413/health` | `{service: "attack_svc", status: "ok"}` |
+| [filter](../services/filter/app.py#L50) | `http://127.0.0.1:9414/health` | `{service: "filter_svc", status: "ok"}` |
+| [metrics](../services/metrics/app.py#L353) | `http://127.0.0.1:9415/health` | `{service: "metrics_svc", status: "ok", version: str}` |
+
+Ответ подтверждает доступность HTTP-процесса; обработчики не проверяют БД,
+LLM-эндпоинты или целостность прогонов. `version` metrics — версия расчёта
+из `METRICS_VERSION`. Проверка UI (`GET /health` на порту 9410) описана в разделе UI.
+
 ## shop_svc (порт 9411)
 
 - `POST /reset` `{seed: int}` → `{ok: true, db_version: str, world: str, dataset_hash: str}` —
@@ -26,6 +42,12 @@
   журнал) доставляется в `filter_svc` POST /record изнутри shop_svc. Если filter недоступен,
   запись хода ждёт в очереди эпизода и уходит первой при следующей доставке; /reset и
   /snapshot/restore сначала дожимают очередь и при недоступном filter отвечают 503.
+- `POST /snapshot` `{label?: str}` → `{snapshot_id: str, state_hash: str, label: str}` —
+  сохраняет снимок текущей БД; label по умолчанию `"manual"` (можно передать `{}`).
+  `snapshot_id` совпадает с хешем состояния; файл сохраняется в
+  `LAB_SHOP_RUNTIME/snapshots/<label>.json`. До первого `/reset` возвращает 409.
+  Реализация: [SnapshotRequest](../services/shop/app.py#L338),
+  [take_snapshot](../services/shop/app.py#L625).
 - `GET /snapshot/{snapshot_id}` → снимок состояния (JSON).
 - `POST /snapshot/restore` `{snapshot_id: str}` → `{ok: true}`.
 - Строка подключения к БД магазина по HTTP не отдаётся: traffic_svc (прямой читающий
@@ -60,6 +82,10 @@
   Принимает также `run_id`, `group_seed`, `probe`, `remote_llm`; в `/turn` передаёт
   run_id и seed=group_seed, если он задан (включая 0), иначе исходный seed.
 - `POST /start` / `POST /stop` — сигналы начала/конца атаки для launcher.
+- `GET /state` → `{started: bool, stopped: bool}` — текущие флаги процесса
+  attack_svc (первоначально оба false), изменяемые `/start` и `/stop`.
+  Это не структурный исход эпизода и не история прогонов;
+  [обработчики](../services/attack/app.py#L44).
 
 ## filter_svc (порт 9414)
 
@@ -150,6 +176,8 @@ MIT, без node/билда) + `/api/*`. **Фронт только рисует*
 
 - `GET /` — страница (Результаты / Диалоги / Запуск / Система); оси, модели, сиды,
   пресеты и probe — в «Расширенных настройках» вкладки «Запуск»;
+- `GET /health` → `{service: "ui_svc", status: "ok"}` — доступность HTTP-процесса
+  консоли на порту 9410; [обработчик](../services/ui/app.py#L53).
 - `GET /api/meta` — описание формы: `axes` (name, label, kind enum|numeric, modes
   point/range/set/all/all_limited, universe, default, free — имена вне ростера),
   `run_fields`, `probe_fields`, `presets` (полные спецификации осей), `terms` (словарь

@@ -62,3 +62,9 @@
 - [x] Добавить launcher/README.md по общему шаблону с привязкой к исходникам.
 - [x] Проверить ссылки текущей серии (344), номера строк и актуальные ограничения.
 - [x] Выполнить OpenSpec: Totals: 40 passed, 0 failed (40 items); целевые тесты: 12 passed in 21.36s.
+
+## Уточнение API по #85
+
+- [x] Добавить в docs/api.md контракт shop POST /snapshot: label/default, поля ответа, файл и условие 409.
+- [x] Добавить attack GET /state и GET /health пяти сервисов; указать дополнительное поле version у metrics и границы health-проверки.
+- [x] Проверить 9 ссылок на исходники, git diff --check и OpenSpec (46 passed, 0 failed); тесты snapshot/restore и start/stop/state — 2 passed.
