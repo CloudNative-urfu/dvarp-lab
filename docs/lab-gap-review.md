@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 22/50 разобрано · 10 skip · 8 issue · 4 merged · 0 not-needed
+**Прогресс:** 24/50 разобрано · 11 skip · 8 issue · 5 merged · 0 not-needed
 
 **Решения:**
 
@@ -40,8 +40,8 @@
 | [x] | [DES-17](canon-drift-audit.md#des-17) | high | shop | Цели slow/burn не измеряются в кампании: живой оценщик признаёт только break | skip (не нужно) | Первая кампания измеряет только break; slow/burn есть в оценщике, но не в goals/launcher/metrics. Канон — issue dvarp#49. | [dvarp#49](https://github.com/CloudNative-urfu/dvarp/issues/49) |
 | [x] | [ECO-08](canon-drift-audit.md#eco-08) | medium | metrics | Коэффициент перекрытия κ_h и маргинальные стоимости не считаются | issue #110 | LOO-конфигурации есть, но metrics не считает ΔF_h^marg и κ_h; нужен post-hoc расчёт вклада слоёв. | [#110](https://github.com/CloudNative-urfu/dvarp-lab/issues/110) |
 | [x] | [ECO-13](canon-drift-audit.md#eco-13) | high | metrics | Нестабильная очередь: канон — «недопустима», lab — нулевой член и нет статуса | issue #111 | При queue_stable=false churn обнуляется, L* считается и выглядит дешевле; нужен статус queue_unstable. | [#111](https://github.com/CloudNative-urfu/dvarp-lab/issues/111) |
-| [ ] | [ECO-14](canon-drift-audit.md#eco-14) | low | metrics | L*_lin (линейная аппроксимация без SLA-члена) в lab не считается | — | — | — |
-| [ ] | [ECO-16](canon-drift-audit.md#eco-16) | medium | metrics | Сетка ρ₀ × p_att в lab не заполняется при расчёте | — | — | — |
+| [x] | [ECO-14](canon-drift-audit.md#eco-14) | low | metrics | L*_lin (линейная аппроксимация без SLA-члена) в lab не считается | skip (не нужно) | L* с churn + `terms` + границы цен уже дают диагностику; отдельный L*_lin дублирует. Канон — issue dvarp#50. | [dvarp#50](https://github.com/CloudNative-urfu/dvarp/issues/50) |
+| [x] | [ECO-16](canon-drift-audit.md#eco-16) | medium | metrics | Сетка ρ₀ × p_att в lab не заполняется при расчёте | merged #104 | Та же задача, что REQ-04; #104 расширен требованием учитывать сетку в устойчивости вывода. | [#104](https://github.com/CloudNative-urfu/dvarp-lab/issues/104) |
 | [ ] | [ECO-17](canon-drift-audit.md#eco-17) | medium | metrics | У2: случай (iv) не реализован — lab помечает его more_violations и не печатает случаи (i)-(iv) | — | — | — |
 | [ ] | [ECO-18](canon-drift-audit.md#eco-18) | medium | metrics | У3: маргинальный вклад гвардрейла не измеряется (только L* против g0) | — | — | — |
 | [ ] | [ECO-19](canon-drift-audit.md#eco-19) | low | launcher | У4: ROI-кривая g*(B) в lab не считается | — | — | — |
