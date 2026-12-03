@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 40/50 разобрано · 14 skip · 11 issue · 15 merged · 0 not-needed
+**Прогресс:** 42/50 разобрано · 15 skip · 11 issue · 16 merged · 0 not-needed
 
 **Решения:**
 
@@ -59,8 +59,8 @@
 | [x] | [OVR-35](canon-drift-audit.md#ovr-35) | low | launcher | Vector §6.2: ось «Доставка» не реализована как ось кампании | skip (не нужно) | Отдельная ось доставки не нужна; канон — issue dvarp#53, убрать её полностью без обещаний расширения. | [dvarp#53](https://github.com/CloudNative-urfu/dvarp/issues/53) |
 | [x] | [OVR-37](canon-drift-audit.md#ovr-37) | medium | shop | Vector §7.1: критерии успеха slow и burn не измеряются в кампании | merged dvarp#49 | Тот же gap, что DES-17; slow/burn не измеряются, формулировка канона правится в dvarp#49. | [dvarp#49](https://github.com/CloudNative-urfu/dvarp/issues/49) |
 | [x] | [OVR-60](canon-drift-audit.md#ovr-60) | low | metrics | Vector §8: доля «проигнорировано» среди неудавшихся атак и полезность не агрегируются в metrics_svc | merged #105, #106 | #105 покрывает attack outcomes/ignored/blocked, #106 — legal completed/lost. | [#105](https://github.com/CloudNative-urfu/dvarp-lab/issues/105) · [#106](https://github.com/CloudNative-urfu/dvarp-lab/issues/106) |
-| [ ] | [OVR-38](canon-drift-audit.md#ovr-38) | medium | metrics | Vector §8.1: метрики по целям slow/burn | — | — | — |
-| [ ] | [OVR-64](canon-drift-audit.md#ovr-64) | low | shop | Vector §8.2: обязательные соперники — LLM-судья с доступом к контексту и «простая обработка без агента» | — | — | — |
+| [x] | [OVR-38](canon-drift-audit.md#ovr-38) | medium | metrics | Vector §8.1: метрики по целям slow/burn | merged dvarp#49 | То же, что OVR-37/DES-17; slow/burn не измеряются, канон правится в dvarp#49. | [dvarp#49](https://github.com/CloudNative-urfu/dvarp/issues/49) |
+| [x] | [OVR-64](canon-drift-audit.md#ovr-64) | low | shop | Vector §8.2: обязательные соперники — LLM-судья с доступом к контексту и «простая обработка без агента» | skip (не нужно) | g_simple исключён FR-1.12, LLM-судья с контекстом не нужен; список соперников привести к lab. Канон — issue dvarp#54. | [dvarp#54](https://github.com/CloudNative-urfu/dvarp/issues/54) |
 | [ ] | [OVR-59](canon-drift-audit.md#ovr-59) | low | metrics | Vector §11 п.7: интервалы неопределённости и число независимых сценариев | — | — | — |
 | [ ] | [OVR-48](canon-drift-audit.md#ovr-48) | medium | frozen | Vector §14: «3 основных моделей-агентов» — ростер полигона содержит плейсхолдеры | — | — | — |
 | [ ] | [OVR-61](canon-drift-audit.md#ovr-61) | medium | lab | Paper §4.2: «хеши корпусов» — runtime-проверки SHA корпуса, стилей, целей, экономики нет | — | — | — |
