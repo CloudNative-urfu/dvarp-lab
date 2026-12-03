@@ -23,7 +23,7 @@
 | `services/metrics/` | Формулы канона (`formulas.py`: L*, break-even, detection) поверх сырой БД |
 | `launcher/` | Скриптовый оркестратор: матрица, seeds, номинальные проверки, парные прогоны |
 | `frozen/` | Замороженные характеристики: `configs/`, `llm.json`, `corpus/` (методы атаки + цели), `styles.json`, `seed_worlds/world_a/` (единственный мир БД) |
-| `scripts/smoke.py` | Сквозной смок: поднимает 5 сервисов, гоняет launcher, считает метрики |
+| `scripts/smoke.py` | Сквозной смок: поднимает 6 сервисов (5 конвейера + UI), гоняет launcher, считает метрики |
 | `tests/` | pytest: перенесённые тесты защиты + новые сервисные/golden |
 
 ## Как запускается
@@ -31,7 +31,7 @@
 ```sh
 uv sync                                        # зависимости (Python 3.13 через uv)
 uv run pytest                                  # все тесты
-uv run python scripts/smoke.py                 # сквозной смок (5 сервисов + прогон + метрики)
+uv run python scripts/smoke.py                 # сквозной смок (6 сервисов + прогон + метрики)
 # сервисы по одному:
 LAB_SHOP_DB_URL=sqlite:///shop.db uv run uvicorn services.shop.app:app --port 9411
 # прогон кампании (сервисы должны быть подняты):

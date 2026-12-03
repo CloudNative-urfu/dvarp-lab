@@ -115,10 +115,10 @@ Truth строится внутри магазина из мира и факти
 - Seed не меняет замороженный мир; роли находятся в файловом манифесте, не в БД
   ([reset](app.py#L348), [lab/world.py](../../lab/world.py#L42)).
 - Финалы filter переживают restore магазина. Закрытие сессии и структурный verdict — разные вещи.
-- По [I43-02](https://github.com/CloudNative-urfu/dvarp-lab/issues/43#issuecomment-7211830344)
-  при configure проверяется наличие frozen-файла, но не его SHA256 по lock;
-  это видно в [app.py:391](app.py#L391) и [nominal.py:47](../../lab/nominal.py#L47).
-  Наличие `configs.lock.json` не означает автоматический контроль drift при запуске.
+- `/configure` сверяет конфигурацию с [configs.lock.json](../../frozen/configs/configs.lock.json)
+  через [lab.configlock](../../lab/configlock.py): файл — по SHA-256, переданный
+  объект — с frozen-файлом; без lock проверка fail-closed (I43-02 исправлен в #93;
+  [app.py](app.py), [nominal.py](../../lab/nominal.py)).
 - `run_id`/`seed` поступают от обеих симуляций и сохраняются в эпизоде, raw и финале.
   Отсутствие полей на следующем ходе не стирает их; seed 0 допустим (#84;
   [turn и _finalize](app.py), [сквозная проверка](../../tests/test_campaign_seed_flow.py)).

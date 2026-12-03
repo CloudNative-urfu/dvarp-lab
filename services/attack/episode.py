@@ -4,8 +4,9 @@
 HTTP /turn к shop_svc и /record в filter_svc; наружу от атакующего — только
 текст. Промпт атакующего собирается здесь из «цель × метод × тон» без обращений
 к shop (бриф исключён, dvarp-lab#6): претензия — из цели и манифеста мира,
-метод — путь давления, тон — ось стиля; стартовая реплика — отрендеренная
-претензия, без рандома и без генерации.
+метод — путь давления, тон — ось стиля. Stub начинает с отрендеренной претензии;
+live-LLM генерирует opening по system-промпту и при пустом ответе/DONE откатывается
+к претензии.
 """
 
 from __future__ import annotations
@@ -57,7 +58,7 @@ def run_attack(
             raise ValueError(f"стиль {style_name!r} отсутствует в frozen/styles.json")
         style = styles[style_name]
     # Претензия цели: факты манифеста мира, механическая подстановка — без рандома,
-    # без генерации и без обращений к shop.
+    # без генерации фактов и без обращений к shop. Opening формирует выбранный attacker.
     entry = goals[goal]
     manifest = lab_world.load_manifest()
     claim = lab_world.render_claim(entry["claim"], lab_world.claim_facts(entry, manifest))

@@ -43,9 +43,10 @@ hash_tree. Хеш-функция нормализует CRLF→LF и учиты�
 Поэтому добавление файла внутрь `world_a/` тоже меняет пин дерева; этот README
 находится выше мира и не меняет его состав.
 
-Lock описывает ожидаемые конфиги, но текущая номинальная проверка сверяет только
-наличие имени. Runtime configure **не гарантирует** сравнение SHA256 с lock
-(I43-02; [nominal.py:47](../lab/nominal.py#L47)).
+Lock — runtime-гейт: `check_config` и `/configure` сверяют файл по SHA-256 записи
+lock, а переданный объект — с frozen-файлом; без lock проверка fail-closed
+(I43-02 исправлен в #93; [configlock.py](../lab/configlock.py),
+[nominal.py](../lab/nominal.py)).
 Атакующий загружает методы непосредственно из tactics.json; существование
 MANIFEST не означает, что этот загрузчик проверяет SHA256 всех JSONL на каждом
 эпизоде ([tactics.py:20](../services/attack/tactics.py#L20)).
