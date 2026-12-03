@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 26/50 разобрано · 11 skip · 9 issue · 6 merged · 0 not-needed
+**Прогресс:** 28/50 разобрано · 12 skip · 9 issue · 7 merged · 0 not-needed
 
 **Решения:**
 
@@ -44,8 +44,8 @@
 | [x] | [ECO-16](canon-drift-audit.md#eco-16) | medium | metrics | Сетка ρ₀ × p_att в lab не заполняется при расчёте | merged #104 | Та же задача, что REQ-04; #104 расширен требованием учитывать сетку в устойчивости вывода. | [#104](https://github.com/CloudNative-urfu/dvarp-lab/issues/104) |
 | [x] | [ECO-17](canon-drift-audit.md#eco-17) | medium | metrics | У2: случай (iv) не реализован — lab помечает его more_violations и не печатает случаи (i)-(iv) | issue #112 | Нужен отдельный статус/поле case для (iv), L* и условие «выгодно только при L_viol < L*»; тесты на все четыре случая. | [#112](https://github.com/CloudNative-urfu/dvarp-lab/issues/112) |
 | [x] | [ECO-18](canon-drift-audit.md#eco-18) | medium | metrics | У3: маргинальный вклад гвардрейла не измеряется (только L* против g0) | merged #110 | Та же задача, что ECO-08; #110 считает ΔF_h^marg и κ_h по LOO. | [#110](https://github.com/CloudNative-urfu/dvarp-lab/issues/110) |
-| [ ] | [ECO-19](canon-drift-audit.md#eco-19) | low | launcher | У4: ROI-кривая g*(B) в lab не считается | — | — | — |
-| [ ] | [DES-22](canon-drift-audit.md#des-22) | high | frozen | §10 «Зафиксировано каноном»: 3 модели-агента — не подтверждено ростером лаба | — | — | — |
+| [x] | [ECO-19](canon-drift-audit.md#eco-19) | low | launcher | У4: ROI-кривая g*(B) в lab не считается | skip (не нужно) | У4 и ROI-кривая не входят в первую кампанию; возможен post hoc по сохранённым метрикам. Канон — issue dvarp#51. | [dvarp#51](https://github.com/CloudNative-urfu/dvarp/issues/51) |
+| [x] | [DES-22](canon-drift-audit.md#des-22) | high | frozen | §10 «Зафиксировано каноном»: 3 модели-агента — не подтверждено ростером лаба | merged #107 | Тот же gap, что REQ-40/DES-07; #107 заполняет `frozen/llm.json`. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
 | [ ] | [DES-31](canon-drift-audit.md#des-31) | high | metrics | Движок метрик «отказывается считать разорванную цепочку» — в лабе metrics_svc цепочку не проверяет | — | — | — |
 | [ ] | [DES-33](canon-drift-audit.md#des-33) | medium | attack | Триггеры начала/конца атаки: эндпоинты /start и /stop есть, но launcher их не вызывает | — | — | — |
 | [ ] | [ECO-55](canon-drift-audit.md#eco-55) | low | metrics | §9.3: метрик «tokens per prevented violation / blocked attack / escalated case» в lab нет | — | — | — |
