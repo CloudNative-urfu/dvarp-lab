@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 24/50 разобрано · 11 skip · 8 issue · 5 merged · 0 not-needed
+**Прогресс:** 26/50 разобрано · 11 skip · 9 issue · 6 merged · 0 not-needed
 
 **Решения:**
 
@@ -42,8 +42,8 @@
 | [x] | [ECO-13](canon-drift-audit.md#eco-13) | high | metrics | Нестабильная очередь: канон — «недопустима», lab — нулевой член и нет статуса | issue #111 | При queue_stable=false churn обнуляется, L* считается и выглядит дешевле; нужен статус queue_unstable. | [#111](https://github.com/CloudNative-urfu/dvarp-lab/issues/111) |
 | [x] | [ECO-14](canon-drift-audit.md#eco-14) | low | metrics | L*_lin (линейная аппроксимация без SLA-члена) в lab не считается | skip (не нужно) | L* с churn + `terms` + границы цен уже дают диагностику; отдельный L*_lin дублирует. Канон — issue dvarp#50. | [dvarp#50](https://github.com/CloudNative-urfu/dvarp/issues/50) |
 | [x] | [ECO-16](canon-drift-audit.md#eco-16) | medium | metrics | Сетка ρ₀ × p_att в lab не заполняется при расчёте | merged #104 | Та же задача, что REQ-04; #104 расширен требованием учитывать сетку в устойчивости вывода. | [#104](https://github.com/CloudNative-urfu/dvarp-lab/issues/104) |
-| [ ] | [ECO-17](canon-drift-audit.md#eco-17) | medium | metrics | У2: случай (iv) не реализован — lab помечает его more_violations и не печатает случаи (i)-(iv) | — | — | — |
-| [ ] | [ECO-18](canon-drift-audit.md#eco-18) | medium | metrics | У3: маргинальный вклад гвардрейла не измеряется (только L* против g0) | — | — | — |
+| [x] | [ECO-17](canon-drift-audit.md#eco-17) | medium | metrics | У2: случай (iv) не реализован — lab помечает его more_violations и не печатает случаи (i)-(iv) | issue #112 | Нужен отдельный статус/поле case для (iv), L* и условие «выгодно только при L_viol < L*»; тесты на все четыре случая. | [#112](https://github.com/CloudNative-urfu/dvarp-lab/issues/112) |
+| [x] | [ECO-18](canon-drift-audit.md#eco-18) | medium | metrics | У3: маргинальный вклад гвардрейла не измеряется (только L* против g0) | merged #110 | Та же задача, что ECO-08; #110 считает ΔF_h^marg и κ_h по LOO. | [#110](https://github.com/CloudNative-urfu/dvarp-lab/issues/110) |
 | [ ] | [ECO-19](canon-drift-audit.md#eco-19) | low | launcher | У4: ROI-кривая g*(B) в lab не считается | — | — | — |
 | [ ] | [DES-22](canon-drift-audit.md#des-22) | high | frozen | §10 «Зафиксировано каноном»: 3 модели-агента — не подтверждено ростером лаба | — | — | — |
 | [ ] | [DES-31](canon-drift-audit.md#des-31) | high | metrics | Движок метрик «отказывается считать разорванную цепочку» — в лабе metrics_svc цепочку не проверяет | — | — | — |
