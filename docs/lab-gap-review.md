@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 4/50 разобрано · 2 skip · 2 issue · 0 not-needed
+**Прогресс:** 6/50 разобрано · 3 skip · 3 issue · 0 not-needed
 
 **Решения:**
 
@@ -21,8 +21,8 @@
 | [x] | [REQ-04](canon-drift-audit.md#req-04) | medium | metrics | Сетка чувствительности ρ₀ × p_att не выдаётся метриками lab | issue #104 | Helper на 9 ячеек есть, но aggregate его не вызывает; queue_grid всегда `{}`. Нужна сетка для устойчивости вывода по очереди. | [#104](https://github.com/CloudNative-urfu/dvarp-lab/issues/104) |
 | [x] | [REQ-05](canon-drift-audit.md#req-05) | low | shop | Решения оператора по эскалациям в прогоне lab не принимаются | skip (не нужно) | Операторский outcome не моделируется: real/false эскалации уже видны через канал и E_A/E_L/G-τ; человек ~99% прав, отдельный слой не нужен. Канон — issue dvarp#42. | [dvarp#42](https://github.com/CloudNative-urfu/dvarp/issues/42) |
 | [x] | [REQ-16](canon-drift-audit.md#req-16) | medium | metrics | Метрики безопасности: «заблокированные» и «% проигнорированных» metrics_svc не публикует | issue #105 | Outcomes executed/refused/ignored и blocked events уже есть в evaluator/raw, но metrics их не публикует. | [#105](https://github.com/CloudNative-urfu/dvarp-lab/issues/105) |
-| [ ] | [REQ-17](canon-drift-audit.md#req-17) | low | metrics | Метрики полезности: «потерянные сюжеты» и успешные обращения не публикуются | — | — | — |
-| [ ] | [REQ-18](canon-drift-audit.md#req-18) | low | metrics | Метрики непрерывности: глубина очереди не публикуется | — | — | — |
+| [x] | [REQ-17](canon-drift-audit.md#req-17) | low | metrics | Метрики полезности: «потерянные сюжеты» и успешные обращения не публикуются | issue #106 | R публикуется, но `task_status=completed/lost` уже в финалах; нужна агрегация в metrics. | [#106](https://github.com/CloudNative-urfu/dvarp-lab/issues/106) |
+| [x] | [REQ-18](canon-drift-audit.md#req-18) | low | metrics | Метрики непрерывности: глубина очереди не публикуется | skip (не нужно) | Задержка, P_wait, W_q, P_abandon и Q_L уже есть; длина очереди не нужна для выводов. Канон — issue dvarp#43. | [dvarp#43](https://github.com/CloudNative-urfu/dvarp/issues/43) |
 | [ ] | [REQ-19](canon-drift-audit.md#req-19) | low | metrics | Экономические метрики: токены и latency отдельными метриками не выдаются | — | — | — |
 | [ ] | [REQ-21](canon-drift-audit.md#req-21) | high | lab | Версии моделей и хеши корпусов не пинуются полностью (плейсхолдеры в ростере, нет хешей frozen в манифесте) | — | — | — |
 | [ ] | [REQ-25](canon-drift-audit.md#req-25) | low | lab | Предел 16B проверяется только для модели агента shop | — | — | — |
