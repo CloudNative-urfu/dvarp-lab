@@ -6,6 +6,8 @@
   привязка к компонентам полигона, карточки с построчным diff, матрица покрытия
   `dvarp/docs/`, открытые вопросы
 - [x] spec Дельта спеки openspec (`specs/canon-drift-audit/spec.md`)
+- [x] docs `docs/lab-gap-review.md`: трекер разбора 50 `lab-gap` по 2 записи
+  за итерацию; решения фиксируются в таблице, ограничения — в `validity.md`
 
 ## 2. Validation
 
