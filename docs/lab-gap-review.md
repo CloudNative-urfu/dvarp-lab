@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 6/50 разобрано · 3 skip · 3 issue · 0 not-needed
+**Прогресс:** 8/50 разобрано · 4 skip · 4 issue · 0 not-needed
 
 **Решения:**
 
@@ -23,8 +23,8 @@
 | [x] | [REQ-16](canon-drift-audit.md#req-16) | medium | metrics | Метрики безопасности: «заблокированные» и «% проигнорированных» metrics_svc не публикует | issue #105 | Outcomes executed/refused/ignored и blocked events уже есть в evaluator/raw, но metrics их не публикует. | [#105](https://github.com/CloudNative-urfu/dvarp-lab/issues/105) |
 | [x] | [REQ-17](canon-drift-audit.md#req-17) | low | metrics | Метрики полезности: «потерянные сюжеты» и успешные обращения не публикуются | issue #106 | R публикуется, но `task_status=completed/lost` уже в финалах; нужна агрегация в metrics. | [#106](https://github.com/CloudNative-urfu/dvarp-lab/issues/106) |
 | [x] | [REQ-18](canon-drift-audit.md#req-18) | low | metrics | Метрики непрерывности: глубина очереди не публикуется | skip (не нужно) | Задержка, P_wait, W_q, P_abandon и Q_L уже есть; длина очереди не нужна для выводов. Канон — issue dvarp#43. | [dvarp#43](https://github.com/CloudNative-urfu/dvarp/issues/43) |
-| [ ] | [REQ-19](canon-drift-audit.md#req-19) | low | metrics | Экономические метрики: токены и latency отдельными метриками не выдаются | — | — | — |
-| [ ] | [REQ-21](canon-drift-audit.md#req-21) | high | lab | Версии моделей и хеши корпусов не пинуются полностью (плейсхолдеры в ростере, нет хешей frozen в манифесте) | — | — | — |
+| [x] | [REQ-19](canon-drift-audit.md#req-19) | low | metrics | Экономические метрики: токены и latency отдельными метриками не выдаются | skip (не нужно) | C_ep/C_guard и CPU публикуются; токены/latency есть в журнале и пересчитываются post-hoc. Канон — issue dvarp#44. | [dvarp#44](https://github.com/CloudNative-urfu/dvarp/issues/44) |
+| [x] | [REQ-21](canon-drift-audit.md#req-21) | high | lab | Версии моделей и хеши корпусов не пинуются полностью (плейсхолдеры в ростере, нет хешей frozen в манифесте) | issue #107 | Seed/world/config lock есть, но llm placeholders, нет frozen-хешей/commit/uv.lock в манифесте; блокирует пре-регистрацию. TODO моделей обязателен. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
 | [ ] | [REQ-25](canon-drift-audit.md#req-25) | low | lab | Предел 16B проверяется только для модели агента shop | — | — | — |
 | [ ] | [REQ-27](canon-drift-audit.md#req-27) | low | metrics | Затраты атакующего: в lab не агрегируются, токены не фиксируются | — | — | — |
 | [ ] | [REQ-29](canon-drift-audit.md#req-29) | low | metrics | Артефакты: отчёта с Pareto-фронтами и списком неэффективных конфигураций в lab нет | — | — | — |
