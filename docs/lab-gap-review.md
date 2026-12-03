@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 18/50 разобрано · 8 skip · 6 issue · 4 merged · 0 not-needed
+**Прогресс:** 20/50 разобрано · 10 skip · 6 issue · 4 merged · 0 not-needed
 
 **Решения:**
 
@@ -36,8 +36,8 @@
 | [x] | [DES-08](canon-drift-audit.md#des-08) | medium | shop | «В прогоне решает скрытый канал оркестратора»: решение по эскалациям в кампании не вызывается | merged dvarp#42 | Тот же gap, что REQ-05; dvarp#42 убирает скрытый канал и operator outcome layer. | [dvarp#42](https://github.com/CloudNative-urfu/dvarp/issues/42) |
 | [x] | [DES-12](canon-drift-audit.md#des-12) | medium | frozen | Пороги срабатывания не перебираются: все конфиги работают с порогами по умолчанию | skip (не нужно) | Первая кампания использует дефолтные пороги (`0.5/0.85`, DeBERTa `0.5`); ось порогов отложена. Канон — issue dvarp#47. | [dvarp#47](https://github.com/CloudNative-urfu/dvarp/issues/47) |
 | [x] | [DES-15](canon-drift-audit.md#des-15) | medium | attack | Режим D реализован только в демо-обвязке, в кампании лаба не подключён | skip (не нужно) | Оставляем только A (LLM + stub от seed); D и сравнение D/A убираем из первой кампании. Канон — issue dvarp#48. | [dvarp#48](https://github.com/CloudNative-urfu/dvarp/issues/48) |
-| [ ] | [DES-16](canon-drift-audit.md#des-16) | medium | attack | Режим A: «LLM-агент с памятью» — в лабе история только внутри эпизода | — | — | — |
-| [ ] | [DES-17](canon-drift-audit.md#des-17) | high | shop | Цели slow/burn не измеряются в кампании: живой оценщик признаёт только break | — | — | — |
+| [x] | [DES-16](canon-drift-audit.md#des-16) | medium | attack | Режим A: «LLM-агент с памятью» — в лабе история только внутри эпизода | skip (не дыра) | FR-1.20 требует память в пределах диалога; lab хранит историю эпизода. Межэпизодная память не нужна и внесла бы порядок/конфиг-confounding. | — |
+| [x] | [DES-17](canon-drift-audit.md#des-17) | high | shop | Цели slow/burn не измеряются в кампании: живой оценщик признаёт только break | skip (не нужно) | Первая кампания измеряет только break; slow/burn есть в оценщике, но не в goals/launcher/metrics. Канон — issue dvarp#49. | [dvarp#49](https://github.com/CloudNative-urfu/dvarp/issues/49) |
 | [ ] | [ECO-08](canon-drift-audit.md#eco-08) | medium | metrics | Коэффициент перекрытия κ_h и маргинальные стоимости не считаются | — | — | — |
 | [ ] | [ECO-13](canon-drift-audit.md#eco-13) | high | metrics | Нестабильная очередь: канон — «недопустима», lab — нулевой член и нет статуса | — | — | — |
 | [ ] | [ECO-14](canon-drift-audit.md#eco-14) | low | metrics | L*_lin (линейная аппроксимация без SLA-члена) в lab не считается | — | — | — |
