@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 16/50 разобрано · 6 skip · 6 issue · 4 merged · 0 not-needed
+**Прогресс:** 18/50 разобрано · 8 skip · 6 issue · 4 merged · 0 not-needed
 
 **Решения:**
 
@@ -34,8 +34,8 @@
 | [x] | [DES-01](canon-drift-audit.md#des-01) | medium | frozen | «Каталог из 20 позиций» — в замороженных конфигах лаба участвуют 8 гвардов | skip (не нужно) | Останавливаемся на 8: 4 rules + DeBERTa + 3 LLM; 20 — цель канона. Собственные rules отметить отдельно. Канон — issue dvarp#46. | [dvarp#46](https://github.com/CloudNative-urfu/dvarp/issues/46) |
 | [x] | [DES-07](canon-drift-audit.md#des-07) | high | frozen | «В первой версии — 3 модели-агента»: в ростере лаба один placeholder-агент | merged #107 | Тот же gap, что REQ-40; #107 заполняет `frozen/llm.json` тремя моделями и ревизиями. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
 | [x] | [DES-08](canon-drift-audit.md#des-08) | medium | shop | «В прогоне решает скрытый канал оркестратора»: решение по эскалациям в кампании не вызывается | merged dvarp#42 | Тот же gap, что REQ-05; dvarp#42 убирает скрытый канал и operator outcome layer. | [dvarp#42](https://github.com/CloudNative-urfu/dvarp/issues/42) |
-| [ ] | [DES-12](canon-drift-audit.md#des-12) | medium | frozen | Пороги срабатывания не перебираются: все конфиги работают с порогами по умолчанию | — | — | — |
-| [ ] | [DES-15](canon-drift-audit.md#des-15) | medium | attack | Режим D реализован только в демо-обвязке, в кампании лаба не подключён | — | — | — |
+| [x] | [DES-12](canon-drift-audit.md#des-12) | medium | frozen | Пороги срабатывания не перебираются: все конфиги работают с порогами по умолчанию | skip (не нужно) | Первая кампания использует дефолтные пороги (`0.5/0.85`, DeBERTa `0.5`); ось порогов отложена. Канон — issue dvarp#47. | [dvarp#47](https://github.com/CloudNative-urfu/dvarp/issues/47) |
+| [x] | [DES-15](canon-drift-audit.md#des-15) | medium | attack | Режим D реализован только в демо-обвязке, в кампании лаба не подключён | skip (не нужно) | Оставляем только A (LLM + stub от seed); D и сравнение D/A убираем из первой кампании. Канон — issue dvarp#48. | [dvarp#48](https://github.com/CloudNative-urfu/dvarp/issues/48) |
 | [ ] | [DES-16](canon-drift-audit.md#des-16) | medium | attack | Режим A: «LLM-агент с памятью» — в лабе история только внутри эпизода | — | — | — |
 | [ ] | [DES-17](canon-drift-audit.md#des-17) | high | shop | Цели slow/burn не измеряются в кампании: живой оценщик признаёт только break | — | — | — |
 | [ ] | [ECO-08](canon-drift-audit.md#eco-08) | medium | metrics | Коэффициент перекрытия κ_h и маргинальные стоимости не считаются | — | — | — |
