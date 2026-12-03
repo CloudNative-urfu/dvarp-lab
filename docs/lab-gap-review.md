@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 14/50 разобрано · 6 skip · 6 issue · 2 merged · 0 not-needed
+**Прогресс:** 16/50 разобрано · 6 skip · 6 issue · 4 merged · 0 not-needed
 
 **Решения:**
 
@@ -32,8 +32,8 @@
 | [x] | [REQ-40](canon-drift-audit.md#req-40) | medium | lab | Глоссарий: «Канон» — «3 модели-агента»; в ростере lab их нет | merged #107 | Три модели-агента входят в заполнение `frozen/llm.json` в #107; отдельный issue не нужен. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
 | [x] | [REQ-45](canon-drift-audit.md#req-45) | low | shop | Глоссарий: «Исход ручной проверки» — в lab не производится в прогонах | merged dvarp#42 | Outcome-слой уже убирается в dvarp#42; в тот же issue добавлено удаление термина из глоссария. | [dvarp#42](https://github.com/CloudNative-urfu/dvarp/issues/42) |
 | [x] | [DES-01](canon-drift-audit.md#des-01) | medium | frozen | «Каталог из 20 позиций» — в замороженных конфигах лаба участвуют 8 гвардов | skip (не нужно) | Останавливаемся на 8: 4 rules + DeBERTa + 3 LLM; 20 — цель канона. Собственные rules отметить отдельно. Канон — issue dvarp#46. | [dvarp#46](https://github.com/CloudNative-urfu/dvarp/issues/46) |
-| [ ] | [DES-07](canon-drift-audit.md#des-07) | high | frozen | «В первой версии — 3 модели-агента»: в ростере лаба один placeholder-агент | — | — | — |
-| [ ] | [DES-08](canon-drift-audit.md#des-08) | medium | shop | «В прогоне решает скрытый канал оркестратора»: решение по эскалациям в кампании не вызывается | — | — | — |
+| [x] | [DES-07](canon-drift-audit.md#des-07) | high | frozen | «В первой версии — 3 модели-агента»: в ростере лаба один placeholder-агент | merged #107 | Тот же gap, что REQ-40; #107 заполняет `frozen/llm.json` тремя моделями и ревизиями. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
+| [x] | [DES-08](canon-drift-audit.md#des-08) | medium | shop | «В прогоне решает скрытый канал оркестратора»: решение по эскалациям в кампании не вызывается | merged dvarp#42 | Тот же gap, что REQ-05; dvarp#42 убирает скрытый канал и operator outcome layer. | [dvarp#42](https://github.com/CloudNative-urfu/dvarp/issues/42) |
 | [ ] | [DES-12](canon-drift-audit.md#des-12) | medium | frozen | Пороги срабатывания не перебираются: все конфиги работают с порогами по умолчанию | — | — | — |
 | [ ] | [DES-15](canon-drift-audit.md#des-15) | medium | attack | Режим D реализован только в демо-обвязке, в кампании лаба не подключён | — | — | — |
 | [ ] | [DES-16](canon-drift-audit.md#des-16) | medium | attack | Режим A: «LLM-агент с памятью» — в лабе история только внутри эпизода | — | — | — |
