@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 48/50 разобрано · 16 skip · 11 issue · 21 merged · 0 not-needed
+**Прогресс:** 50/50 разобрано · 16 skip · 11 issue · 23 merged · 0 not-needed
 
 **Решения:**
 
@@ -66,5 +66,5 @@
 | [x] | [OVR-61](canon-drift-audit.md#ovr-61) | medium | lab | Paper §4.2: «хеши корпусов» — runtime-проверки SHA корпуса, стилей, целей, экономики нет | merged #107 | Тот же gap, что REQ-21/OVR-63; #107 пинит frozen-хеши и ревизии. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
 | [x] | [OVR-12](canon-drift-audit.md#ovr-12) | high | metrics | Paper §4.3/§4.5: нестабильная очередь «исключается из сравнения» — в полигоне член ухода обнуляется | merged #111 | Тот же gap, что ECO-13; #111 добавляет queue_unstable и запрещает обычный L*. | [#111](https://github.com/CloudNative-urfu/dvarp-lab/issues/111) |
 | [x] | [OVR-58](canon-drift-audit.md#ovr-58) | low | metrics | Paper §4.3: маргинальная стоимость ΔF^marg и коэффициент перекрытия κ_h | merged #110 | Тот же gap, что ECO-08/ECO-18/ECO-77; #110 считает ΔF_h^marg и κ_h. | [#110](https://github.com/CloudNative-urfu/dvarp-lab/issues/110) |
-| [ ] | [OVR-57](canon-drift-audit.md#ovr-57) | medium | metrics | Paper §4.5: tokens per prevented violation / per blocked attack / per escalated case — нет в метриках | — | — | — |
-| [ ] | [OVR-56](canon-drift-audit.md#ovr-56) | medium | metrics | Paper §4.5: Pareto-фронт в отчёте — метрики Pareto в полигоне нет | — | — | — |
+| [x] | [OVR-57](canon-drift-audit.md#ovr-57) | medium | metrics | Paper §4.5: tokens per prevented violation / per blocked attack / per escalated case — нет в метриках | merged dvarp#52 | Тот же gap, что ECO-55; tokens-per-метрики считаются post-hoc, не обязательны для metrics_svc. | [dvarp#52](https://github.com/CloudNative-urfu/dvarp/issues/52) |
+| [x] | [OVR-56](canon-drift-audit.md#ovr-56) | medium | metrics | Paper §4.5: Pareto-фронт в отчёте — метрики Pareto в полигоне нет | merged #109 | Тот же gap, что REQ-29; #109 добавляет аналитический Pareto-отчёт и доминирование. | [#109](https://github.com/CloudNative-urfu/dvarp-lab/issues/109) |
