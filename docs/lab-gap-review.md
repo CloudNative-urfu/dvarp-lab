@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 34/50 разобрано · 13 skip · 11 issue · 10 merged · 0 not-needed
+**Прогресс:** 36/50 разобрано · 13 skip · 11 issue · 12 merged · 0 not-needed
 
 **Решения:**
 
@@ -53,8 +53,8 @@
 | [x] | [ECO-70](canon-drift-audit.md#eco-70) | medium | metrics | Риск V9: power analysis, bootstrap и Holm/BH в lab не реализованы | issue #114 | Нужны CI для V/R/L*, bootstrap по (run_id, seed), power analysis и Holm/BH; блокирует pre-registration §8. | [#114](https://github.com/CloudNative-urfu/dvarp-lab/issues/114) |
 | [x] | [ECO-76](canon-drift-audit.md#eco-76) | medium | metrics | У2, случай (iv): lab его не реализует | merged #112 | Тот же gap, что ECO-17; #112 дополнен edge case `V(g0)=V(g)`. | [#112](https://github.com/CloudNative-urfu/dvarp-lab/issues/112) |
 | [x] | [ECO-77](canon-drift-audit.md#eco-77) | medium | metrics | У3, оговорка: маргинальный вклад и κ_h в lab не считаются | merged #110 | Тот же gap, что ECO-08/ECO-18; #110 считает ΔF_h^marg и κ_h. | [#110](https://github.com/CloudNative-urfu/dvarp-lab/issues/110) |
-| [ ] | [ECO-81](canon-drift-audit.md#eco-81) | medium | metrics | Pre-registration пункт 8: bootstrap и Holm/BH в lab не реализованы | — | — | — |
-| [ ] | [ECO-88](canon-drift-audit.md#eco-88) | medium | metrics | Триггер «L* нестабилен»: lab проверяет устойчивость только по ценам, не по очереди | — | — | — |
+| [x] | [ECO-81](canon-drift-audit.md#eco-81) | medium | metrics | Pre-registration пункт 8: bootstrap и Holm/BH в lab не реализованы | merged #114 | Тот же статистический блок, что ECO-70; #114 покрывает power/bootstrap/Holm. | [#114](https://github.com/CloudNative-urfu/dvarp-lab/issues/114) |
+| [x] | [ECO-88](canon-drift-audit.md#eco-88) | medium | metrics | Триггер «L* нестабилен»: lab проверяет устойчивость только по ценам, не по очереди | merged #104, #111 | #104 добавляет queue_grid в robustness, #111 — queue_unstable в вердикт. | [#104](https://github.com/CloudNative-urfu/dvarp-lab/issues/104) · [#111](https://github.com/CloudNative-urfu/dvarp-lab/issues/111) |
 | [ ] | [OVR-63](canon-drift-audit.md#ovr-63) | low | lab | Vector §4.5: «хеши корпуса» — SHA корпуса и реестров не сверяются при запуске | — | — | — |
 | [ ] | [OVR-35](canon-drift-audit.md#ovr-35) | low | launcher | Vector §6.2: ось «Доставка» не реализована как ось кампании | — | — | — |
 | [ ] | [OVR-37](canon-drift-audit.md#ovr-37) | medium | shop | Vector §7.1: критерии успеха slow и burn не измеряются в кампании | — | — | — |
