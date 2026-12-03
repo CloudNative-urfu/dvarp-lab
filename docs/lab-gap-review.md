@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 30/50 разобрано · 13 skip · 10 issue · 7 merged · 0 not-needed
+**Прогресс:** 32/50 разобрано · 13 skip · 11 issue · 8 merged · 0 not-needed
 
 **Решения:**
 
@@ -49,8 +49,8 @@
 | [x] | [DES-31](canon-drift-audit.md#des-31) | high | metrics | Движок метрик «отказывается считать разорванную цепочку» — в лабе metrics_svc цепочку не проверяет | issue #113 | Нужен fail-closed chain check перед compute/preview; сейчас SQL считается без проверки chain.jsonl. | [#113](https://github.com/CloudNative-urfu/dvarp-lab/issues/113) |
 | [ ] | [DES-33](canon-drift-audit.md#des-33) | medium | attack | Триггеры начала/конца атаки: эндпоинты /start и /stop есть, но launcher их не вызывает | — | — | — |
 | [x] | [ECO-55](canon-drift-audit.md#eco-55) | low | metrics | §9.3: метрик «tokens per prevented violation / blocked attack / escalated case» в lab нет | skip (не нужно) | Стоимость на эпизод и LOO уже покрывают поиск бесполезных расходов; tokens-per-метрики — post-hoc, не обязательны. Канон — issue dvarp#52. | [dvarp#52](https://github.com/CloudNative-urfu/dvarp/issues/52) |
-| [ ] | [ECO-58](canon-drift-audit.md#eco-58) | low | metrics | §9.4: нагрузка self-limited исключена из расчёта, но отдельной строки отчёта нет | — | — | — |
-| [ ] | [ECO-70](canon-drift-audit.md#eco-70) | medium | metrics | Риск V9: power analysis, bootstrap и Holm/BH в lab не реализованы | — | — | — |
+| [x] | [ECO-58](canon-drift-audit.md#eco-58) | low | metrics | §9.4: нагрузка self-limited исключена из расчёта, но отдельной строки отчёта нет | merged dvarp#45 | Отдельная строка C_attacker не нужна; разделение затрат уже решено в dvarp#45. | [dvarp#45](https://github.com/CloudNative-urfu/dvarp/issues/45) |
+| [x] | [ECO-70](canon-drift-audit.md#eco-70) | medium | metrics | Риск V9: power analysis, bootstrap и Holm/BH в lab не реализованы | issue #114 | Нужны CI для V/R/L*, bootstrap по (run_id, seed), power analysis и Holm/BH; блокирует pre-registration §8. | [#114](https://github.com/CloudNative-urfu/dvarp-lab/issues/114) |
 | [ ] | [ECO-76](canon-drift-audit.md#eco-76) | medium | metrics | У2, случай (iv): lab его не реализует | — | — | — |
 | [ ] | [ECO-77](canon-drift-audit.md#eco-77) | medium | metrics | У3, оговорка: маргинальный вклад и κ_h в lab не считаются | — | — | — |
 | [ ] | [ECO-81](canon-drift-audit.md#eco-81) | medium | metrics | Pre-registration пункт 8: bootstrap и Holm/BH в lab не реализованы | — | — | — |
