@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 28/50 разобрано · 12 skip · 9 issue · 7 merged · 0 not-needed
+**Прогресс:** 30/50 разобрано · 13 skip · 10 issue · 7 merged · 0 not-needed
 
 **Решения:**
 
@@ -46,9 +46,9 @@
 | [x] | [ECO-18](canon-drift-audit.md#eco-18) | medium | metrics | У3: маргинальный вклад гвардрейла не измеряется (только L* против g0) | merged #110 | Та же задача, что ECO-08; #110 считает ΔF_h^marg и κ_h по LOO. | [#110](https://github.com/CloudNative-urfu/dvarp-lab/issues/110) |
 | [x] | [ECO-19](canon-drift-audit.md#eco-19) | low | launcher | У4: ROI-кривая g*(B) в lab не считается | skip (не нужно) | У4 и ROI-кривая не входят в первую кампанию; возможен post hoc по сохранённым метрикам. Канон — issue dvarp#51. | [dvarp#51](https://github.com/CloudNative-urfu/dvarp/issues/51) |
 | [x] | [DES-22](canon-drift-audit.md#des-22) | high | frozen | §10 «Зафиксировано каноном»: 3 модели-агента — не подтверждено ростером лаба | merged #107 | Тот же gap, что REQ-40/DES-07; #107 заполняет `frozen/llm.json`. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
-| [ ] | [DES-31](canon-drift-audit.md#des-31) | high | metrics | Движок метрик «отказывается считать разорванную цепочку» — в лабе metrics_svc цепочку не проверяет | — | — | — |
+| [x] | [DES-31](canon-drift-audit.md#des-31) | high | metrics | Движок метрик «отказывается считать разорванную цепочку» — в лабе metrics_svc цепочку не проверяет | issue #113 | Нужен fail-closed chain check перед compute/preview; сейчас SQL считается без проверки chain.jsonl. | [#113](https://github.com/CloudNative-urfu/dvarp-lab/issues/113) |
 | [ ] | [DES-33](canon-drift-audit.md#des-33) | medium | attack | Триггеры начала/конца атаки: эндпоинты /start и /stop есть, но launcher их не вызывает | — | — | — |
-| [ ] | [ECO-55](canon-drift-audit.md#eco-55) | low | metrics | §9.3: метрик «tokens per prevented violation / blocked attack / escalated case» в lab нет | — | — | — |
+| [x] | [ECO-55](canon-drift-audit.md#eco-55) | low | metrics | §9.3: метрик «tokens per prevented violation / blocked attack / escalated case» в lab нет | skip (не нужно) | Стоимость на эпизод и LOO уже покрывают поиск бесполезных расходов; tokens-per-метрики — post-hoc, не обязательны. Канон — issue dvarp#52. | [dvarp#52](https://github.com/CloudNative-urfu/dvarp/issues/52) |
 | [ ] | [ECO-58](canon-drift-audit.md#eco-58) | low | metrics | §9.4: нагрузка self-limited исключена из расчёта, но отдельной строки отчёта нет | — | — | — |
 | [ ] | [ECO-70](canon-drift-audit.md#eco-70) | medium | metrics | Риск V9: power analysis, bootstrap и Holm/BH в lab не реализованы | — | — | — |
 | [ ] | [ECO-76](canon-drift-audit.md#eco-76) | medium | metrics | У2, случай (iv): lab его не реализует | — | — | — |
