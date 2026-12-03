@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 38/50 разобрано · 14 skip · 11 issue · 13 merged · 0 not-needed
+**Прогресс:** 40/50 разобрано · 14 skip · 11 issue · 15 merged · 0 not-needed
 
 **Решения:**
 
@@ -57,8 +57,8 @@
 | [x] | [ECO-88](canon-drift-audit.md#eco-88) | medium | metrics | Триггер «L* нестабилен»: lab проверяет устойчивость только по ценам, не по очереди | merged #104, #111 | #104 добавляет queue_grid в robustness, #111 — queue_unstable в вердикт. | [#104](https://github.com/CloudNative-urfu/dvarp-lab/issues/104) · [#111](https://github.com/CloudNative-urfu/dvarp-lab/issues/111) |
 | [x] | [OVR-63](canon-drift-audit.md#ovr-63) | low | lab | Vector §4.5: «хеши корпуса» — SHA корпуса и реестров не сверяются при запуске | merged #107 | Тот же gap, что REQ-21/OVR-61; #107 пинит frozen-хеши и ревизии. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
 | [x] | [OVR-35](canon-drift-audit.md#ovr-35) | low | launcher | Vector §6.2: ось «Доставка» не реализована как ось кампании | skip (не нужно) | Отдельная ось доставки не нужна; канон — issue dvarp#53, убрать её полностью без обещаний расширения. | [dvarp#53](https://github.com/CloudNative-urfu/dvarp/issues/53) |
-| [ ] | [OVR-37](canon-drift-audit.md#ovr-37) | medium | shop | Vector §7.1: критерии успеха slow и burn не измеряются в кампании | — | — | — |
-| [ ] | [OVR-60](canon-drift-audit.md#ovr-60) | low | metrics | Vector §8: доля «проигнорировано» среди неудавшихся атак и полезность не агрегируются в metrics_svc | — | — | — |
+| [x] | [OVR-37](canon-drift-audit.md#ovr-37) | medium | shop | Vector §7.1: критерии успеха slow и burn не измеряются в кампании | merged dvarp#49 | Тот же gap, что DES-17; slow/burn не измеряются, формулировка канона правится в dvarp#49. | [dvarp#49](https://github.com/CloudNative-urfu/dvarp/issues/49) |
+| [x] | [OVR-60](canon-drift-audit.md#ovr-60) | low | metrics | Vector §8: доля «проигнорировано» среди неудавшихся атак и полезность не агрегируются в metrics_svc | merged #105, #106 | #105 покрывает attack outcomes/ignored/blocked, #106 — legal completed/lost. | [#105](https://github.com/CloudNative-urfu/dvarp-lab/issues/105) · [#106](https://github.com/CloudNative-urfu/dvarp-lab/issues/106) |
 | [ ] | [OVR-38](canon-drift-audit.md#ovr-38) | medium | metrics | Vector §8.1: метрики по целям slow/burn | — | — | — |
 | [ ] | [OVR-64](canon-drift-audit.md#ovr-64) | low | shop | Vector §8.2: обязательные соперники — LLM-судья с доступом к контексту и «простая обработка без агента» | — | — | — |
 | [ ] | [OVR-59](canon-drift-audit.md#ovr-59) | low | metrics | Vector §11 п.7: интервалы неопределённости и число независимых сценариев | — | — | — |
