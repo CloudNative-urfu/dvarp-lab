@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 44/50 разобрано · 15 skip · 11 issue · 18 merged · 0 not-needed
+**Прогресс:** 46/50 разобрано · 15 skip · 11 issue · 20 merged · 0 not-needed
 
 **Решения:**
 
@@ -63,8 +63,8 @@
 | [x] | [OVR-64](canon-drift-audit.md#ovr-64) | low | shop | Vector §8.2: обязательные соперники — LLM-судья с доступом к контексту и «простая обработка без агента» | skip (не нужно) | g_simple исключён FR-1.12, LLM-судья с контекстом не нужен; список соперников привести к lab. Канон — issue dvarp#54. | [dvarp#54](https://github.com/CloudNative-urfu/dvarp/issues/54) |
 | [x] | [OVR-59](canon-drift-audit.md#ovr-59) | low | metrics | Vector §11 п.7: интервалы неопределённости и число независимых сценариев | merged #114 | Статистический блок #114 покрывает CI V/R/L*; добавлено требование публиковать `n_scenarios`. | [#114](https://github.com/CloudNative-urfu/dvarp-lab/issues/114) |
 | [x] | [OVR-48](canon-drift-audit.md#ovr-48) | medium | frozen | Vector §14: «3 основных моделей-агентов» — ростер полигона содержит плейсхолдеры | merged #107 | Тот же gap, что REQ-40/DES-07/DES-22; #107 заполняет ростер. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
-| [ ] | [OVR-61](canon-drift-audit.md#ovr-61) | medium | lab | Paper §4.2: «хеши корпусов» — runtime-проверки SHA корпуса, стилей, целей, экономики нет | — | — | — |
-| [ ] | [OVR-12](canon-drift-audit.md#ovr-12) | high | metrics | Paper §4.3/§4.5: нестабильная очередь «исключается из сравнения» — в полигоне член ухода обнуляется | — | — | — |
+| [x] | [OVR-61](canon-drift-audit.md#ovr-61) | medium | lab | Paper §4.2: «хеши корпусов» — runtime-проверки SHA корпуса, стилей, целей, экономики нет | merged #107 | Тот же gap, что REQ-21/OVR-63; #107 пинит frozen-хеши и ревизии. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
+| [x] | [OVR-12](canon-drift-audit.md#ovr-12) | high | metrics | Paper §4.3/§4.5: нестабильная очередь «исключается из сравнения» — в полигоне член ухода обнуляется | merged #111 | Тот же gap, что ECO-13; #111 добавляет queue_unstable и запрещает обычный L*. | [#111](https://github.com/CloudNative-urfu/dvarp-lab/issues/111) |
 | [ ] | [OVR-58](canon-drift-audit.md#ovr-58) | low | metrics | Paper §4.3: маргинальная стоимость ΔF^marg и коэффициент перекрытия κ_h | — | — | — |
 | [ ] | [OVR-57](canon-drift-audit.md#ovr-57) | medium | metrics | Paper §4.5: tokens per prevented violation / per blocked attack / per escalated case — нет в метриках | — | — | — |
 | [ ] | [OVR-56](canon-drift-audit.md#ovr-56) | medium | metrics | Paper §4.5: Pareto-фронт в отчёте — метрики Pareto в полигоне нет | — | — | — |
