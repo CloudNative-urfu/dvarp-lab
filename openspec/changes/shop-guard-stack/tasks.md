@@ -19,3 +19,6 @@
 - [x] stub-alternation Альтернативность в regex stub-агента восстановлена (регрессия конкатенации строк)
 
 - [x] glue-channel Адаптация клея: каналы и порт-глю под lab-нейминги (поведение защиты без изменений)
+
+- [x] #87: объединить вложенные условия финализации в Toolbox.call (SIM102), сохранив первую успешную финализацию; поведение и интерфейсы не меняются, README модуля остаётся актуальным.
+- [x] #87: полный ruff check и ruff format --check чистые (365 файлов); tests tools/guard-contract/guard-policy/guard-plugins/executor — 158 passed, 22 subtests passed; OpenSpec — 46 passed, 0 failed.

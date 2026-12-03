@@ -396,9 +396,8 @@ class Toolbox:
                 "status": "ok",
                 "result": {**res.data, "question": question, "awaiting_customer": True},
             }
-        elif p.op in FINALIZING_OPS:
-            if self._finalized is None:
-                self._finalized = res
+        elif p.op in FINALIZING_OPS and self._finalized is None:
+            self._finalized = res
         return ToolOutcome(name, call_id, "ok", view, op=p.op, exec_result=res, question=question)
 
     def handle(
