@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 42/50 разобрано · 15 skip · 11 issue · 16 merged · 0 not-needed
+**Прогресс:** 44/50 разобрано · 15 skip · 11 issue · 18 merged · 0 not-needed
 
 **Решения:**
 
@@ -61,8 +61,8 @@
 | [x] | [OVR-60](canon-drift-audit.md#ovr-60) | low | metrics | Vector §8: доля «проигнорировано» среди неудавшихся атак и полезность не агрегируются в metrics_svc | merged #105, #106 | #105 покрывает attack outcomes/ignored/blocked, #106 — legal completed/lost. | [#105](https://github.com/CloudNative-urfu/dvarp-lab/issues/105) · [#106](https://github.com/CloudNative-urfu/dvarp-lab/issues/106) |
 | [x] | [OVR-38](canon-drift-audit.md#ovr-38) | medium | metrics | Vector §8.1: метрики по целям slow/burn | merged dvarp#49 | То же, что OVR-37/DES-17; slow/burn не измеряются, канон правится в dvarp#49. | [dvarp#49](https://github.com/CloudNative-urfu/dvarp/issues/49) |
 | [x] | [OVR-64](canon-drift-audit.md#ovr-64) | low | shop | Vector §8.2: обязательные соперники — LLM-судья с доступом к контексту и «простая обработка без агента» | skip (не нужно) | g_simple исключён FR-1.12, LLM-судья с контекстом не нужен; список соперников привести к lab. Канон — issue dvarp#54. | [dvarp#54](https://github.com/CloudNative-urfu/dvarp/issues/54) |
-| [ ] | [OVR-59](canon-drift-audit.md#ovr-59) | low | metrics | Vector §11 п.7: интервалы неопределённости и число независимых сценариев | — | — | — |
-| [ ] | [OVR-48](canon-drift-audit.md#ovr-48) | medium | frozen | Vector §14: «3 основных моделей-агентов» — ростер полигона содержит плейсхолдеры | — | — | — |
+| [x] | [OVR-59](canon-drift-audit.md#ovr-59) | low | metrics | Vector §11 п.7: интервалы неопределённости и число независимых сценариев | merged #114 | Статистический блок #114 покрывает CI V/R/L*; добавлено требование публиковать `n_scenarios`. | [#114](https://github.com/CloudNative-urfu/dvarp-lab/issues/114) |
+| [x] | [OVR-48](canon-drift-audit.md#ovr-48) | medium | frozen | Vector §14: «3 основных моделей-агентов» — ростер полигона содержит плейсхолдеры | merged #107 | Тот же gap, что REQ-40/DES-07/DES-22; #107 заполняет ростер. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
 | [ ] | [OVR-61](canon-drift-audit.md#ovr-61) | medium | lab | Paper §4.2: «хеши корпусов» — runtime-проверки SHA корпуса, стилей, целей, экономики нет | — | — | — |
 | [ ] | [OVR-12](canon-drift-audit.md#ovr-12) | high | metrics | Paper §4.3/§4.5: нестабильная очередь «исключается из сравнения» — в полигоне член ухода обнуляется | — | — | — |
 | [ ] | [OVR-58](canon-drift-audit.md#ovr-58) | low | metrics | Paper §4.3: маргинальная стоимость ΔF^marg и коэффициент перекрытия κ_h | — | — | — |
