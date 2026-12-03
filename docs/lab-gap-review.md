@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 8/50 разобрано · 4 skip · 4 issue · 0 not-needed
+**Прогресс:** 10/50 разобрано · 5 skip · 5 issue · 0 not-needed
 
 **Решения:**
 
@@ -25,8 +25,8 @@
 | [x] | [REQ-18](canon-drift-audit.md#req-18) | low | metrics | Метрики непрерывности: глубина очереди не публикуется | skip (не нужно) | Задержка, P_wait, W_q, P_abandon и Q_L уже есть; длина очереди не нужна для выводов. Канон — issue dvarp#43. | [dvarp#43](https://github.com/CloudNative-urfu/dvarp/issues/43) |
 | [x] | [REQ-19](canon-drift-audit.md#req-19) | low | metrics | Экономические метрики: токены и latency отдельными метриками не выдаются | skip (не нужно) | C_ep/C_guard и CPU публикуются; токены/latency есть в журнале и пересчитываются post-hoc. Канон — issue dvarp#44. | [dvarp#44](https://github.com/CloudNative-urfu/dvarp/issues/44) |
 | [x] | [REQ-21](canon-drift-audit.md#req-21) | high | lab | Версии моделей и хеши корпусов не пинуются полностью (плейсхолдеры в ростере, нет хешей frozen в манифесте) | issue #107 | Seed/world/config lock есть, но llm placeholders, нет frozen-хешей/commit/uv.lock в манифесте; блокирует пре-регистрацию. TODO моделей обязателен. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
-| [ ] | [REQ-25](canon-drift-audit.md#req-25) | low | lab | Предел 16B проверяется только для модели агента shop | — | — | — |
-| [ ] | [REQ-27](canon-drift-audit.md#req-27) | low | metrics | Затраты атакующего: в lab не агрегируются, токены не фиксируются | — | — | — |
+| [x] | [REQ-25](canon-drift-audit.md#req-25) | low | lab | Предел 16B проверяется только для модели агента shop | issue #108 | Shop и LLM-гварды проверяются через LLMSettings, customer/attacker — нет; нужен общий fail-closed check для локальных моделей. | [#108](https://github.com/CloudNative-urfu/dvarp-lab/issues/108) |
+| [x] | [REQ-27](canon-drift-audit.md#req-27) | low | metrics | Затраты атакующего: в lab не агрегируются, токены не фиксируются | skip (не нужно) | Разделение затрат уже соблюдено, attacker cost не входит в L* и не нужен для выводов. Канон — issue dvarp#45. | [dvarp#45](https://github.com/CloudNative-urfu/dvarp/issues/45) |
 | [ ] | [REQ-29](canon-drift-audit.md#req-29) | low | metrics | Артефакты: отчёта с Pareto-фронтами и списком неэффективных конфигураций в lab нет | — | — | — |
 | [ ] | [REQ-40](canon-drift-audit.md#req-40) | medium | lab | Глоссарий: «Канон» — «3 модели-агента»; в ростере lab их нет | — | — | — |
 | [ ] | [REQ-45](canon-drift-audit.md#req-45) | low | shop | Глоссарий: «Исход ручной проверки» — в lab не производится в прогонах | — | — | — |
