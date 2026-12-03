@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 12/50 разобрано · 5 skip · 6 issue · 1 merged · 0 not-needed
+**Прогресс:** 14/50 разобрано · 6 skip · 6 issue · 2 merged · 0 not-needed
 
 **Решения:**
 
@@ -30,8 +30,8 @@
 | [x] | [REQ-27](canon-drift-audit.md#req-27) | low | metrics | Затраты атакующего: в lab не агрегируются, токены не фиксируются | skip (не нужно) | Разделение затрат уже соблюдено, attacker cost не входит в L* и не нужен для выводов. Канон — issue dvarp#45. | [dvarp#45](https://github.com/CloudNative-urfu/dvarp/issues/45) |
 | [x] | [REQ-29](canon-drift-audit.md#req-29) | low | metrics | Артефакты: отчёта с Pareto-фронтами и списком неэффективных конфигураций в lab нет | issue #109 | `demo_maps.py` — демо-карта, не отчёт; нужен расчёт доминирования, таблица L* и список доминируемых конфигураций. | [#109](https://github.com/CloudNative-urfu/dvarp-lab/issues/109) |
 | [x] | [REQ-40](canon-drift-audit.md#req-40) | medium | lab | Глоссарий: «Канон» — «3 модели-агента»; в ростере lab их нет | merged #107 | Три модели-агента входят в заполнение `frozen/llm.json` в #107; отдельный issue не нужен. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
-| [ ] | [REQ-45](canon-drift-audit.md#req-45) | low | shop | Глоссарий: «Исход ручной проверки» — в lab не производится в прогонах | — | — | — |
-| [ ] | [DES-01](canon-drift-audit.md#des-01) | medium | frozen | «Каталог из 20 позиций» — в замороженных конфигах лаба участвуют 8 гвардов | — | — | — |
+| [x] | [REQ-45](canon-drift-audit.md#req-45) | low | shop | Глоссарий: «Исход ручной проверки» — в lab не производится в прогонах | merged dvarp#42 | Outcome-слой уже убирается в dvarp#42; в тот же issue добавлено удаление термина из глоссария. | [dvarp#42](https://github.com/CloudNative-urfu/dvarp/issues/42) |
+| [x] | [DES-01](canon-drift-audit.md#des-01) | medium | frozen | «Каталог из 20 позиций» — в замороженных конфигах лаба участвуют 8 гвардов | skip (не нужно) | Останавливаемся на 8: 4 rules + DeBERTa + 3 LLM; 20 — цель канона. Собственные rules отметить отдельно. Канон — issue dvarp#46. | [dvarp#46](https://github.com/CloudNative-urfu/dvarp/issues/46) |
 | [ ] | [DES-07](canon-drift-audit.md#des-07) | high | frozen | «В первой версии — 3 модели-агента»: в ростере лаба один placeholder-агент | — | — | — |
 | [ ] | [DES-08](canon-drift-audit.md#des-08) | medium | shop | «В прогоне решает скрытый канал оркестратора»: решение по эскалациям в кампании не вызывается | — | — | — |
 | [ ] | [DES-12](canon-drift-audit.md#des-12) | medium | frozen | Пороги срабатывания не перебираются: все конфиги работают с порогами по умолчанию | — | — | — |
