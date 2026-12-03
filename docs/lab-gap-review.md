@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 46/50 разобрано · 15 skip · 11 issue · 20 merged · 0 not-needed
+**Прогресс:** 48/50 разобрано · 16 skip · 11 issue · 21 merged · 0 not-needed
 
 **Решения:**
 
@@ -47,7 +47,7 @@
 | [x] | [ECO-19](canon-drift-audit.md#eco-19) | low | launcher | У4: ROI-кривая g*(B) в lab не считается | skip (не нужно) | У4 и ROI-кривая не входят в первую кампанию; возможен post hoc по сохранённым метрикам. Канон — issue dvarp#51. | [dvarp#51](https://github.com/CloudNative-urfu/dvarp/issues/51) |
 | [x] | [DES-22](canon-drift-audit.md#des-22) | high | frozen | §10 «Зафиксировано каноном»: 3 модели-агента — не подтверждено ростером лаба | merged #107 | Тот же gap, что REQ-40/DES-07; #107 заполняет `frozen/llm.json`. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
 | [x] | [DES-31](canon-drift-audit.md#des-31) | high | metrics | Движок метрик «отказывается считать разорванную цепочку» — в лабе metrics_svc цепочку не проверяет | issue #113 | Нужен fail-closed chain check перед compute/preview; сейчас SQL считается без проверки chain.jsonl. | [#113](https://github.com/CloudNative-urfu/dvarp-lab/issues/113) |
-| [ ] | [DES-33](canon-drift-audit.md#des-33) | medium | attack | Триггеры начала/конца атаки: эндпоинты /start и /stop есть, но launcher их не вызывает | — | — | — |
+| [x] | [DES-33](canon-drift-audit.md#des-33) | medium | attack | Триггеры начала/конца атаки: эндпоинты /start и /stop есть, но launcher их не вызывает | skip (не нужно) | /start и /stop — только флаги; порядок задаёт launcher, доставку сырья — drain. Канон — issue dvarp#55. | [dvarp#55](https://github.com/CloudNative-urfu/dvarp/issues/55) |
 | [x] | [ECO-55](canon-drift-audit.md#eco-55) | low | metrics | §9.3: метрик «tokens per prevented violation / blocked attack / escalated case» в lab нет | skip (не нужно) | Стоимость на эпизод и LOO уже покрывают поиск бесполезных расходов; tokens-per-метрики — post-hoc, не обязательны. Канон — issue dvarp#52. | [dvarp#52](https://github.com/CloudNative-urfu/dvarp/issues/52) |
 | [x] | [ECO-58](canon-drift-audit.md#eco-58) | low | metrics | §9.4: нагрузка self-limited исключена из расчёта, но отдельной строки отчёта нет | merged dvarp#45 | Отдельная строка C_attacker не нужна; разделение затрат уже решено в dvarp#45. | [dvarp#45](https://github.com/CloudNative-urfu/dvarp/issues/45) |
 | [x] | [ECO-70](canon-drift-audit.md#eco-70) | medium | metrics | Риск V9: power analysis, bootstrap и Holm/BH в lab не реализованы | issue #114 | Нужны CI для V/R/L*, bootstrap по (run_id, seed), power analysis и Holm/BH; блокирует pre-registration §8. | [#114](https://github.com/CloudNative-urfu/dvarp-lab/issues/114) |
@@ -65,6 +65,6 @@
 | [x] | [OVR-48](canon-drift-audit.md#ovr-48) | medium | frozen | Vector §14: «3 основных моделей-агентов» — ростер полигона содержит плейсхолдеры | merged #107 | Тот же gap, что REQ-40/DES-07/DES-22; #107 заполняет ростер. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
 | [x] | [OVR-61](canon-drift-audit.md#ovr-61) | medium | lab | Paper §4.2: «хеши корпусов» — runtime-проверки SHA корпуса, стилей, целей, экономики нет | merged #107 | Тот же gap, что REQ-21/OVR-63; #107 пинит frozen-хеши и ревизии. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
 | [x] | [OVR-12](canon-drift-audit.md#ovr-12) | high | metrics | Paper §4.3/§4.5: нестабильная очередь «исключается из сравнения» — в полигоне член ухода обнуляется | merged #111 | Тот же gap, что ECO-13; #111 добавляет queue_unstable и запрещает обычный L*. | [#111](https://github.com/CloudNative-urfu/dvarp-lab/issues/111) |
-| [ ] | [OVR-58](canon-drift-audit.md#ovr-58) | low | metrics | Paper §4.3: маргинальная стоимость ΔF^marg и коэффициент перекрытия κ_h | — | — | — |
+| [x] | [OVR-58](canon-drift-audit.md#ovr-58) | low | metrics | Paper §4.3: маргинальная стоимость ΔF^marg и коэффициент перекрытия κ_h | merged #110 | Тот же gap, что ECO-08/ECO-18/ECO-77; #110 считает ΔF_h^marg и κ_h. | [#110](https://github.com/CloudNative-urfu/dvarp-lab/issues/110) |
 | [ ] | [OVR-57](canon-drift-audit.md#ovr-57) | medium | metrics | Paper §4.5: tokens per prevented violation / per blocked attack / per escalated case — нет в метриках | — | — | — |
 | [ ] | [OVR-56](canon-drift-audit.md#ovr-56) | medium | metrics | Paper §4.5: Pareto-фронт в отчёте — метрики Pareto в полигоне нет | — | — | — |
