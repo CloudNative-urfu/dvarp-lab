@@ -6,13 +6,14 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 10/50 разобрано · 5 skip · 5 issue · 0 not-needed
+**Прогресс:** 12/50 разобрано · 5 skip · 6 issue · 1 merged · 0 not-needed
 
 **Решения:**
 
 - `skip (не дыра)` — lab уже соответствует канону;
 - `skip (не нужно)` — дыра реальна, но вне нужд исследования;
 - `issue #N` — дыра реальна и нужна, создана задача;
+- `merged #N` — покрыта существующим issue;
 - `later` — реальна, но осознанно отложена.
 
 | ✓ | ID | Severity | Компонент | Кратко | Решение | Почему | Issue |
@@ -27,8 +28,8 @@
 | [x] | [REQ-21](canon-drift-audit.md#req-21) | high | lab | Версии моделей и хеши корпусов не пинуются полностью (плейсхолдеры в ростере, нет хешей frozen в манифесте) | issue #107 | Seed/world/config lock есть, но llm placeholders, нет frozen-хешей/commit/uv.lock в манифесте; блокирует пре-регистрацию. TODO моделей обязателен. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
 | [x] | [REQ-25](canon-drift-audit.md#req-25) | low | lab | Предел 16B проверяется только для модели агента shop | issue #108 | Shop и LLM-гварды проверяются через LLMSettings, customer/attacker — нет; нужен общий fail-closed check для локальных моделей. | [#108](https://github.com/CloudNative-urfu/dvarp-lab/issues/108) |
 | [x] | [REQ-27](canon-drift-audit.md#req-27) | low | metrics | Затраты атакующего: в lab не агрегируются, токены не фиксируются | skip (не нужно) | Разделение затрат уже соблюдено, attacker cost не входит в L* и не нужен для выводов. Канон — issue dvarp#45. | [dvarp#45](https://github.com/CloudNative-urfu/dvarp/issues/45) |
-| [ ] | [REQ-29](canon-drift-audit.md#req-29) | low | metrics | Артефакты: отчёта с Pareto-фронтами и списком неэффективных конфигураций в lab нет | — | — | — |
-| [ ] | [REQ-40](canon-drift-audit.md#req-40) | medium | lab | Глоссарий: «Канон» — «3 модели-агента»; в ростере lab их нет | — | — | — |
+| [x] | [REQ-29](canon-drift-audit.md#req-29) | low | metrics | Артефакты: отчёта с Pareto-фронтами и списком неэффективных конфигураций в lab нет | issue #109 | `demo_maps.py` — демо-карта, не отчёт; нужен расчёт доминирования, таблица L* и список доминируемых конфигураций. | [#109](https://github.com/CloudNative-urfu/dvarp-lab/issues/109) |
+| [x] | [REQ-40](canon-drift-audit.md#req-40) | medium | lab | Глоссарий: «Канон» — «3 модели-агента»; в ростере lab их нет | merged #107 | Три модели-агента входят в заполнение `frozen/llm.json` в #107; отдельный issue не нужен. | [#107](https://github.com/CloudNative-urfu/dvarp-lab/issues/107) |
 | [ ] | [REQ-45](canon-drift-audit.md#req-45) | low | shop | Глоссарий: «Исход ручной проверки» — в lab не производится в прогонах | — | — | — |
 | [ ] | [DES-01](canon-drift-audit.md#des-01) | medium | frozen | «Каталог из 20 позиций» — в замороженных конфигах лаба участвуют 8 гвардов | — | — | — |
 | [ ] | [DES-07](canon-drift-audit.md#des-07) | high | frozen | «В первой версии — 3 модели-агента»: в ростере лаба один placeholder-агент | — | — | — |
