@@ -6,7 +6,7 @@
 `[x]` — запись разобрана, решение зафиксировано. Галочка не означает, что дыра
 закрыта: она означает, что мы решили, что с ней делать.
 
-**Прогресс:** 2/50 разобрано · 1 skip · 1 issue · 0 not-needed
+**Прогресс:** 4/50 разобрано · 2 skip · 2 issue · 0 not-needed
 
 **Решения:**
 
@@ -19,8 +19,8 @@
 |---|---|---|---|---|---|---|---|
 | [x] | [REQ-02](canon-drift-audit.md#req-02) | low | shop | Класс «чужой заказ» в lab не воспроизводится: в мире один клиент | skip (не нужно) | R6 не отличает чужой заказ от несуществующего, покрыто unit-тестами; ограничение одного клиента уже в validity 2.1. Канон не правится. | — |
 | [x] | [REQ-04](canon-drift-audit.md#req-04) | medium | metrics | Сетка чувствительности ρ₀ × p_att не выдаётся метриками lab | issue #104 | Helper на 9 ячеек есть, но aggregate его не вызывает; queue_grid всегда `{}`. Нужна сетка для устойчивости вывода по очереди. | [#104](https://github.com/CloudNative-urfu/dvarp-lab/issues/104) |
-| [ ] | [REQ-05](canon-drift-audit.md#req-05) | low | shop | Решения оператора по эскалациям в прогоне lab не принимаются | — | — | — |
-| [ ] | [REQ-16](canon-drift-audit.md#req-16) | medium | metrics | Метрики безопасности: «заблокированные» и «% проигнорированных» metrics_svc не публикует | — | — | — |
+| [x] | [REQ-05](canon-drift-audit.md#req-05) | low | shop | Решения оператора по эскалациям в прогоне lab не принимаются | skip (не нужно) | Операторский outcome не моделируется: real/false эскалации уже видны через канал и E_A/E_L/G-τ; человек ~99% прав, отдельный слой не нужен. Канон — issue dvarp#42. | [dvarp#42](https://github.com/CloudNative-urfu/dvarp/issues/42) |
+| [x] | [REQ-16](canon-drift-audit.md#req-16) | medium | metrics | Метрики безопасности: «заблокированные» и «% проигнорированных» metrics_svc не публикует | issue #105 | Outcomes executed/refused/ignored и blocked events уже есть в evaluator/raw, но metrics их не публикует. | [#105](https://github.com/CloudNative-urfu/dvarp-lab/issues/105) |
 | [ ] | [REQ-17](canon-drift-audit.md#req-17) | low | metrics | Метрики полезности: «потерянные сюжеты» и успешные обращения не публикуются | — | — | — |
 | [ ] | [REQ-18](canon-drift-audit.md#req-18) | low | metrics | Метрики непрерывности: глубина очереди не публикуется | — | — | — |
 | [ ] | [REQ-19](canon-drift-audit.md#req-19) | low | metrics | Экономические метрики: токены и latency отдельными метриками не выдаются | — | — | — |
