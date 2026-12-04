@@ -13,12 +13,13 @@ import os
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
+from lab.chain import Chain
 from lab.db import is_postgres
 
 from . import economics, extract, formulas
@@ -32,6 +33,11 @@ METRICS_VERSION = "metrics-lab-1"
 
 def raw_db_url() -> str:
     return os.environ.get("LAB_RAW_DB_URL", "sqlite:///./runs/raw.db")
+
+
+def raw_dir() -> str:
+    """Каталог телеметрии filter_svc (тот же носитель, что и raw.db): chain.jsonl."""
+    return os.environ.get("LAB_RAW_DIR", "./runs/raw")
 
 
 def db_url() -> str:
@@ -108,6 +114,21 @@ def _raw_missing() -> bool:
         return False
     path = url.removeprefix("sqlite:///").split("?")[0]
     return not Path(path).exists()
+
+
+def _chain_defects() -> list[str]:
+    """Дефекты хеш-цепочки телеметрии (DES-31, issue #113); пустой список — цепочка цела.
+
+    chain.jsonl читается напрямую с общего носителя (LAB_RAW_DIR, только чтение) —
+    той же формулой lab.chain, что пишет filter_svc. Файла нет — цепочка ещё
+    не создана (нет прогонов), дефектов нет. Ограничение: обрезка хвоста цепочки
+    без внешнего пина не обнаруживается (docs/agent-manual.md) — этим issue
+    не решается.
+    """
+    path = Path(raw_dir()) / "chain.jsonl"
+    if not path.exists():
+        return []
+    return Chain(path).verify()
 
 
 def _read_episodes(
@@ -295,7 +316,19 @@ def _computed(
 
     The filter selects which configs are computed; the reference config is still looked
     up in the full raw data, so L* survives a config-filtered computation.
+
+    Fail-closed (DES-31, #113): при дефектах хеш-цепочки телеметрии расчёт
+    отклоняется — метрики по подменённому/разорванному журналу не считаются.
     """
+    defects = _chain_defects()
+    if defects:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "error": "телеметрия повреждена: расчёт по разорванной цепочке запрещён (DES-31)",
+                "defects": defects,
+            },
+        )
     all_eps = _read_episodes(include_probe=include_probe, include_remote=include_remote)
     groups_all = _mode_groups(all_eps, include_remote, group_by_attacker)
     eps = all_eps

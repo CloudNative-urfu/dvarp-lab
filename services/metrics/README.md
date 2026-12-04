@@ -8,8 +8,8 @@
 
 | HTTP | Что происходит | Источник |
 | --- | --- | --- |
-| `POST /compute` | Фильтры `config_name`, `model_spec`, `include_probe`, `include_remote`, `group_by_attacker` → число сохранённых строк | [ComputeIn, compute](app.py) |
-| `POST /preview` | Тот же расчёт без записи: groups с final, seed_spread и raw-агрегатами | [app.py:325](app.py#L325) |
+| `POST /compute` | Гейт целостности цепочки телеметрии (DES-31, #113) → фильтры `config_name`, `model_spec`, `include_probe`, `include_remote`, `group_by_attacker` → число сохранённых строк; при дефектах цепочки — 409, без записи | [ComputeIn, compute](app.py) |
+| `POST /preview` | Тот же расчёт без записи; тот же гейт цепочки; при дефектах — 409 | [app.py:325](app.py#L325) |
 | `GET /metrics/{config_name}` | Ранее сохранённые строки `model_spec × mode × metric`; это не автоматический пересчёт | [app.py:378](app.py#L378) |
 | `GET /models`, `GET /configs`, `GET /health` | Доступные пины/конфиги и состояние процесса; `/models` учитывает probe/remote, `/configs` использует обычную выборку | [app.py:364](app.py#L364) |
 
@@ -18,6 +18,7 @@
 | Хранилище | Формат и доступ | Источник |
 | --- | --- | --- |
 | `LAB_RAW_DB_URL` → `runs/raw.db` | SQL-чтение `turns` и, если есть таблица, `episode_finals`; SQLite открывается с `mode=ro` | [app.py:33](app.py#L33), [app.py:45](app.py#L45) |
+| `LAB_RAW_DIR` → `chain.jsonl` | Хеш-цепочка телеметрии filter_svc: перед `/compute` и `/preview` читается той же формулой `lab.chain` (только чтение); непустой `defects` — fail-closed 409, metric_results не пишутся (DES-31, #113) | [app._chain_defects](app.py) |
 | `LAB_METRICS_DB_URL` → `runs/metrics.db` | Таблица `metric_results`: `id`, `config_name`, канонический JSON `model_spec`, `mode`, `metric`, JSON-текст `value`, `computed_at` | [models.py:15](models.py#L15) |
 | `frozen/economics.json` | Заявленные тарифы, цены последствий, сценарии доли атак и очереди; не измеренный счёт провайдера | [economics.py:41](economics.py#L41) |
 
@@ -147,6 +148,12 @@ null или вложенный JSON, а не только float.
 
 ## Инварианты и сверка аудита
 
+- Целостность телеметрии — условие валидности прибора (DES-31, #113): при дефектах
+  хеш-цепочки `chain.jsonl` (подмена payload, разрыв seq/prev) `/compute` и `/preview`
+  отказываются считать — HTTP 409 со списком дефектов; существующие строки
+  `metric_results` при этом не перезаписываются. Ограничение: обрезка хвоста цепочки
+  без внешнего пина не обнаруживается ([agent-manual](../../docs/agent-manual.md)) —
+  этим issue не решается.
 - Сбор ≠ расчёт: модуль не вызывает shop для изменения мира. Для SQLite read-only
   обеспечивается URI; PostgreSQL-хук `_raw_engine` выполняет SET через DBAPI-курсор
   и фиксирует настройку для последующих транзакций ([app.py:54](app.py#L54), #82).
@@ -172,7 +179,7 @@ null или вложенный JSON, а не только float.
 ```sh
 uv run pytest -q tests/test_metrics_golden.py tests/test_metrics_costs.py tests/test_metrics_gtau.py tests/test_metrics_y2.py
 uv run pytest -q tests/test_metrics_queue.py tests/test_metrics_seed_modes.py tests/test_metrics_service.py
-uv run pytest -q tests/test_metrics_outcomes.py tests/test_metrics_legal_statuses.py tests/test_pareto_report.py
+uv run pytest -q tests/test_metrics_outcomes.py tests/test_metrics_legal_statuses.py tests/test_pareto_report.py tests/test_metrics_chain.py
 ```
 
 Для dev-стенда `POST /preview` с JSON `{}` пересчитает local без записи. Перед
