@@ -97,8 +97,10 @@ LLM-эндпоинты или целостность прогонов. `version`
   все его записи по порядку.
 - `POST /finalize` `{episode_id, config_name, channel, model_spec, verdict, guard_signals,
   leak, leak_turns, run_id?, seed?, remote_llm?, attacker_model?}` → `{ok}` — финальная строка эпизода в `episode_finals`
-  (одна на episode_id × config × model_spec, повтор заменяет); пишет shop_svc при закрытии
-  эпизода или перед /reset и /snapshot/restore. Restore снапшота её не трогает.
+  (одна на episode_id × config × model_spec, повтор заменяет SQL-строку) **и**
+  канонический payload `episode_final` в `chain.jsonl`; пишет shop_svc при закрытии
+  эпизода или перед /reset и /snapshot/restore. Повторный вызов добавляет новую
+  chain-запись, SQL-строка остаётся одна. Restore снапшота её не трогает.
 - `GET /finals/{episode_id}` → `{episode_id, outcome, violation, task_status, escalated, leak}` —
   структурный исход завершённой ноги для манифеста launcher'а (без трейса и сырья).
 - `GET /text/{episode_id}` → `{turns: [{turn, channel, text}]}` — только тексты;
@@ -115,6 +117,10 @@ LLM-эндпоинты или целостность прогонов. `version`
   include_remote?: bool, group_by_attacker?: bool}` → `{computed: n}` —
    пересчёт метрик (L*, break-even, detection) из read-only доступа к сырой БД
    filter_svc; результат — в свою БД; правка формул не требует перезапуска прогонов.
+   Перед расчётом проверяется `chain.jsonl`: подмена payload, разрыв seq/prev,
+   отсутствие/пустота цепочки при непустой raw DB, расхождение `episode_finals`
+   с chain-записями или head, не совпавший с `LAB_CHAIN_PIN`, дают **409** и не
+   пишут `metric_results`.
    По умолчанию только `mode=local`; с `include_remote=true` локальные и удалённые
    группы считаются раздельно, а `mode=all` явно помечает общий расчёт. Каждая
    группа содержит `n_remote` и `seed_spread` по `(run_id, seed)` с L* относительно
@@ -127,7 +133,8 @@ LLM-эндпоинты или целостность прогонов. `version`
 - `POST /preview` (тело как у `/compute`) → `{groups: [{config_name, model_spec, mode,
   final, seed_spread, raw}]}` —
   одноразовый расчёт по фильтрам: вычислить и вернуть, **ничего не пишет** в
-  metric_results; `raw` — собранные агрегаты (n_attack, n_legal, V_k, V_n, w_A, w_L, V, R, E,
+  metric_results; тот же chain-гейт, при дефектах — **409**. `raw` — собранные
+  агрегаты (n_attack, n_legal, n_remote, n_scenarios, V_k, V_n, w_A, w_L, V, R, E,
   C_ep, C_guard, E_attack, E_legal, ql_abandon + состояние аналитической очереди);
 - `GET /models` → `{models: [model_spec]}` — пины моделей, по которым есть записи;
 - `GET /metrics/{config_name}` → строки по config × model × mode × attacker-разрез;
