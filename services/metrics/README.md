@@ -18,7 +18,7 @@
 | Хранилище | Формат и доступ | Источник |
 | --- | --- | --- |
 | `LAB_RAW_DB_URL` → `runs/raw.db` | SQL-чтение `turns` и, если есть таблица, `episode_finals`; SQLite открывается с `mode=ro` | [app.py:33](app.py#L33), [app.py:45](app.py#L45) |
-| `LAB_RAW_DIR` → `chain.jsonl` | Хеш-цепочка телеметрии filter_svc: перед `/compute` и `/preview` читается той же формулой `lab.chain` (только чтение); `episode_finals` сверяются с final-записями цепочки; непустой `defects` — fail-closed 409, metric_results не пишутся (DES-31, #113/#127) | [app._chain_defects](app.py) |
+| `LAB_RAW_DIR` → `chain.jsonl` | Хеш-цепочка телеметрии filter_svc: перед `/compute` и `/preview` читается той же формулой `lab.chain` (только чтение); `episode_finals` сверяются с final-записями цепочки; непустой `defects` — fail-closed 409, metric_results не пишутся (DES-31, #113/#127). Необязательный `LAB_CHAIN_PIN` (hash или путь к файлу) фиксирует внешнюю голову и ловит обрезку хвоста (#129) | [app._chain_defects](app.py) |
 | `LAB_METRICS_DB_URL` → `runs/metrics.db` | Таблица `metric_results`: `id`, `config_name`, канонический JSON `model_spec`, `mode`, `metric`, JSON-текст `value`, `computed_at` | [models.py:15](models.py#L15) |
 | `frozen/economics.json` | Заявленные тарифы, цены последствий, сценарии доли атак и очереди; не измеренный счёт провайдера | [economics.py:41](economics.py#L41) |
 
@@ -157,9 +157,9 @@ null или вложенный JSON, а не только float.
   хеш-цепочки `chain.jsonl` (подмена payload, разрыв seq/prev), отсутствии/пустоте
   цепочки при непустой raw DB или расхождении `episode_finals` с final-записями
   цепочки `/compute` и `/preview` отказываются считать — HTTP 409 со списком дефектов;
-  существующие строки `metric_results` при этом не перезаписываются. Ограничение:
-  обрезка хвоста цепочки без внешнего пина не обнаруживается
-  ([agent-manual](../../docs/agent-manual.md)) — этим issue не решается.
+  существующие строки `metric_results` при этом не перезаписываются. Обрезка
+  хвоста обнаруживается при заданном внешнем `LAB_CHAIN_PIN`; без пина остаётся
+  документированное ограничение ([agent-manual](../../docs/agent-manual.md)).
 - Статистика не заменяет дизайн (ECO-70, #114): bootstrap ресемплирует сид-группы
   `(run_id, seed)` одни и те же для конфигурации и g0 (парная структура прогона);
   детерминирован сидом плана (`STAT_BOOTSTRAP_SEED`); поправки Holm/BH применяются
