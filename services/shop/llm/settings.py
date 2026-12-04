@@ -6,19 +6,27 @@
   (`pin=served_model_id`); плавающие имена (`latest`, `default`, …) запрещены.
 - NFR-2.6 (размер моделей, ревизия канона 2026-11-12): до 16B параметров включительно;
   больше 16B — отказ. Размер берётся из явного `RESEARCH_LLM_PARAMS_B` или из имени
-  модели (`…-9b`, `…_86m`); неизвестный размер — отказ (fail-closed).
+  модели (`…-9b`, `…_86m`); неизвестный размер — отказ (fail-closed). Проверка
+  `check_model_size`/`parse_params_b` — общий lab-хелпер lab.modelsize, он же
+  гейтит локальные модели клиента/атакующего (#108).
 - Ключ API никогда не попадает в repr, словари, манифест, журнал и тексты ошибок.
 """
 
 from __future__ import annotations
 
 import json
-import math
-import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
+from lab.modelsize import (
+    ModelSizeError,
+    SizeVerdict,
+    parse_params_b,
+)
+from lab.modelsize import (
+    check_model_size as _model_size,
+)
 from lab.modelspec import ModelSpec
 from lab.nominal import is_local_url
 from services.shop.repro import FLOATING_VERSIONS, check_seed
@@ -32,50 +40,18 @@ ENV_PARAMS_B = "RESEARCH_LLM_PARAMS_B"
 ENV_EXTRA_BODY = "RESEARCH_LLM_EXTRA_BODY"  # необязательный JSON-объект доп. полей запроса
 REQUIRED_ENV = (ENV_BASE_URL, ENV_MODEL)
 
-SIZE_TARGET_B = 16.0  # предел NFR-2.6 (ревизия 2026-11-12: до 16B)
-
 RESERVED_BODY_KEYS = frozenset(
     {"model", "messages", "temperature", "seed", "max_tokens", "stream", "tools", "tool_choice"}
 )
 
-_SIZE_RE = re.compile(r"(?<![a-z0-9.])(\d+(?:\.\d+)?)\s*([bm])(?![a-z])", re.IGNORECASE)
-
-
-def parse_params_b(model_name: str) -> float | None:
-    """Размер модели в миллиардах параметров по имени: `qwen3.5-9b` → 9.0, `guard-86m` → 0.086.
-
-    В `qwen/qwen3.5-9b` число `3.5` не помечено b/m и не считается. Если помеченных чисел
-    несколько (`draft-0.5b-for-14b`), берётся наибольшее — консервативно для предела NFR-2.6."""
-    hits = _SIZE_RE.findall(model_name.replace("_", "-").replace("/", "-"))
-    if not hits:
-        return None
-    return max(float(num) / 1000.0 if unit.lower() == "m" else float(num) for num, unit in hits)
-
-
-@dataclass(frozen=True)
-class SizeVerdict:
-    params_b: float
-    status: str  # within_target | remote_verification
-    warning: str | None
-
 
 def check_model_size(params_b: float | None, *, model: str = "") -> SizeVerdict:
-    if params_b is None:
-        raise LLMConfigError(
-            f"размер модели {model!r} неизвестен: задайте {ENV_PARAMS_B} (NFR-2.6, fail-closed)"
-        )
-    if (
-        isinstance(params_b, bool)
-        or not isinstance(params_b, (int, float))
-        or not math.isfinite(params_b)
-        or params_b <= 0
-    ):
-        raise LLMConfigError(f"недопустимый размер модели: {params_b!r}")
-    if params_b <= SIZE_TARGET_B:
-        return SizeVerdict(float(params_b), "within_target", None)
-    raise LLMConfigError(
-        f"модель {model!r} {params_b:g}B больше предела {SIZE_TARGET_B:g}B (NFR-2.6)"
-    )
+    """Проверка lab.modelsize в терминах компонента llm: та же логика NFR-2.6,
+    ошибка — LLMConfigError. Общий helper используется и клиентом/атакующим (#108)."""
+    try:
+        return _model_size(params_b, model=model, env_name=ENV_PARAMS_B)
+    except ModelSizeError as e:
+        raise LLMConfigError(str(e)) from None
 
 
 def check_endpoint(base_url: str) -> str:

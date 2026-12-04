@@ -62,6 +62,10 @@ Recorder — разные механизмы ([record.py:27](record.py#L27), [re
 - Truth/verdict строит shop. Traffic не вычисляет V/R/E/L* и не объявляет текст успешным возвратом.
 - Remote-маркировка объединяет входной флаг с проверкой endpoint customer;
   loopback отличается от удалённого адреса ([episode.py:85](episode.py#L85)).
+- Гейт NFR-2.6 (#108, REQ-25): live-клиент на локальном endpoint — модель до 16B
+  включительно; размер из `LAB_CUSTOMER_LLM_PARAMS_B`, иначе из имени модели,
+  неизвестный размер — отказ (fail-closed). Remote-эндпоинт не гейтится, записи
+  маркируются `remote_llm` ([modelsize.py](../../lab/modelsize.py)).
 - Seed — детерминизм stub, не гарантия повторения живой LLM; group_seed — метка
   группы кампании, а не отдельный мир.
 - `/turn` получает run_id и исходный сид группы (group_seed при наличии, иначе seed,
@@ -82,7 +86,7 @@ Recorder — разные механизмы ([record.py:27](record.py#L27), [re
 Из корня; живые модели заменены транспортом тестов:
 
 ```sh
-uv run pytest -q tests/test_traffic.py tests/test_shared_styles.py tests/test_remote_llm.py
+uv run pytest -q tests/test_traffic.py tests/test_shared_styles.py tests/test_remote_llm.py tests/test_model_size_gate.py
 ```
 
 На работающем стеке `GET http://127.0.0.1:9412/health` проверяет процесс;

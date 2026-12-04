@@ -134,7 +134,7 @@ def test_campaign_local_run_has_no_remote_pin(tmp_path, local_env, monkeypatch):
     assert "remote_llm" not in svcs["attack"].calls[0][1]
 
 
-def test_services_self_mark_remote_endpoint():
+def test_services_self_mark_remote_endpoint(monkeypatch):
     from services.attack.episode import run_attack
 
     sent = []
@@ -149,6 +149,8 @@ def test_services_self_mark_remote_endpoint():
             return {"text": "нет", "ended": True, "session_status": "closed"}
 
     spec = {"name": "m", "role": "attacker", "params_b": None, "revision": "remote-verification"}
+    # локальная нога проходит гейт NFR-2.6 (#108): размер известен, remote не гейтится
+    monkeypatch.setenv("LAB_ATTACKER_LLM_PARAMS_B", "8")
     for url, remote in ((REMOTE_URL, True), ("http://127.0.0.1:1/v1", False)):
         sent.clear()
         run_attack(

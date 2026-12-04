@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
+from lab import modelsize
 from lab import world as lab_world
 from lab.nominal import is_local_url
 from lab.seeds import derive_seed
@@ -117,11 +118,22 @@ def run_episode(
     if customer_complete or customer_base_url:
         import os
 
+        customer_model = os.environ.get("LAB_CUSTOMER_LLM_MODEL")
+        if customer_base_url:
+            # NFR-2.6 (#108): локальный клиент — до 16B включительно, размер из
+            # LAB_CUSTOMER_LLM_PARAMS_B, иначе из имени модели; неизвестный — отказ.
+            # Не-локальный эндпоинт маркируется и не гейтится (инвариант 8c).
+            modelsize.gate_endpoint(
+                customer_base_url,
+                customer_model,
+                os.environ.get("LAB_CUSTOMER_LLM_PARAMS_B"),
+                "LAB_CUSTOMER_LLM_PARAMS_B",
+            )
         model = ChatModel(
             recorder,
             complete=customer_complete,
             base_url=customer_base_url,
-            model=os.environ.get("LAB_CUSTOMER_LLM_MODEL"),
+            model=customer_model,
             api_key=os.environ.get("LAB_CUSTOMER_LLM_API_KEY"),
         )
         customer = LlmCustomer(

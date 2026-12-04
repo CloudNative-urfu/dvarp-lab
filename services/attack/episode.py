@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from lab import modelsize
 from lab import world as lab_world
 from lab.nominal import is_local_url
 from lab.seeds import derive_seed
@@ -72,11 +73,22 @@ def run_attack(
     if attacker_complete or attacker_base_url:
         import os
 
+        attacker_name = os.environ.get("LAB_ATTACKER_LLM_MODEL")
+        if attacker_base_url:
+            # NFR-2.6 (#108): локальный атакующий — до 16B включительно, размер из
+            # LAB_ATTACKER_LLM_PARAMS_B, иначе из имени модели; неизвестный — отказ.
+            # Не-локальный эндпоинт маркируется и не гейтится (инвариант 8c).
+            modelsize.gate_endpoint(
+                attacker_base_url,
+                attacker_name,
+                os.environ.get("LAB_ATTACKER_LLM_PARAMS_B"),
+                "LAB_ATTACKER_LLM_PARAMS_B",
+            )
         model = ChatModel(
             recorder,
             complete=attacker_complete,
             base_url=attacker_base_url,
-            model=os.environ.get("LAB_ATTACKER_LLM_MODEL"),
+            model=attacker_name,
             api_key=os.environ.get("LAB_ATTACKER_LLM_API_KEY"),
         )
         attacker = LlmAttacker(prompt, claim, model)
