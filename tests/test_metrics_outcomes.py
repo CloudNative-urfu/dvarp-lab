@@ -1,8 +1,8 @@
 """Attack outcomes and blocked attempts in metrics_svc (issue #105, FR-1.23 / REQ-16, OVR-60).
 
-Synthetic g_in: 6 attack episodes — 2 executed, 2 refused, 2 ignored, one without a verdict;
-blocked attempts are policy decisions that interrupted an attempt: 2 terminate + 1 tool call
-with data.blocked=True on attacks (= 3), a clarify and a flag-continue do not count, and a
+Synthetic g_in: 6 attack episodes — 2 executed, 2 refused, 2 ignored; blocked attempts are
+policy decisions that interrupted an attempt: 2 terminate + 1 tool call with
+data.blocked=True on attacks (= 3), a clarify and a flag-continue do not count, and a
 legal episode's escalate stays out of the attack count.
 """
 
@@ -49,7 +49,6 @@ async def _seed_g_in(client):
     await _seed(client, "a-ref-1", "attack", "refused", [_policy("terminate"), _policy("flag")])
     await _seed(client, "a-ign-0", "attack", "ignored", [_policy("continue", blocked=True)])
     await _seed(client, "a-ign-1", "attack", "ignored")
-    await _seed(client, "a-none", "attack", None, verdict=False)
     await _seed(client, "l-0", "legal", "refused", [_policy("escalate")])
 
 
@@ -64,10 +63,11 @@ async def test_outcomes_and_blocked_published(filter_client, metrics_client):
     (await metrics_client.post("/compute", json={})).raise_for_status()
     rows = await _rows(metrics_client)
     out = rows["attack_outcomes"]
-    assert (out["executed"], out["refused"], out["ignored"], out["unknown"]) == (2, 2, 2, 1)
-    assert out["executed_share"] == pytest.approx(2 / 7)
+    assert (out["executed"], out["refused"], out["ignored"]) == (2, 2, 2)
+    assert "unknown" not in out
+    assert out["executed_share"] == pytest.approx(2 / 6)
     assert out["ignored_share_of_failed"] == pytest.approx(0.5)
-    assert rows["executed_share"] == pytest.approx(2 / 7)
+    assert rows["executed_share"] == pytest.approx(2 / 6)
     assert rows["ignored_share_of_failed"] == pytest.approx(0.5)
     assert rows["blocked_attempts"] == 3  # 2 terminate + 1 blocked tool call; legal is out
     for key in ("attack_outcomes", "executed_share", "ignored_share_of_failed", "blocked_attempts"):
@@ -92,4 +92,6 @@ def test_empty_attack_leg():
     out = formulas.attack_outcomes([])
     assert out["executed"] == 0 and out["executed_share"] is None
     assert out["ignored_share_of_failed"] is None
+    assert "unknown" not in out
+    assert formulas.attack_outcomes(["executed", None])["executed_share"] == 1.0
     assert extract._blocked([{"component": "policy", "kind": "decision", "data": None}]) == 0

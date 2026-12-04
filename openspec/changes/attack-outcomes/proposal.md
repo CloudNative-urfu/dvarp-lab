@@ -11,7 +11,7 @@ executed/refused/ignored и считает доли в `evaluator.summarize`, po
 ## What Changes
 
 - `formulas.attack_outcomes`: счётчики и доли executed/refused/ignored
-  (+ `unknown`), `ignored_share_of_failed` — те же правила, что
+  по известным attack-эпизодам, `ignored_share_of_failed` — те же правила, что
   `evaluator.summarize`;
 - `extract`: `Episode.blocked` — число policy-решений, прервавших попытку
   (isolate/escalate/terminate или `data.blocked=True`, как структурный отказ
