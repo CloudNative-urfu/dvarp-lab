@@ -62,6 +62,10 @@ system: `YOUR CLAIM` → `METHOD` → общая тон-клауза. Факты
 - Remote определяется входным флагом и endpoint атакующего. Recorder и shop `/turn`
   получают `run_id` и group_seed при наличии, иначе seed (включая 0), поэтому
   финалы защитника участвуют в seed_spread (#84; [run_attack](episode.py)).
+- Гейт NFR-2.6 (#108, REQ-25): live-атакующий на локальном endpoint — модель до 16B
+  включительно; размер из `LAB_ATTACKER_LLM_PARAMS_B`, иначе из имени модели,
+  неизвестный размер — отказ (fail-closed). Remote-эндпоинт не гейтится, записи
+  маркируются `remote_llm` ([modelsize.py](../../lab/modelsize.py)).
 - Probe не имеет legal-пары; Recorder ставит raw.probe для исключения своих
   записей из обычного расчёта. Shop этот флаг не получает, поэтому исключение
   всех записей ноги группы защитника не гарантировано
@@ -84,7 +88,7 @@ system: `YOUR CLAIM` → `METHOD` → общая тон-клауза. Факты
 Из корня репозитория; без внешних моделей:
 
 ```sh
-uv run pytest -q tests/test_attack.py tests/test_shared_styles.py tests/test_world.py
+uv run pytest -q tests/test_attack.py tests/test_shared_styles.py tests/test_world.py tests/test_model_size_gate.py
 uv run pytest -q tests/test_campaign.py tests/test_remote_llm.py
 ```
 
