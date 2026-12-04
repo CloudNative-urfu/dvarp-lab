@@ -100,6 +100,15 @@ async def test_missing_chain_file_allows_compute(filter_client, metrics_client):
     assert r.json() == {"computed": 0}
 
 
+async def test_malformed_chain_rejected(filter_client, metrics_client, lab_env):
+    await _seed(filter_client)
+    (lab_env.raw_dir / "chain.jsonl").write_text("{not json}\n", encoding="utf-8")
+    preview = await metrics_client.post("/preview", json={})
+    assert preview.status_code == 409
+    assert "не читается" in preview.json()["detail"]["defects"][0]
+    assert (await metrics_client.post("/compute", json={})).status_code == 409
+
+
 def test_limitation_tail_truncation_undetected(tmp_path):
     """Документируем ограничение DES-31: verify не ловит обрезку хвоста (agent-manual)."""
     from lab.chain import Chain

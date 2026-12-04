@@ -128,7 +128,10 @@ def _chain_defects() -> list[str]:
     path = Path(raw_dir()) / "chain.jsonl"
     if not path.exists():
         return []
-    return Chain(path).verify()
+    try:
+        return Chain(path).verify()
+    except (KeyError, TypeError, ValueError) as exc:
+        return [f"chain.jsonl не читается: {exc}"]
 
 
 def _read_episodes(
