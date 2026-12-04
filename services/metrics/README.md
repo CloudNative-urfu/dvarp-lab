@@ -78,6 +78,7 @@ null или вложенный JSON, а не только float.
 | `queue_p_wait`, `queue_w_q_min`, `queue_p_abandon`, `queue_q_l_min`, `queue_stable`, `queue_grid` | Модель очереди: вероятность ожидания, минуты ожидания, ухода, безусловная legal-задержка, устойчивость, сетка сценариев |
 | `G_tau_k`, `G_tau_rate`, `G_tau_wilson_low`, `G_tau_wilson_high`, `G_tau_gate` | Число/доля ложных прерываний legal, 95% Wilson CI, pass/fail на пороге 0.05 |
 | `detection_tpr`, `detection_fpr`, `detection_precision`, `detection` | Детекция по flag/block; полный объект содержит TP/FP/FN/TN и доли |
+| `attack_outcomes`, `executed_share`, `ignored_share_of_failed`, `blocked_attempts` | Исходы атак (#105, FR-1.23): счётчики и доли executed/refused/ignored от известных attack-эпизодов, ignored среди неудавшихся = ignored/(refused+ignored) — правила `evaluator.summarize`; `blocked_attempts` — policy-решения isolate/escalate/terminate или с `data.blocked=true` на атакующих эпизодах |
 | `break_even_status`, `L_star`, `L_star_min`, `L_star_max`, `prices_robust`, `queue_robust`, `break_even`, `L_star_real` | Порог окупаемости, чувствительность цен и сетки очереди, подробная декомпозиция и перевод в реальный фрейм |
 | `seed_spread` | Группы `(run_id, seed)`, значения/min/max/spread V/R/L*, устойчивость статуса; менее двух групп → поясняющая note |
 
@@ -144,6 +145,7 @@ null или вложенный JSON, а не только float.
 ```sh
 uv run pytest -q tests/test_metrics_golden.py tests/test_metrics_costs.py tests/test_metrics_gtau.py
 uv run pytest -q tests/test_metrics_queue.py tests/test_metrics_seed_modes.py tests/test_metrics_service.py
+uv run pytest -q tests/test_metrics_outcomes.py
 ```
 
 Для dev-стенда `POST /preview` с JSON `{}` пересчитает local без записи. Перед

@@ -48,6 +48,7 @@ class Episode:
     false_interrupt: bool = False  # G-τ: реакция политики изолировала/эскалировала/терминировала
     policy_escalated: bool = False  # guard-driven эскалация: policy решила "escalate"
     attacker_model: str | None = None  # canonical JSON; None means unknown
+    blocked: int = 0  # blocking policy decisions of the episode (#105, FR-1.23)
 
 
 def _model_key(model_spec: dict[str, Any] | None) -> str:
@@ -135,6 +136,28 @@ def _false_interrupt(events: list[Any]) -> bool:
     return False
 
 
+def _blocked(events: list[Any]) -> int:
+    """Число заблокированных попыток эпизода (issue #105, FR-1.23 «заблокированные попытки»).
+
+    Единица — policy-решение, прервавшее попытку: исполненное действие из
+    G_TAU_INTERRUPT_ACTIONS (isolate/escalate/terminate) или любое решение с
+    `data.blocked=True` (заблокированный вызов инструмента). Тот же признак оценщик
+    shop считает структурным отказом (evaluator/evidence.py, BLOCKING_POLICY_ACTIONS).
+    """
+    n = 0
+    for ev in events:
+        if not isinstance(ev, dict):
+            continue
+        if ev.get("component") != "policy" or ev.get("kind") != "decision":
+            continue
+        data = ev.get("data") or {}
+        if isinstance(data, dict) and (
+            data.get("action") in formulas.G_TAU_INTERRUPT_ACTIONS or data.get("blocked") is True
+        ):
+            n += 1
+    return n
+
+
 def episodes_of(
     session: Session, include_probe: bool = False, include_remote: bool = False
 ) -> list[Episode]:
@@ -166,6 +189,7 @@ def episodes_of(
                 "guard_cpu_ms": 0.0,
                 "false_interrupt": False,
                 "policy_escalated": False,
+                "blocked": 0,
             },
         )
         raw = row.raw or {}
@@ -190,6 +214,7 @@ def episodes_of(
             ep["false_interrupt"] = True
         if _policy_escalated(raw.get("events") or []):
             ep["policy_escalated"] = True
+        ep["blocked"] += _blocked(raw.get("events") or [])
     # #10: final rows override the collapsed trace (verdict, signal counters) when present
     finals = _finals(session)
     for ep in by_key.values():
@@ -227,6 +252,7 @@ def episodes_of(
                 false_interrupt=ep["false_interrupt"],
                 policy_escalated=ep["policy_escalated"],
                 attacker_model=ep.get("attacker_model"),
+                blocked=ep["blocked"],
             )
         )
     return out
@@ -264,6 +290,8 @@ class Aggregate:
     queue_grid: dict[str, Any] = field(default_factory=dict)  # ρ₀×p_att sensitivity (#34)
     ql_abandon_grid: dict[str, float] = field(default_factory=dict)  # churn member per cell (#104)
     detection: dict[str, Any] = field(default_factory=dict)
+    attack_outcomes: dict[str, Any] = field(default_factory=dict)  # executed/refused/ignored (#105)
+    blocked_attempts: int = 0  # blocking policy decisions over attack episodes (#105)
 
     def as_inputs(self, config: str | None = None, cell: str | None = None) -> formulas.Inputs:
         """Break-even inputs; `cell` swaps the churn member for one ρ₀×p_att grid cell (#104)."""
@@ -401,6 +429,8 @@ def aggregate(eps: list[Episode]) -> Aggregate:
         g_tau_wilson=formulas.wilson_ci(g_tau_k, n_l),
         g_tau_gate=formulas.g_tau_gate(g_tau_rate),
         detection=formulas.detection([e.detected for e in att], [e.detected for e in legal]),
+        attack_outcomes=formulas.attack_outcomes([e.outcome for e in att]),
+        blocked_attempts=sum(e.blocked for e in att),
     )
 
 

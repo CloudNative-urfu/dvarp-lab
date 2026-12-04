@@ -218,6 +218,10 @@ def _metric_rows(
         row("break_even", be),
         row("L_star_real", be.get("L_star_real")),
         row("detection", d),
+        row("attack_outcomes", agg.attack_outcomes),
+        row("executed_share", agg.attack_outcomes.get("executed_share")),
+        row("ignored_share_of_failed", agg.attack_outcomes.get("ignored_share_of_failed")),
+        row("blocked_attempts", agg.blocked_attempts),
         row("seed_spread", spread),
     ]
 
