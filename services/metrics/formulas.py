@@ -260,7 +260,7 @@ def l_star_real(g: Inputs, ref: Inputs, p: Prices, p_att: float) -> dict[str, An
             case=y2_case(dv, num),
         )
     elif dv < -EPS:
-        if num > EPS:  # (iii)
+        if num > EPS or abs(num) <= EPS:  # (iii): F > 0 или F ≈ 0 — выгоды нет
             res.update(status="more_violations", L_star=None, case="iii")
         else:  # (iv): выгодно только при малых ценах нарушения
             res.update(status="pays_below_threshold", L_star=num / (p_att * dv), case="iv")

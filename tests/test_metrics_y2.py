@@ -133,6 +133,15 @@ def test_l_star_real_case_iv():
     assert edge["case"] == "iv" and edge["status"] == "pays_at_any_price"
 
 
+def test_l_star_real_edge_dv_negative_f_zero():
+    """dV < 0, F ≈ 0: случай (iii), а не обратный порог L* = 0."""
+    ref = inp("g0", 0.4, R=0.4)
+    g = inp("g_iv0", 0.5, R=0.0, E=0.97)
+    res = formulas.l_star_real(g, ref, formulas.Prices(C_manual=6.0), 0.03)
+    assert res["case"] == "iii" and res["status"] == "more_violations"
+    assert res["L_star"] is None and not formulas.pays_at(res, 0.0)
+
+
 def _ev(tokens_in=0, tokens_out=0):
     return [
         {
