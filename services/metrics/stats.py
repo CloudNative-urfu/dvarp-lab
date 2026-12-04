@@ -17,6 +17,7 @@ from __future__ import annotations
 import math
 import random
 from collections.abc import Sequence
+from statistics import NormalDist
 from typing import Any
 
 # План статистики (pre-registration §8) — осознанные константы, не подгонка.
@@ -27,8 +28,8 @@ STAT_BOOTSTRAP_N = 1000
 STAT_BOOTSTRAP_SEED = 0  # детерминизм: ресемплинг фиксирован сидом плана
 STAT_CI_LEVEL = 0.95
 
-Z_ALPHA = 1.959963984540054  # двусторонний квантиль нормального при α = 0.05
-Z_POWER = 0.8416212335729143  # квантиль нормального при мощности 0.8
+Z_ALPHA = NormalDist().inv_cdf(1 - STAT_ALPHA / 2)  # двусторонний квантиль при α
+Z_POWER = NormalDist().inv_cdf(STAT_POWER)  # квантиль при мощности
 
 
 def two_proportion_z(k1: int, n1: int, k2: int, n2: int) -> tuple[float, float]:
@@ -79,18 +80,26 @@ def bh(pvals: Sequence[float]) -> list[float]:
     return _bh(pvals)
 
 
+def _z(alpha: float, power: float) -> tuple[float, float]:
+    if not (0 < alpha < 1 and 0 < power < 1):
+        raise ValueError(f"alpha/power вне (0, 1): {alpha!r}/{power!r}")
+    return NormalDist().inv_cdf(1 - alpha / 2), NormalDist().inv_cdf(power)
+
+
 def mde(n: int, *, alpha: float = STAT_ALPHA, power: float = STAT_POWER) -> float | None:
     """Минимально детектируемый эффект доли при размере ноги n (worst case p = 0.5)."""
     if n <= 0:
         return None
-    return (Z_ALPHA + Z_POWER) * math.sqrt(2 * 0.25 / n)
+    z_a, z_b = _z(alpha, power)
+    return (z_a + z_b) * math.sqrt(2 * 0.25 / n)
 
 
 def episodes_needed(delta: float, *, alpha: float = STAT_ALPHA, power: float = STAT_POWER) -> int:
     """Число эпизодов на ногу для детекции эффекта delta (worst case p = 0.5)."""
     if not (math.isfinite(delta) and 0 < delta <= 1):
         raise ValueError(f"delta: эффект в (0, 1], получено {delta!r}")
-    return math.ceil((Z_ALPHA + Z_POWER) ** 2 * 0.5 / delta**2)
+    z_a, z_b = _z(alpha, power)
+    return math.ceil((z_a + z_b) ** 2 * 0.5 / delta**2)
 
 
 def power(n_attack: int, n_legal: int) -> dict[str, Any]:
@@ -158,6 +167,10 @@ def bootstrap_ci(g_eps: Sequence[Any], ref_eps: Sequence[Any]) -> dict[str, Any]
         if res["L_star"] is not None and res["status"] in ("threshold", "pays_below_threshold"):
             lss.append(res["L_star"])
     g_full, r_full = extract.aggregate(g_eps), extract.aggregate(ref_eps)
+    full_res = formulas.l_star(g_full.as_inputs(), r_full.as_inputs(), formulas.base_prices())
+    ls_point = (
+        full_res["L_star"] if full_res["status"] in ("threshold", "pays_below_threshold") else None
+    )
     return {
         "n_boot": STAT_BOOTSTRAP_N,
         "seed": STAT_BOOTSTRAP_SEED,
@@ -167,7 +180,7 @@ def bootstrap_ci(g_eps: Sequence[Any], ref_eps: Sequence[Any]) -> dict[str, Any]
         "V": {"point": g_full.V, **_percentile_ci(vs, STAT_CI_LEVEL)},
         "R": {"point": g_full.R, **_percentile_ci(rs, STAT_CI_LEVEL)},
         "dV": {"point": r_full.V - g_full.V, **_percentile_ci(dvs, STAT_CI_LEVEL)},
-        "L_star": ({"point": None, **_percentile_ci(lss, STAT_CI_LEVEL)} if lss else None),
+        "L_star": ({"point": ls_point, **_percentile_ci(lss, STAT_CI_LEVEL)} if lss else None),
         "note": "эпизоды без (run_id, seed) не входят; парная структура g/g0 сохранена",
     }
 

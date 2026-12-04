@@ -16,6 +16,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from lab.chain import GENESIS
+from lab.telemetry import final_chain_payload
 
 from . import store
 from .models import EpisodeFinal, Turn
@@ -113,6 +114,9 @@ def finalize(body: FinalizeRequest) -> dict:
         for k, v in body.model_dump().items():
             setattr(row, k, v)
         session.commit()
+    # Final is a separate SQL projection, so append its canonical form to the
+    # append-only chain too; metrics refuses a final not confirmed by the chain.
+    store.chain().append(final_chain_payload(body.model_dump()))
     return {"ok": True}
 
 

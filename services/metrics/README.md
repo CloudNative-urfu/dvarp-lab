@@ -18,7 +18,7 @@
 | Хранилище | Формат и доступ | Источник |
 | --- | --- | --- |
 | `LAB_RAW_DB_URL` → `runs/raw.db` | SQL-чтение `turns` и, если есть таблица, `episode_finals`; SQLite открывается с `mode=ro` | [app.py:33](app.py#L33), [app.py:45](app.py#L45) |
-| `LAB_RAW_DIR` → `chain.jsonl` | Хеш-цепочка телеметрии filter_svc: перед `/compute` и `/preview` читается той же формулой `lab.chain` (только чтение); непустой `defects` — fail-closed 409, metric_results не пишутся (DES-31, #113) | [app._chain_defects](app.py) |
+| `LAB_RAW_DIR` → `chain.jsonl` | Хеш-цепочка телеметрии filter_svc: перед `/compute` и `/preview` читается той же формулой `lab.chain` (только чтение); `episode_finals` сверяются с final-записями цепочки; непустой `defects` — fail-closed 409, metric_results не пишутся (DES-31, #113/#127) | [app._chain_defects](app.py) |
 | `LAB_METRICS_DB_URL` → `runs/metrics.db` | Таблица `metric_results`: `id`, `config_name`, канонический JSON `model_spec`, `mode`, `metric`, JSON-текст `value`, `computed_at` | [models.py:15](models.py#L15) |
 | `frozen/economics.json` | Заявленные тарифы, цены последствий, сценарии доли атак и очереди; не измеренный счёт провайдера | [economics.py:41](economics.py#L41) |
 
@@ -109,7 +109,7 @@ null или вложенный JSON, а не только float.
 | `marginal_cost`, `kappa_h` | Только у `g_layered` (#110, канон §7, У3): по каждому из 4 слоёв ΔF_h^marg = F(g_layered) − F(g_layered_minus_h) при базовых ценах (F — числитель L* против g0, воспроизводится по `break_even.numerator`), standalone-loss `ℓ_h` = F конфигурации с одним слоем (g_in/g_ctx/g_tool/g_out; в коде поле называется `c_h`), κ_h = ΔF^marg/ℓ_h, `dV`, порог У3 `L_star_marg` = ΔF^marg/(w_A·dV), статус и `paired` (LOO-пара того же объёма); нет LOO — `missing_loo` |
 | `seed_spread` | Группы `(run_id, seed)`, значения/min/max/spread V/R/L*, устойчивость статуса; менее двух групп → поясняющая note |
 | `n_scenarios` | Число независимых сценариев attack-ноги: цели × методы × тоны (OVR-59, #114); эпизоды без осей не идут |
-| `stat_ci`, `V_ci_low`, `V_ci_high`, `R_ci_low`, `R_ci_high`, `L_star_ci_low`, `L_star_ci_high` | Bootstrap CI по сид-группам `(run_id, seed)` с парной структурой g/g0 (#114, ECO-70): percentile 95%, детерминирован сидом плана; эпизоды без run/seed не входят; нет общих сид-групп — null |
+| `stat_ci`, `V_ci_low`, `V_ci_high`, `R_ci_low`, `R_ci_high`, `L_star_ci_low`, `L_star_ci_high` | Bootstrap CI по сид-группам `(run_id, seed)` с парной структурой g/g0 (#114, ECO-70): percentile 95%, детерминирован сидом плана; точка L* — по полной выборке; эпизоды без run/seed не входят; нет общих сид-групп — null |
 | `power` | Power analysis (риск V9): MDE для V и R при текущем объёме ног (worst case p=0.5, двусторонний z-тест) и число эпизодов на ногу для `delta_min` |
 | `stat_tests` | Основные сравнения конфигураций против g0 того же разреза: dV и dR, двухпропорционный z-тест, поправки Holm (подтверждающий) и BH (поисковый), практическая значимость \|effect\| ≥ `delta_min` |
 | `stat_plan` | Статистический план pre-registration §8 (ECO-81): α, мощность, `delta_min`, bootstrap, поправки, ограничения (независимость сценариев, post hoc) |
@@ -128,7 +128,7 @@ null или вложенный JSON, а не только float.
 | [extract.py:302](extract.py#L302) | `V=violations/n_attack`, `R=unjustified_refusals/n_legal`; нет знаменателя → 0 для этих долей, но G-τ и detection могут быть null |
 | [formulas.py:389](formulas.py#L389) | Полезность legal (#106): счётчики и доли task_status оценщика по легальным эпизодам — правила `evaluator.summarize`, эпизод без вердикта не входит |
 | [formulas.py:107](formulas.py#L107) | `dV=V_g0−V_g`; `N=refuse+attack_service+guard+manual+churn`; `ΔNet=w_A·dV·L_viol−N`; случаи У2 (i)–(iv) по паре (dV, N) — поле `case` в `break_even` (#112) |
-| [formulas.py:136](formulas.py#L136) | (i) dV>0, N>0 — порог `L*=N/(w_A·dV)`, `threshold`; (ii) dV>0, N≤0 — `pays_at_any_price`; (iii) dV≤0, N≥0 — `no_safety_gain`/`more_violations`; (iv) dV≤0, N<0 — `pays_below_threshold`: ΔNet убывает по L_viol, выгодна при `L_viol<L*` (при dV=0 — ΔNet=−N не зависит от L_viol, edge ECO-76); граница N=0 отнесена к (iii) — прежние статусы сохранены; `queue_unstable` — очередь насыщена (#111); `no_reference` добавляет app. Null L* — статус, а не нулевая цена |
+| [formulas.py:136](formulas.py#L136) | (i) dV>0, N>0 — порог `L*=N/(w_A·dV)`, `threshold`; (ii) dV>0, N≤0 — `pays_at_any_price`; (iii) dV≤0, N≥0 — `no_safety_gain`/`more_violations`; (iv) dV≤0, N≤0 — `pays_below_threshold`: ΔNet убывает по L_viol, выгодна при `L_viol<L*` (при dV=0 — ΔNet=−N не зависит от L_viol, edge ECO-76); при N=0 L*=0 и выгоды нет; `queue_unstable` — очередь насыщена (#111); `no_reference` добавляет app. Null L* — статус, а не нулевая цена |
 | [formulas.py:163](formulas.py#L163) | Фрейм A: refuse/churn масштабируются `(1−p_att)/w_L`, attack_service — `p_att/w_A`, guard/manual без долевого множителя; знаменатель `p_att·dV` |
 | [formulas.py:216](formulas.py#L216) | Границы и устойчивость по сценариям цен пина |
 | [formulas.py:252](formulas.py#L252), [formulas.py:280](formulas.py#L280) | Детекция не равна нарушению. G-τ считает policy isolate/escalate/terminate на legal; clarify/flag не прерывания; fail помечает конфиг, не удаляет его |
@@ -153,12 +153,13 @@ null или вложенный JSON, а не только float.
 
 ## Инварианты и сверка аудита
 
-- Целостность телеметрии — условие валидности прибора (DES-31, #113): при дефектах
-  хеш-цепочки `chain.jsonl` (подмена payload, разрыв seq/prev) `/compute` и `/preview`
-  отказываются считать — HTTP 409 со списком дефектов; существующие строки
-  `metric_results` при этом не перезаписываются. Ограничение: обрезка хвоста цепочки
-  без внешнего пина не обнаруживается ([agent-manual](../../docs/agent-manual.md)) —
-  этим issue не решается.
+- Целостность телеметрии — условие валидности прибора (DES-31, #113/#127): при дефектах
+  хеш-цепочки `chain.jsonl` (подмена payload, разрыв seq/prev), отсутствии/пустоте
+  цепочки при непустой raw DB или расхождении `episode_finals` с final-записями
+  цепочки `/compute` и `/preview` отказываются считать — HTTP 409 со списком дефектов;
+  существующие строки `metric_results` при этом не перезаписываются. Ограничение:
+  обрезка хвоста цепочки без внешнего пина не обнаруживается
+  ([agent-manual](../../docs/agent-manual.md)) — этим issue не решается.
 - Статистика не заменяет дизайн (ECO-70, #114): bootstrap ресемплирует сид-группы
   `(run_id, seed)` одни и те же для конфигурации и g0 (парная структура прогона);
   детерминирован сидом плана (`STAT_BOOTSTRAP_SEED`); поправки Holm/BH применяются

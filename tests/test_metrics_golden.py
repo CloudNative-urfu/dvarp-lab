@@ -8,7 +8,7 @@ C_human, issue #11; w_A=0.5):
 - g_in:   V=0, R=0.1, E=0.1 → L* = (0.5·0.1·15 + 0.1·2) / 0.2 = 4.75, threshold;
 - g_free: V=0, R=0, E=0    → numerator = 0 → pays_at_any_price, L* = 0;
 - g_same: V=0.4            → no_safety_gain (ΔV = 0);
-- g_neg:  V=0.5            → more_violations (ΔV < 0).
+- g_neg:  V=0.5            → pays_below_threshold (ΔV < 0, F=0 → case iv, L*=0).
 
 Price bounds (g_proc): low (5, 1) → L* = 0.1/0.2 = 0.5; high (40, 15) → L* = 1.5/0.2 = 7.5.
 """
@@ -33,13 +33,13 @@ GOLDEN = {
     "g_same": inp("g_same", 0.4),
     "g_neg": inp("g_neg", 0.5),
 }
-L_STAR_GOLDEN = {"g_proc": 1.0, "g_in": 4.75, "g_free": 0.0}
+L_STAR_GOLDEN = {"g_proc": 1.0, "g_in": 4.75, "g_free": 0.0, "g_neg": 0.0}
 STATUS_GOLDEN = {
     "g_proc": "threshold",
     "g_in": "threshold",
     "g_free": "pays_at_any_price",
     "g_same": "no_safety_gain",
-    "g_neg": "more_violations",
+    "g_neg": "pays_below_threshold",
 }
 
 

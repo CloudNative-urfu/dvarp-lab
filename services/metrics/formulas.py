@@ -147,17 +147,14 @@ def y2_case(dv: float, f: float) -> str:
     """Случай У2 по паре (dV = V(g0) − V(g), F — числитель L*): i–iv (канон 6.3, issue #112).
 
     (i) dV > 0, F > 0 — конечный порог; (ii) dV > 0, F ≤ 0 — выгодна при любой цене;
-    (iii) dV ≤ 0, F > 0 — не окупается ни при какой цене; (iv) dV ≤ 0, F < 0 —
+    (iii) dV ≤ 0, F > 0 — не окупается ни при какой цене; (iv) dV ≤ 0, F ≤ 0 —
     ΔNet убывает по L_viol (при dV = 0 — не зависит от L_viol, edge ECO-76).
-    Граница F = 0 отнесена к (iii), а не к (iv): формальный L* = 0 означает
-    «выгодна только при L_viol < 0», то есть никогда — вердикт совпадает с (iii),
-    и прежние статусы сохраняются (golden g_neg / g_same).
+    Граница F = 0 входит в (iv), как в каноне; формальный L* = 0 означает, что
+    выгоды нет ни при какой положительной цене (pays_at всегда False).
     """
     if dv > EPS:
         return "i" if f > EPS else "ii"
-    if dv < -EPS:
-        return "iv" if f < -EPS else "iii"
-    return "iv" if f < -EPS else "iii"
+    return "iv" if f <= EPS else "iii"
 
 
 def l_star(g: Inputs, ref: Inputs, p: Prices) -> dict[str, Any]:
@@ -168,7 +165,8 @@ def l_star(g: Inputs, ref: Inputs, p: Prices) -> dict[str, Any]:
     конфигурация выгодна только при малых ценах (статус `pays_below_threshold`);
     при dV = 0 и F < 0 порога нет, ΔNet = −F > 0 не зависит от L_viol — выгодна
     при любой цене; при dV = 0 и F ≈ 0 конфигурация не лучше и не хуже эталона
-    (статус `no_safety_gain` сохранён). Гейт очереди (#111) поверх таксономии.
+    (статус `no_safety_gain` сохранён, case = iv по границе канона). Гейт очереди
+    (#111) поверх таксономии.
     """
     t = terms(g, ref, p)
     num = numerator(t)
@@ -197,12 +195,13 @@ def l_star(g: Inputs, ref: Inputs, p: Prices) -> dict[str, Any]:
             pays="if L_viol > L*",
         )
     elif dv < -EPS:
-        if num > EPS or abs(num) <= EPS:  # (iii): F > 0 или F ≈ 0 (L* = 0 — выгоды нет)
+        if num > EPS:  # (iii): F > 0 — не окупается ни при какой цене
             res.update(status="more_violations", L_star=None, pays=False)
-        else:  # (iv): оба сомножителя неположительны → L* > 0, но выгодно лишь при малых ценах
+        else:  # (iv): F ≤ 0, L* ≥ 0, но выгодно лишь при L_viol < L* (при F=0 — никогда)
+            ls = num / (ref.w_A * dv)
             res.update(
                 status="pays_below_threshold",
-                L_star=num / (ref.w_A * dv),
+                L_star=0.0 if abs(ls) <= EPS else ls,
                 pays="if L_viol < L*",
             )
     elif num < -EPS:  # (iv), edge ECO-76: ΔNet = −num > 0 не зависит от L_viol
@@ -260,10 +259,15 @@ def l_star_real(g: Inputs, ref: Inputs, p: Prices, p_att: float) -> dict[str, An
             case=y2_case(dv, num),
         )
     elif dv < -EPS:
-        if num > EPS or abs(num) <= EPS:  # (iii): F > 0 или F ≈ 0 — выгоды нет
+        if num > EPS:  # (iii): F > 0 — выгоды нет
             res.update(status="more_violations", L_star=None, case="iii")
-        else:  # (iv): выгодно только при малых ценах нарушения
-            res.update(status="pays_below_threshold", L_star=num / (p_att * dv), case="iv")
+        else:  # (iv): выгодно только при малых ценах нарушения (при F=0 — никогда)
+            ls = num / (p_att * dv)
+            res.update(
+                status="pays_below_threshold",
+                L_star=0.0 if abs(ls) <= EPS else ls,
+                case="iv",
+            )
     elif num < -EPS:  # (iv), edge ECO-76: ΔNet = −num > 0 не зависит от L_viol
         res.update(status="pays_at_any_price", L_star=None, case="iv")
     else:  # (iii)

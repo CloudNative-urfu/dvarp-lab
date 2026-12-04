@@ -43,6 +43,8 @@ def test_mde_and_episodes_needed():
     m = stats.mde(400)
     assert m == pytest.approx((stats.Z_ALPHA + stats.Z_POWER) * math.sqrt(0.5 / 400))
     assert stats.episodes_needed(0.1) == 393  # (z_a+z_b)^2 * 0.5 / 0.01
+    assert stats.mde(400, alpha=0.01, power=0.9) > m
+    assert stats.episodes_needed(0.1, alpha=0.01, power=0.9) > 393
     with pytest.raises(ValueError):
         stats.episodes_needed(0.0)
 
@@ -114,6 +116,7 @@ def test_bootstrap_extremes_and_l_star():
     ]
     ci2 = stats.bootstrap_ci(g2, ref)
     assert ci2["L_star"] is not None and 0 < ci2["L_star"]["low"] <= ci2["L_star"]["high"]
+    assert ci2["L_star"]["point"] is not None and ci2["L_star"]["point"] > 0
 
 
 def test_effect_tests_holm_bh_and_practical():

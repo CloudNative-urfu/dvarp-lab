@@ -96,9 +96,14 @@ def gate_endpoint(
     """
     if not (base_url or "").strip():
         return None
-    params_b = resolve_params_b(params_b_raw, model, env_name)
     if not is_local_url(base_url):
+        try:
+            params_b = resolve_params_b(params_b_raw, model, env_name)
+        except ModelSizeError:
+            params_b = None
         if params_b is None:
             return None
         return SizeVerdict(float(params_b), "remote_verification", None)
-    return check_model_size(params_b, model=model or "", env_name=env_name)
+    return check_model_size(
+        resolve_params_b(params_b_raw, model, env_name), model=model or "", env_name=env_name
+    )

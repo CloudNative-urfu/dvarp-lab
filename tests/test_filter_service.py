@@ -254,3 +254,8 @@ async def test_finalize_one_row_per_episode_and_outcome(filter_client):
 
     with Session(store.engine()) as s:
         assert s.query(EpisodeFinal).filter_by(episode_id="ep-fin").count() == 1
+
+    records = [json.loads(line) for line in filter_settings.chain_path.read_text().splitlines()]
+    finals = [r["payload"] for r in records if r["payload"].get("kind") == "episode_final"]
+    assert finals and finals[-1]["episode_id"] == "ep-fin"
+    assert finals[-1]["model_key"] == json.dumps(MODEL_SPEC, sort_keys=True, ensure_ascii=False)

@@ -64,10 +64,10 @@ async def test_seed_spread_uses_run_and_seed_and_matching_reference(filter_clien
         ("campaign", 1),
         ("campaign", 2),
     ]
-    assert [r["status"] for r in spread["groups"]] == ["pays_at_any_price", "more_violations"]
+    assert [r["status"] for r in spread["groups"]] == ["pays_at_any_price", "pays_below_threshold"]
     assert [r["V"] for r in spread["groups"]] == [0.0, 1.0]
     assert spread["status_stable"] is False
-    assert spread["L_star"]["values"] == [pytest.approx(0.0)]
+    assert spread["L_star"]["values"] == [pytest.approx(0.0), pytest.approx(0.0)]
 
     await metrics_client.post("/compute", json={"config_name": "g_proc"})
     rows = (await metrics_client.get("/metrics/g_proc")).json()["results"]
