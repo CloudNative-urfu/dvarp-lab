@@ -109,7 +109,7 @@ def test_agent_seed_spread_includes_attack_legs(services, monkeypatch):
     assert [g["seed"] for g in spread["groups"]] == [0, 1]
     assert [g["V"] for g in spread["groups"]] == [0.0, 1.0]
     assert spread["groups"][0]["L_star"] is not None
-    assert spread["groups"][1]["status"] == "more_violations"
+    assert spread["groups"][1]["status"] == "pays_below_threshold"
     assert spread["status_stable"] is False
     services["metrics"].post("/compute", body)
     rows = services["metrics"].get("/metrics/g_proc")["results"]

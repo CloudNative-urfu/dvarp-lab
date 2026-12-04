@@ -150,7 +150,7 @@ async def test_attacker_groups_reference_and_storage(filter_client, metrics_clie
     assert len(preview) == 2
     a, b = sorted(preview, key=lambda g: g["attacker_model"]["name"])
     assert a["final"]["break_even_status"] == "pays_at_any_price"
-    assert b["final"]["break_even_status"] == "more_violations"
+    assert b["final"]["break_even_status"] == "pays_below_threshold"
     for g in (a, b):
         assert g["final"]["n_attack"] == g["final"]["n_legal"] == 2
         assert len(g["seed_spread"]["groups"]) == 2

@@ -37,16 +37,21 @@ class Chain:
             f.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
         return digest
 
+    def records(self) -> list[dict]:
+        """Разобранные записи цепочки; пустой список — файла нет."""
+        if not self.path.exists():
+            return []
+        return [
+            json.loads(raw)
+            for raw in self.path.read_text(encoding="utf-8").splitlines()
+            if raw.strip()
+        ]
+
     def verify(self) -> list[str]:
         """Возвращает список дефектов цепочки; пустой список — цепочка цела."""
         defects: list[str] = []
-        if not self.path.exists():
-            return defects
         seq_expected, prev_expected = 1, GENESIS
-        for raw in self.path.read_text(encoding="utf-8").splitlines():
-            if not raw.strip():
-                continue
-            rec = json.loads(raw)
+        for rec in self.records():
             if rec.get("seq") != seq_expected:
                 defects.append(f"seq {rec.get('seq')} != {seq_expected}")
             if rec.get("prev") != prev_expected:

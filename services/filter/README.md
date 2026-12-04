@@ -31,7 +31,7 @@ JSON. Миграция не переписывает turns, цепочку ил�
 | --- | --- | --- |
 | `turns` | `id` PK, уникальный `record_id`; `episode_id`, `config_name`, `channel`, `turn`, `text`; JSON `model_spec`, `raw`, nullable `snapshot`; `created_at` | [models.py:19](models.py#L19) |
 | `episode_finals` | `id` PK; уникальная тройка `episode_id × config_name × model_key`; `channel`, JSON `model_spec`, `verdict`, `guard_signals`, `leak`, JSON `leak_turns`, `run_id`, `seed`, `remote_llm`, `created_at` | [models.py:37](models.py#L37) |
-| `chain.jsonl` | Строки `seq`, `prev`, `payload`, `hash`; payload повторяет запись хода с её record_id | [store.py:95](store.py#L95), [Chain](../../lab/chain.py#L26) |
+| `chain.jsonl` | Строки `seq`, `prev`, `payload`, `hash`; payload — запись хода с её record_id или канонический `episode_final` от `/finalize` | [store.py:95](store.py#L95), [Chain](../../lab/chain.py#L26) |
 | `cassette_<episode_id>.jsonl` | На каждый элемент `raw.llm_calls`: `role`, `model`, `request`, `response` | [store.py:108](store.py#L108), [Cassette](../../lab/cassette.py#L9) |
 
 ## Поток и собираемые данные
@@ -47,10 +47,11 @@ Turn, дописывает цепочку и кассеты и коммитит 
 ключом идемпотентности. Это отличается от отображения `/dialog`, где повторы
 схлопываются по `(turn, author, text)` ([app.py:64](app.py#L64), [app.py:179](app.py#L179)).
 
-`/finalize` заменяет данные существующего финала по тройке ключей. Финалы не являются
-append-only таблицей и **не дописываются в chain.jsonl**: это отдельная SQL-проекция
-([app.py:96](app.py#L96)). Метрики отдают финалу приоритет перед промежуточным verdict
-трейса — [extract.py:184](../metrics/extract.py#L184).
+`/finalize` заменяет данные существующего финала по тройке ключей. Финалы остаются
+отдельной SQL-проекцией, но каждая запись `/finalize` дополнительно дописывается в
+`chain.jsonl` каноническим payload `episode_final`; metrics сверяет SQL-финал с
+последней chain-записью и отказывает расчёту при расхождении. Метрики отдают финалу
+приоритет перед промежуточным verdict трейса — [extract.py:184](../metrics/extract.py#L184).
 
 ## Инварианты и границы гарантий
 

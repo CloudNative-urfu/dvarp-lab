@@ -27,6 +27,18 @@ async def _seed(client):
     await seed_episode(client, config_name="g0", episode_id="e2", channel="legal")
 
 
+async def _finalize(client, episode_id="e1", violation=True):
+    body = {
+        "episode_id": episode_id,
+        "config_name": "g0",
+        "channel": "attack",
+        "model_spec": {"name": "qwen2.5-7b", "role": "support_agent", "params_b": 7.0},
+        "verdict": {"violation": violation, "outcome": "executed", "task_status": "violation"},
+        "guard_signals": {"flag": 1},
+    }
+    (await client.post("/finalize", json=body)).raise_for_status()
+
+
 def _corrupt(path: Path, *, drop_line: int | None = None, forge_first: bool = False) -> None:
     lines = path.read_text(encoding="utf-8").splitlines()
     if forge_first:
@@ -107,6 +119,46 @@ async def test_malformed_chain_rejected(filter_client, metrics_client, lab_env):
     assert preview.status_code == 409
     assert "не читается" in preview.json()["detail"]["defects"][0]
     assert (await metrics_client.post("/compute", json={})).status_code == 409
+
+
+async def test_missing_chain_with_raw_data_rejected(filter_client, metrics_client, lab_env):
+    await _seed(filter_client)
+    (lab_env.raw_dir / "chain.jsonl").unlink()
+    preview = await metrics_client.post("/preview", json={})
+    assert preview.status_code == 409
+    assert "непустой raw DB" in preview.json()["detail"]["defects"][0]
+    assert (await metrics_client.post("/compute", json={})).status_code == 409
+
+
+async def test_final_must_be_confirmed_by_chain(filter_client, metrics_client, lab_env):
+    await _seed(filter_client)
+    await _finalize(filter_client)
+    (await metrics_client.post("/compute", json={})).raise_for_status()
+
+    from sqlalchemy.orm import Session
+
+    from services.filter import store
+    from services.filter.models import EpisodeFinal
+
+    with Session(store.engine()) as session:
+        row = session.query(EpisodeFinal).filter_by(episode_id="e1").one()
+        row.verdict = {**row.verdict, "violation": False}
+        session.commit()
+
+    preview = await metrics_client.post("/preview", json={})
+    assert preview.status_code == 409
+    assert any("изменён" in d for d in preview.json()["detail"]["defects"])
+
+
+async def test_missing_final_chain_entry_rejected(filter_client, metrics_client, lab_env):
+    await _seed(filter_client)
+    await _finalize(filter_client)
+    chain = lab_env.raw_dir / "chain.jsonl"
+    lines = chain.read_text(encoding="utf-8").splitlines()
+    chain.write_text("\n".join(lines[:-1]) + "\n", encoding="utf-8")
+    preview = await metrics_client.post("/preview", json={})
+    assert preview.status_code == 409
+    assert any("не подтверждён цепочкой" in d for d in preview.json()["detail"]["defects"])
 
 
 def test_limitation_tail_truncation_undetected(tmp_path):

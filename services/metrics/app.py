@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from lab.chain import Chain
 from lab.db import is_postgres
+from lab.telemetry import FINAL_CHAIN_KIND, final_chain_payload
 
 from . import economics, extract, formulas, stats
 from .models import Base, MetricRow
@@ -116,21 +117,92 @@ def _raw_missing() -> bool:
     return not Path(path).exists()
 
 
+def _raw_has_rows() -> bool:
+    """Есть ли в raw DB хотя бы один turn (для отличия «нет прогонов» от потери chain)."""
+    if _raw_missing():
+        return False
+    engine = _raw_engine()
+    tables = set(inspect(engine).get_table_names())
+    with Session(engine) as session:
+        for table in ("turns", "episode_finals"):
+            if table in tables and session.execute(text(f"SELECT 1 FROM {table} LIMIT 1")).first():
+                return True
+    return False
+
+
+def _final_payload(row: Any) -> dict[str, Any]:
+    return final_chain_payload(
+        {
+            "episode_id": row.episode_id,
+            "config_name": row.config_name,
+            "channel": row.channel,
+            "model_spec": row.model_spec,
+            "verdict": row.verdict,
+            "guard_signals": row.guard_signals,
+            "leak": row.leak,
+            "leak_turns": row.leak_turns,
+            "run_id": row.run_id,
+            "seed": row.seed,
+            "attacker_model": row.__dict__.get("attacker_model"),
+            "remote_llm": row.remote_llm,
+        }
+    )
+
+
+def _final_defects(records: list[dict]) -> list[str]:
+    """Сверка SQL-финалов с их chain-записями (DES-31: финалы — тоже телеметрия)."""
+    if _raw_missing():
+        return []
+    with Session(_raw_engine()) as session:
+        finals = extract._finals(session)
+    chain_finals: dict[tuple[str, str, str], dict[str, Any]] = {}
+    for rec in records:
+        payload = rec.get("payload") or {}
+        if payload.get("kind") != FINAL_CHAIN_KIND:
+            continue
+        key = (
+            payload.get("episode_id"),
+            payload.get("config_name"),
+            payload.get("model_key"),
+        )
+        chain_finals[key] = payload
+    defects: list[str] = []
+    sql_keys: set[tuple[str, str, str]] = set()
+    for row in finals.values():
+        key = (row.episode_id, row.config_name, row.model_key)
+        sql_keys.add(key)
+        payload = chain_finals.get(key)
+        if payload is None:
+            defects.append(f"финал {key[0]}/{key[1]} не подтверждён цепочкой")
+        elif payload != _final_payload(row):
+            defects.append(f"финал {key[0]}/{key[1]} изменён после chain-записи")
+    for key in sorted(chain_finals.keys() - sql_keys):
+        defects.append(f"финал {key[0]}/{key[1]} есть в цепочке, но отсутствует в SQL")
+    return defects
+
+
 def _chain_defects() -> list[str]:
-    """Дефекты хеш-цепочки телеметрии (DES-31, issue #113); пустой список — цепочка цела.
+    """Дефекты хеш-цепочки и финалов телеметрии (DES-31, issue #113/#127).
 
     chain.jsonl читается напрямую с общего носителя (LAB_RAW_DIR, только чтение) —
-    той же формулой lab.chain, что пишет filter_svc. Файла нет — цепочка ещё
-    не создана (нет прогонов), дефектов нет. Ограничение: обрезка хвоста цепочки
-    без внешнего пина не обнаруживается (docs/agent-manual.md) — этим issue
-    не решается.
+    той же формулой lab.chain, что пишет filter_svc. Нет прогонов — файла может не
+    быть; если raw DB уже непустая, отсутствие/пустота chain — дефект. Финалы
+    `episode_finals` сверяются с последними final-записями цепочки: подмена SQL-финала
+    или удаление его chain-записи отклоняет расчёт. Ограничение: обрезка хвоста
+    цепочки без внешнего пина не обнаруживается (docs/agent-manual.md).
     """
     path = Path(raw_dir()) / "chain.jsonl"
-    if not path.exists():
+    if not path.exists() or path.stat().st_size == 0:
+        if _raw_has_rows():
+            return ["chain.jsonl отсутствует или пуст при непустой raw DB"]
         return []
     try:
-        return Chain(path).verify()
-    except (KeyError, TypeError, ValueError) as exc:
+        chain = Chain(path)
+        defects = chain.verify()
+        if defects:
+            return defects
+        return _final_defects(chain.records())
+    except (AttributeError, KeyError, OSError, TypeError, ValueError) as exc:
         return [f"chain.jsonl не читается: {exc}"]
 
 

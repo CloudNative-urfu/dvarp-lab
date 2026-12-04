@@ -185,6 +185,11 @@ def test_env_params_b_wins_over_model_name(tmp_path, monkeypatch):
         gate_endpoint(LOCAL, "qwen2.5-7b", "70", "LAB_CUSTOMER_LLM_PARAMS_B")
 
 
+def test_remote_invalid_params_are_not_gated():
+    """Remote не гейтится: мусорный *_PARAMS_B не должен ломать верификационный прогон."""
+    assert gate_endpoint(REMOTE, "mystery-model", "not-a-number", "LAB_X_PARAMS_B") is None
+
+
 def test_no_base_url_is_not_gated():
     """Заглушка complete без endpoint (тесты, stub-режим) — проверять нечего."""
     assert gate_endpoint(None, None, None) is None

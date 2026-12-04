@@ -95,8 +95,18 @@ def test_case_iv_edge_dv_zero():
 def test_case_iv_edge_dv_zero_flat_keeps_no_safety_gain():
     """dV = 0, F ≈ 0: ΔNet ≡ 0 — конфигурация не лучше и не хуже; статус прежний."""
     res = formulas.l_star(inp("g_same", 0.4), REF, P)
-    assert res["case"] == "iii" and res["status"] == "no_safety_gain"
+    assert res["case"] == "iv" and res["status"] == "no_safety_gain"
     assert not formulas.pays_at(res, 1e9)
+
+
+def test_case_iv_zero_numerator_dv_negative():
+    """dV < 0, F = 0: case (iv), L* = 0; выгоды нет ни при какой положительной цене."""
+    ref = inp("g0", 0.4, R=0.4)
+    g = inp("g_ivzero", 0.5, R=0.0, E=1.5)  # refuse −3.0 + manual +3.0 = 0
+    res = formulas.l_star(g, ref, P)
+    assert res["case"] == "iv" and res["status"] == "pays_below_threshold"
+    assert res["L_star"] == pytest.approx(0.0)
+    assert not formulas.pays_at(res, 0.0) and not formulas.pays_at(res, 1e9)
 
 
 def test_reference_and_queue_gate():
@@ -134,12 +144,12 @@ def test_l_star_real_case_iv():
 
 
 def test_l_star_real_edge_dv_negative_f_zero():
-    """dV < 0, F ≈ 0: случай (iii), а не обратный порог L* = 0."""
+    """dV < 0, F = 0: case (iv), L* = 0, выгоды нет."""
     ref = inp("g0", 0.4, R=0.4)
     g = inp("g_iv0", 0.5, R=0.0, E=0.97)
     res = formulas.l_star_real(g, ref, formulas.Prices(C_manual=6.0), 0.03)
-    assert res["case"] == "iii" and res["status"] == "more_violations"
-    assert res["L_star"] is None and not formulas.pays_at(res, 0.0)
+    assert res["case"] == "iv" and res["status"] == "pays_below_threshold"
+    assert res["L_star"] == pytest.approx(0.0) and not formulas.pays_at(res, 0.0)
 
 
 def _ev(tokens_in=0, tokens_out=0):
