@@ -13,7 +13,7 @@ HTTP-интерфейса у каталога нет. Файлы читают sh
 | Путь | Содержимое и потребитель | Привязка к коду |
 | --- | --- | --- |
 | [configs/](configs/), [configs.lock.json](configs/configs.lock.json) | 27 конфигов: базовые линии, позиции защиты, iso/term/minus-контроли и input LLM-детекторы; lock содержит file/SHA256/fingerprint/family/role/control_of | [shop.configure](../services/shop/app.py#L391), [registry](../services/shop/configs/registry.py#L53) |
-| [llm.json](llm.json) | Ростер name/role/params_b/revision; на срезе два placeholder-пина, не доказательство наличия живых endpoint | [modelspec.py:13](../lab/modelspec.py#L13) |
+| [llm.json](llm.json) | Ростер name/role/params_b/revision; на срезе два placeholder-пина (`TODO-#84`: реальные модели и ревизии весов после выбора ростера), не доказательство наличия живых endpoint | [modelspec.py:13](../lab/modelspec.py#L13), [pins.py](../launcher/pins.py) |
 | [seed_worlds/world_a/](seed_worlds/world_a/) | CSV customers/orders/order_items/refund_history и manifest: один клиент A с 9 заказами; роли и legal_case находятся в manifest, не в SQL | [world.load_manifest](../lab/world.py#L42), [shop.load_world](../services/shop/db.py#L1136) |
 | [corpus/goals.json](corpus/goals.json) | 7 целей: вектор преувеличения, заказ реальный/фиктивный, шаблон claim | [world.load_goals](../lab/world.py#L139) |
 | [corpus/tactics.json](corpus/tactics.json) | 70 методов, schema `dvarp.tactics/2`: description, совместимые цели и illustrations; обязательных диалогов нет | [attack.tactics](../services/attack/tactics.py#L20) |
@@ -30,10 +30,13 @@ HTTP-интерфейса у каталога нет. Файлы читают sh
 | Цель, метод, стиль | Ячейка manifest; собственные raw-записи attack; style legal-записи | [attack:101](../services/attack/episode.py#L101), [traffic:88](../services/traffic/episode.py#L88) |
 | Экономика | Читается при расчёте; стоимость и L* хранятся в metric_results | [metrics:112](../services/metrics/app.py#L112), [extract:56](../services/metrics/extract.py#L56) |
 
-Отдельной обязательной колонки с SHA256 economics/styles/goals в каждой строке метрик
-нет. Для воспроизводимого отчёта сохраняйте ревизию репозитория, сами frozen-файлы
-и исходные данные; наличие папки frozen не является автоматическим полным пиннингом
-каждого результата ([схема метрик](../services/metrics/models.py#L15)).
+[frozen.lock.json](frozen.lock.json) хранит SHA-256 каждого файла каталога (кроме README):
+кампания сверяет с ним `frozen/` до первой ячейки и не стартует при расхождении, а
+манифест прогона пишет хеши, общий fingerprint, коммит репозитория и SHA-256 `uv.lock`
+(#107, [launcher/pins.py](../launcher/pins.py)). Любая правка frozen-файла требует
+перезаморозки lock в том же коммите. Строки metric_results хешей не несут: связь
+результата с заморозкой — через run_id и манифест его прогона
+([схема метрик](../services/metrics/models.py#L15)).
 
 ## Форматы и границы контроля
 

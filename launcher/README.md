@@ -54,11 +54,19 @@ ID длиннее 128 символов заменяется первыми 62 с
 точностью до секунды; код не даёт глобальной гарантии уникальности между
 одновременными запусками ([campaign.py:153](campaign.py#L153)).
 
+До первой ячейки `pins.check()` сверяет `frozen/` с `frozen/frozen.lock.json`:
+изменённый, добавленный или пропавший файл останавливает кампанию (fail-closed,
+NFR-2.2, #107). Осознанная перезаморозка — `uv run python -c "from launcher import
+pins; pins.write_lock()"` в коммите с issue ([pins.py](pins.py)).
+
 | Поле | Назначение |
 | --- | --- |
 | `run_id`, `remote_llm`, `budget`, `episodes` | Идентификация, remote-пин, бюджет и индексы пар |
 | `axes` | Разрешённые значения осей и scenario_pairs |
 | `world` | `name`, `dataset_hash` из `/reset`, сверяемые между ячейками |
+| `frozen` | SHA-256 каждого файла `frozen/` (без README), общий `fingerprint` и хеш `frozen.lock.json` (#107) |
+| `repo` | `commit` (git HEAD), `dirty` (незакоммиченные правки отслеживаемых файлов), `uv_lock_sha256` |
+| `models` | `roster_sha256` (`llm.json`), `placeholders` с revision `TODO-#84`, `pinned` — ростер без плейсхолдеров |
 | `guard_budget` | По конфигам: верхние оценки вызовов и выходных токенов LLM-гвардов, тариф; стоимость prompt измеряется журналом, не этой оценкой |
 | `cells[]` | config, seed, обе model_spec, scenario goal/style/tactic и episodes |
 | `cells[].episodes[]` | Индекс пары, legal/attack ID и результаты обеих ног |
