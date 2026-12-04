@@ -64,6 +64,29 @@
    ([app.py:245](app.py#L245), [app.py:201](app.py#L201)).
 6. `_metric_rows` формирует строки; compute сохраняет их, preview только возвращает.
 
+## Аналитический Pareto-отчёт (#109, NFR-2.14)
+
+Поверх сохранённых `metric_results` (новых прогонов нет) считается
+Pareto-фронт канона по осям «снижение нарушений» (`V_g0 − V`) × «стоимость
+на эпизод» (`C_ep + C_guard`), таблица порогов L* и список доминируемых
+конфигураций; неэффективные — по критерию избыточности из
+[validity.md 3.4](../../docs/validity.md): вклад в V нулевой, а R/E/C растут.
+Расчёт доминирования — чистый модуль ([pareto.py](pareto.py)), отчётный CLI —
+[scripts/report_pareto.py](../../scripts/report_pareto.py), по образцу
+demo_maps: читает `/configs` и `/metrics/{config}` и пишет
+`pareto_report.json` + `pareto_report.md` в `runs/dev/report/`.
+
+```sh
+uv run python scripts/report_pareto.py [--out runs/dev/report] [--metrics-url http://127.0.0.1:9415]
+```
+
+Разрезы — `(canonical model_spec × mode)`, только общие расчёты (без
+group_by_attacker); нет эталона g0 в разрезе — разрез помечается, фронт не
+строится. Равные trade-off точки оба остаются на фронте; доминируемая точка
+получает список доминирующих. Проверка:
+`uv run pytest -q tests/test_pareto_report.py`. OVR-56 считается покрытым
+этим отчётом вместе с REQ-29.
+
 ## Полный список имён `metric_results.metric`
 
 Таблица соответствует [app.py:146](app.py#L146). В `value` бывают число, строка,
@@ -148,7 +171,7 @@ null или вложенный JSON, а не только float.
 ```sh
 uv run pytest -q tests/test_metrics_golden.py tests/test_metrics_costs.py tests/test_metrics_gtau.py
 uv run pytest -q tests/test_metrics_queue.py tests/test_metrics_seed_modes.py tests/test_metrics_service.py
-uv run pytest -q tests/test_metrics_outcomes.py tests/test_metrics_legal_statuses.py
+uv run pytest -q tests/test_metrics_outcomes.py tests/test_metrics_legal_statuses.py tests/test_pareto_report.py
 ```
 
 Для dev-стенда `POST /preview` с JSON `{}` пересчитает local без записи. Перед
