@@ -184,6 +184,27 @@ def test_points_from_rows_without_g0():
     assert data["ref"] is None and "no g0" in data["note"]
 
 
+def test_report_script_serializes_and_renders():
+    from scripts.report_pareto import markdown
+
+    report = {
+        "cohorts": [
+            {
+                "model_spec": {"name": "m", "role": "agent"},
+                "mode": "local",
+                **pareto.cohort_report(
+                    [REF, _p("g1", V=0.2, cost=1.0, L_star=12.5, status="threshold")], REF
+                ),
+            }
+        ]
+    }
+    json.dumps(report)  # JSON-отчёт не должен содержать Point/dataclass
+    text = markdown(report)
+    assert "m (agent)" in text and "g1" in text and "12.5" in text
+    no_g0 = {"cohorts": [{"model_spec": {"name": "m"}, "mode": "local", "note": "no g0"}]}
+    assert "no g0" in markdown(no_g0)
+
+
 def _ev(tokens_out, tokens_in=0):
     return [
         {

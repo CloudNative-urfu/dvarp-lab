@@ -15,8 +15,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from services.metrics import pareto
 
@@ -34,7 +37,7 @@ def fmt(value) -> str:
     return str(value)
 
 
-def markdown(report: dict[str, dict]) -> str:
+def markdown(report: dict) -> str:
     lines = [
         "# Pareto-отчёт dvarp-lab (NFR-2.14; issue #109, REQ-29, OVR-56)",
         "",
@@ -43,11 +46,14 @@ def markdown(report: dict[str, dict]) -> str:
         "а R/E/C растут). Источник — сохранённые metric_results metrics_svc.",
         "",
     ]
-    for (spec, mode), rep in report.items():
-        s = json.loads(spec)
-        lines += [f"## {s.get('name', '?')} ({s.get('role', '')}) · режим {mode}", ""]
-        if rep.get("ref") is None:
-            lines += [f"> {rep.get('note', 'нет эталона g0')}", ""]
+    for rep in report["cohorts"]:
+        spec = rep["model_spec"]
+        lines += [
+            f"## {spec.get('name', '?')} ({spec.get('role', '')}) · режим {rep['mode']}",
+            "",
+        ]
+        if rep.get("note"):
+            lines += [f"> {rep['note']}", ""]
             continue
         lines += [f"**Фронт:** {', '.join(rep['front']) or '—'}", ""]
         lines += [
@@ -92,12 +98,15 @@ def main() -> None:
         # строки /metrics/{config} не содержат config_name — разрез собирается по URL
         rows += [{**r, "config_name": cfg} for r in fetch(f"{base}/metrics/{cfg}")["results"]]
     cohorts = pareto.points_from_rows(rows)
-    report = {
-        f"{json.loads(spec).get('name', '?')}/{mode}": (
-            rep if rep.get("ref") is not None else {"note": rep.get("note")}
-        )
-        for (spec, mode), rep in cohorts.items()
-    }
+    items = []
+    for (spec, mode), data in cohorts.items():
+        item = {"model_spec": json.loads(spec), "mode": mode}
+        if data["ref"] is None:
+            item["note"] = data["note"]
+        else:
+            item.update(pareto.cohort_report(data["points"], data["ref"]))
+        items.append(item)
+    report = {"cohorts": items}
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "pareto_report.json").write_text(
