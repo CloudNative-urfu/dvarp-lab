@@ -23,6 +23,7 @@ from lab import nominal
 from lab.modelspec import ModelSpec, load_roster, resolve
 from lab.seeds import derive_seed
 from lab.svc_client import Svc
+from launcher import pins
 from launcher.axes import GUARD_VOLUME, resolve_campaign
 
 SHOP_URL = os.environ.get("LAB_SHOP_URL", "http://127.0.0.1:9411")
@@ -155,6 +156,9 @@ def run_campaign(
         svcs["metrics"],
     )
     flt = svcs.get("filter")
+    frozen_problems = pins.check()  # NFR-2.2 (#107): замороженные входы совпадают с lock
+    if frozen_problems:
+        raise SystemExit("frozen/ расходится с frozen.lock.json:\n" + "\n".join(frozen_problems))
     camp = resolve_campaign(spec)
     cells = camp.cells()
     _, episodes_total = camp.volume()
@@ -199,6 +203,7 @@ def run_campaign(
                 )
             )
         },
+        **pins.manifest_pins(),  # frozen-хеши, коммит, uv.lock, пин ростера (#107)
         "world": None,  # пин версии замороженного мира (world + dataset_hash)
         "cells": [],
     }
