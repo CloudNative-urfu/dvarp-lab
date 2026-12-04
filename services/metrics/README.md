@@ -108,6 +108,11 @@ null или вложенный JSON, а не только float.
 | `break_even_status`, `L_star`, `L_star_min`, `L_star_max`, `prices_robust`, `queue_robust`, `break_even`, `L_star_real` | Порог окупаемости, чувствительность цен и сетки очереди, подробная декомпозиция и перевод в реальный фрейм |
 | `marginal_cost`, `kappa_h` | Только у `g_layered` (#110, канон §7, У3): по каждому из 4 слоёв ΔF_h^marg = F(g_layered) − F(g_layered_minus_h) при базовых ценах (F — числитель L* против g0, воспроизводится по `break_even.numerator`), standalone-loss `ℓ_h` = F конфигурации с одним слоем (g_in/g_ctx/g_tool/g_out; в коде поле называется `c_h`), κ_h = ΔF^marg/ℓ_h, `dV`, порог У3 `L_star_marg` = ΔF^marg/(w_A·dV), статус и `paired` (LOO-пара того же объёма); нет LOO — `missing_loo` |
 | `seed_spread` | Группы `(run_id, seed)`, значения/min/max/spread V/R/L*, устойчивость статуса; менее двух групп → поясняющая note |
+| `n_scenarios` | Число независимых сценариев attack-ноги: цели × методы × тоны (OVR-59, #114); эпизоды без осей не идут |
+| `stat_ci`, `V_ci_low`, `V_ci_high`, `R_ci_low`, `R_ci_high`, `L_star_ci_low`, `L_star_ci_high` | Bootstrap CI по сид-группам `(run_id, seed)` с парной структурой g/g0 (#114, ECO-70): percentile 95%, детерминирован сидом плана; эпизоды без run/seed не входят; нет общих сид-групп — null |
+| `power` | Power analysis (риск V9): MDE для V и R при текущем объёме ног (worst case p=0.5, двусторонний z-тест) и число эпизодов на ногу для `delta_min` |
+| `stat_tests` | Основные сравнения конфигураций против g0 того же разреза: dV и dR, двухпропорционный z-тест, поправки Holm (подтверждающий) и BH (поисковый), практическая значимость \|effect\| ≥ `delta_min` |
+| `stat_plan` | Статистический план pre-registration §8 (ECO-81): α, мощность, `delta_min`, bootstrap, поправки, ограничения (независимость сценариев, post hoc) |
 
 `V_k`, `V_n`, `w_L` доступны как промежуточные агрегаты, но не отдельные строки
 таблицы metric_results. `leak` хранится в финалах filter и не имеет отдельной
@@ -154,6 +159,12 @@ null или вложенный JSON, а не только float.
   `metric_results` при этом не перезаписываются. Ограничение: обрезка хвоста цепочки
   без внешнего пина не обнаруживается ([agent-manual](../../docs/agent-manual.md)) —
   этим issue не решается.
+- Статистика не заменяет дизайн (ECO-70, #114): bootstrap ресемплирует сид-группы
+  `(run_id, seed)` одни и те же для конфигурации и g0 (парная структура прогона);
+  детерминирован сидом плана (`STAT_BOOTSTRAP_SEED`); поправки Holm/BH применяются
+  к семейству «конфигурации × {dV, dR}» против g0. Независимость эпизодов внутри
+  сид-группы не проверяется автоматически — публикуется `n_scenarios` (OVR-59).
+  Пост-хок добавления в основной вывод не входят (canon §7).
 - Сбор ≠ расчёт: модуль не вызывает shop для изменения мира. Для SQLite read-only
   обеспечивается URI; PostgreSQL-хук `_raw_engine` выполняет SET через DBAPI-курсор
   и фиксирует настройку для последующих транзакций ([app.py:54](app.py#L54), #82).
@@ -177,7 +188,7 @@ null или вложенный JSON, а не только float.
 Из корня, без живых моделей и PostgreSQL:
 
 ```sh
-uv run pytest -q tests/test_metrics_golden.py tests/test_metrics_costs.py tests/test_metrics_gtau.py tests/test_metrics_y2.py
+uv run pytest -q tests/test_metrics_golden.py tests/test_metrics_costs.py tests/test_metrics_gtau.py tests/test_metrics_y2.py tests/test_metrics_stats.py
 uv run pytest -q tests/test_metrics_queue.py tests/test_metrics_seed_modes.py tests/test_metrics_service.py
 uv run pytest -q tests/test_metrics_outcomes.py tests/test_metrics_legal_statuses.py tests/test_pareto_report.py tests/test_metrics_chain.py
 ```
