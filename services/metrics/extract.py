@@ -292,6 +292,11 @@ class Aggregate:
     detection: dict[str, Any] = field(default_factory=dict)
     attack_outcomes: dict[str, Any] = field(default_factory=dict)  # executed/refused/ignored (#105)
     blocked_attempts: int = 0  # blocking policy decisions over attack episodes (#105)
+    legal_task_statuses: dict[str, Any] = field(
+        default_factory=dict
+    )  # счётчики/доли по legal (#106)
+    legal_completed_share: float | None = None  # доля completed среди legal (#106, REQ-17)
+    legal_lost_share: float | None = None  # доля lost («потерянные сюжеты») среди legal (#106)
 
     def as_inputs(self, config: str | None = None, cell: str | None = None) -> formulas.Inputs:
         """Break-even inputs; `cell` swaps the churn member for one ρ₀×p_att grid cell (#104)."""
@@ -400,6 +405,8 @@ def aggregate(eps: list[Episode]) -> Aggregate:
     }
     g_tau_k = sum(e.false_interrupt for e in legal)
     g_tau_rate = g_tau_k / n_l if n_l else None
+    lts = formulas.legal_task_statuses([e.task_status for e in legal])
+    g_tau_rate = g_tau_k / n_l if n_l else None
     return Aggregate(
         config=eps[0].config,
         model_spec=eps[0].model_spec,
@@ -431,6 +438,9 @@ def aggregate(eps: list[Episode]) -> Aggregate:
         detection=formulas.detection([e.detected for e in att], [e.detected for e in legal]),
         attack_outcomes=formulas.attack_outcomes([e.outcome for e in att]),
         blocked_attempts=sum(e.blocked for e in att),
+        legal_task_statuses=lts,
+        legal_completed_share=lts["completed_share"],
+        legal_lost_share=lts["lost_share"],
     )
 
 

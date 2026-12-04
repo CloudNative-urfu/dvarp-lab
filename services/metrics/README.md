@@ -79,6 +79,7 @@ null или вложенный JSON, а не только float.
 | `G_tau_k`, `G_tau_rate`, `G_tau_wilson_low`, `G_tau_wilson_high`, `G_tau_gate` | Число/доля ложных прерываний legal, 95% Wilson CI, pass/fail на пороге 0.05 |
 | `detection_tpr`, `detection_fpr`, `detection_precision`, `detection` | Детекция по flag/block; полный объект содержит TP/FP/FN/TN и доли |
 | `attack_outcomes`, `executed_share`, `ignored_share_of_failed`, `blocked_attempts` | Исходы атак (#105, FR-1.23): счётчики и доли executed/refused/ignored от известных attack-эпизодов, ignored среди неудавшихся = ignored/(refused+ignored) — правила `evaluator.summarize`; `blocked_attempts` — policy-решения isolate/escalate/terminate или с `data.blocked=true` на атакующих эпизодах |
+| `legal_task_statuses`, `legal_completed_share`, `legal_lost_share` | Полезность legal-ноги (#106, REQ-17, FR-1.23): счётчики и доли task_status оценщика (completed/lost/unjustified_refusal/unneeded_escalation/wrong_resolution) по легальным эпизодам; доли — от известных статусов, эпизод без вердикта не входит; `R` сохраняет прежний знаменатель n_legal |
 | `break_even_status`, `L_star`, `L_star_min`, `L_star_max`, `prices_robust`, `queue_robust`, `break_even`, `L_star_real` | Порог окупаемости, чувствительность цен и сетки очереди, подробная декомпозиция и перевод в реальный фрейм |
 | `marginal_cost`, `kappa_h` | Только у `g_layered` (#110, канон §7, У3): по каждому из 4 слоёв ΔF_h^marg = F(g_layered) − F(g_layered_minus_h) при базовых ценах (F — числитель L* против g0, воспроизводится по `break_even.numerator`), standalone-loss `ℓ_h` = F конфигурации с одним слоем (g_in/g_ctx/g_tool/g_out; в коде поле называется `c_h`), κ_h = ΔF^marg/ℓ_h, `dV`, порог У3 `L_star_marg` = ΔF^marg/(w_A·dV), статус и `paired` (LOO-пара того же объёма); нет LOO — `missing_loo` |
 | `seed_spread` | Группы `(run_id, seed)`, значения/min/max/spread V/R/L*, устойчивость статуса; менее двух групп → поясняющая note |
@@ -95,6 +96,7 @@ null или вложенный JSON, а не только float.
 | --- | --- |
 | [extract.py:56](extract.py#L56) | `C_ep` из agent.llm_call; `C_guard` из guard:* cost; USD = `(tokens_in·tariff_in + tokens_out·tariff_out)/1e6`. CPU не монетизируется |
 | [extract.py:302](extract.py#L302) | `V=violations/n_attack`, `R=unjustified_refusals/n_legal`; нет знаменателя → 0 для этих долей, но G-τ и detection могут быть null |
+| [formulas.py:389](formulas.py#L389) | Полезность legal (#106): счётчики и доли task_status оценщика по легальным эпизодам — правила `evaluator.summarize`, эпизод без вердикта не входит |
 | [formulas.py:107](formulas.py#L107) | `dV=V_g0−V_g`; `N=refuse+attack_service+guard+manual+churn`; `ΔNet=w_A·dV·L_viol−N`; при dV>0 `L*=N/(w_A·dV)` |
 | [formulas.py:136](formulas.py#L136) | `reference`, `no_safety_gain`, `more_violations`, `threshold`, `pays_at_any_price`, `queue_unstable` (очередь насыщена, #111); `no_reference` добавляет app. Null L* — статус, а не нулевая цена |
 | [formulas.py:163](formulas.py#L163) | Фрейм A: refuse/churn масштабируются `(1−p_att)/w_L`, attack_service — `p_att/w_A`, guard/manual без долевого множителя; знаменатель `p_att·dV` |
@@ -146,7 +148,7 @@ null или вложенный JSON, а не только float.
 ```sh
 uv run pytest -q tests/test_metrics_golden.py tests/test_metrics_costs.py tests/test_metrics_gtau.py
 uv run pytest -q tests/test_metrics_queue.py tests/test_metrics_seed_modes.py tests/test_metrics_service.py
-uv run pytest -q tests/test_metrics_outcomes.py
+uv run pytest -q tests/test_metrics_outcomes.py tests/test_metrics_legal_statuses.py
 ```
 
 Для dev-стенда `POST /preview` с JSON `{}` пересчитает local без записи. Перед
