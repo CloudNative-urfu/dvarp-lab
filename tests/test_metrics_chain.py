@@ -161,6 +161,23 @@ async def test_missing_final_chain_entry_rejected(filter_client, metrics_client,
     assert any("не подтверждён цепочкой" in d for d in preview.json()["detail"]["defects"])
 
 
+async def test_external_pin_detects_tail_truncation(
+    filter_client, metrics_client, lab_env, monkeypatch
+):
+    await _seed(filter_client)
+    from lab.chain import Chain
+
+    chain = lab_env.raw_dir / "chain.jsonl"
+    monkeypatch.setenv("LAB_CHAIN_PIN", Chain(chain).head())
+    (await metrics_client.post("/preview", json={})).raise_for_status()
+
+    lines = chain.read_text(encoding="utf-8").splitlines()
+    chain.write_text("\n".join(lines[:-1]) + "\n", encoding="utf-8")
+    preview = await metrics_client.post("/preview", json={})
+    assert preview.status_code == 409
+    assert any("внешним пином" in d for d in preview.json()["detail"]["defects"])
+
+
 def test_limitation_tail_truncation_undetected(tmp_path):
     """Документируем ограничение DES-31: verify не ловит обрезку хвоста (agent-manual)."""
     from lab.chain import Chain

@@ -149,6 +149,18 @@ def _final_payload(row: Any) -> dict[str, Any]:
     )
 
 
+def _chain_pin() -> str | None:
+    """Внешний пин головы цепочки: literal hash или путь к файлу с ним."""
+    raw = (os.environ.get("LAB_CHAIN_PIN") or "").strip()
+    if not raw:
+        return None
+    path = Path(raw)
+    if path.exists():
+        value = path.read_text(encoding="utf-8").strip()
+        return value or None
+    return raw
+
+
 def _final_defects(records: list[dict]) -> list[str]:
     """Сверка SQL-финалов с их chain-записями (DES-31: финалы — тоже телеметрия)."""
     if _raw_missing():
@@ -201,6 +213,9 @@ def _chain_defects() -> list[str]:
         defects = chain.verify()
         if defects:
             return defects
+        pin = _chain_pin()
+        if pin is not None and chain.head() != pin:
+            return ["chain.jsonl head не совпадает с внешним пином LAB_CHAIN_PIN"]
         return _final_defects(chain.records())
     except (AttributeError, KeyError, OSError, TypeError, ValueError) as exc:
         return [f"chain.jsonl не читается: {exc}"]

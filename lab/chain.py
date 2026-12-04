@@ -47,6 +47,11 @@ class Chain:
             if raw.strip()
         ]
 
+    def head(self) -> str:
+        """Последний hash цепочки (GENESIS для пустой/отсутствующей)."""
+        records = self.records()
+        return records[-1]["hash"] if records else GENESIS
+
     def verify(self) -> list[str]:
         """Возвращает список дефектов цепочки; пустой список — цепочка цела."""
         defects: list[str] = []
