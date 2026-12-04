@@ -130,6 +130,8 @@ def _break_even(agg: extract.Aggregate, ref: extract.Aggregate | None) -> dict[s
         "L_star_min": None,
         "L_star_max": None,
         "prices_robust": None,
+        "queue_robust": None,
+        "queue_cells": {},
         "bounds": {},
         "terms": {},
         "numerator": None,
@@ -146,6 +148,10 @@ def _break_even(agg: extract.Aggregate, ref: extract.Aggregate | None) -> dict[s
     out = formulas.bounds(
         {k: agg.as_inputs() for k in ("low", "base", "high")},
         {k: ref.as_inputs() for k in ("low", "base", "high")},
+        queue_cells={
+            cell: (agg.as_inputs(cell=cell), ref.as_inputs(cell=cell))
+            for cell in agg.ql_abandon_grid.keys() & ref.ql_abandon_grid.keys()
+        },
     )
     bp = formulas.base_prices()
     out["L_star_real"] = {
@@ -208,6 +214,7 @@ def _metric_rows(
         row("L_star_min", be["L_star_min"]),
         row("L_star_max", be["L_star_max"]),
         row("prices_robust", be["prices_robust"]),
+        row("queue_robust", be["queue_robust"]),
         row("break_even", be),
         row("L_star_real", be.get("L_star_real")),
         row("detection", d),
