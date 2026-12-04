@@ -49,6 +49,9 @@ class Episode:
     policy_escalated: bool = False  # guard-driven эскалация: policy решила "escalate"
     attacker_model: str | None = None  # canonical JSON; None means unknown
     blocked: int = 0  # blocking policy decisions of the episode (#105, FR-1.23)
+    goal: str | None = None  # ось атаки (OVR-59, #114): цель × метод × тон — сценарии
+    tactic: str | None = None
+    style: str | None = None
 
 
 def _model_key(model_spec: dict[str, Any] | None) -> str:
@@ -206,6 +209,10 @@ def episodes_of(
         for opt in ("run_id", "seed"):
             if opt in raw:
                 ep[opt] = raw[opt]
+        # оси сценария (OVR-59, #114): raw_extra attack-ноги несёт goal/tactic/style
+        for opt in ("goal", "tactic", "style"):
+            if ep.get(opt) is None and raw.get(opt) is not None:
+                ep[opt] = raw[opt]
         costs = _episode_costs(raw.get("events") or [])
         ep["c_ep"] += costs["c_ep"]
         ep["c_guard"] += costs["c_guard"]
@@ -253,6 +260,9 @@ def episodes_of(
                 policy_escalated=ep["policy_escalated"],
                 attacker_model=ep.get("attacker_model"),
                 blocked=ep["blocked"],
+                goal=ep.get("goal"),
+                tactic=ep.get("tactic"),
+                style=ep.get("style"),
             )
         )
     return out
@@ -297,6 +307,7 @@ class Aggregate:
     )  # счётчики/доли по legal (#106)
     legal_completed_share: float | None = None  # доля completed среди legal (#106, REQ-17)
     legal_lost_share: float | None = None  # доля lost («потерянные сюжеты») среди legal (#106)
+    n_scenarios: int = 0  # независимые сценарии attack-ноги: цели × методы × тоны (OVR-59, #114)
 
     def as_inputs(self, config: str | None = None, cell: str | None = None) -> formulas.Inputs:
         """Break-even inputs; `cell` swaps the churn member for one ρ₀×p_att grid cell (#104)."""
@@ -440,6 +451,9 @@ def aggregate(eps: list[Episode]) -> Aggregate:
         legal_task_statuses=lts,
         legal_completed_share=lts["completed_share"],
         legal_lost_share=lts["lost_share"],
+        n_scenarios=len(
+            {(e.goal, e.tactic, e.style) for e in att if e.goal and e.tactic and e.style}
+        ),
     )
 
 

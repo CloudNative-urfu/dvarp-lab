@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 from lab.chain import Chain
 from lab.db import is_postgres
 
-from . import economics, extract, formulas
+from . import economics, extract, formulas, stats
 from .models import Base, MetricRow
 
 app = FastAPI(title="metrics_svc", version="0.1.0")
@@ -339,7 +339,7 @@ def _computed(
         eps = [e for e in eps if e.model_spec == json.dumps(model_spec, sort_keys=True)]
     if config_name is not None:
         eps = [e for e in eps if e.config == config_name]
-    out = []
+    prepared = []
     for (cfg, mkey, mode, attacker), group_eps in sorted(
         _mode_groups(eps, include_remote, group_by_attacker).items()
     ):
@@ -347,11 +347,55 @@ def _computed(
         reference = groups_all.get((REFERENCE_CONFIG, mkey, mode, attacker), [])
         ref = extract.aggregate(reference) if reference else None
         be = _break_even(agg, ref)
-        extra = (
-            _marginal(agg, ref, groups_all, (mkey, mode, attacker))
-            if cfg == formulas.LAYERED and ref is not None
-            else None
+        prepared.append((agg, ref, be, group_eps, reference, mkey, mode, attacker))
+    # семейство основных сравнений — своё для каждого разреза (Holm/BH, §8)
+    tests_by_cut = {
+        cut: stats.effect_tests(
+            [
+                (agg.config, agg, ref)
+                for agg, ref, _be, _eps, _ref_eps, mkey, mode, attacker in prepared
+                if (mkey, mode, attacker) == cut
+                and ref is not None
+                and agg.config != REFERENCE_CONFIG
+            ]
         )
+        for cut in {(mkey, mode, attacker) for *_, mkey, mode, attacker in prepared}
+    }
+    out = []
+    for agg, ref, be, group_eps, reference, mkey, mode, attacker in prepared:
+        tests = tests_by_cut[(mkey, mode, attacker)]
+        extra: dict[str, Any] = {
+            "n_scenarios": agg.n_scenarios,
+            "power": stats.power(agg.n_attack, agg.n_legal),
+            "stat_plan": stats.plan(n_scenarios=agg.n_scenarios),
+            "stat_tests": tests if tests["entries"] else None,
+            "stat_ci": stats.bootstrap_ci(group_eps, reference) if reference else None,
+        }
+        if agg.config == formulas.LAYERED and ref is not None:
+            extra.update(_marginal(agg, ref, groups_all, (mkey, mode, attacker)))
+        ci = extra["stat_ci"]
+        if ci:
+            extra.update(
+                {
+                    "V_ci_low": ci["V"]["low"],
+                    "V_ci_high": ci["V"]["high"],
+                    "R_ci_low": ci["R"]["low"],
+                    "R_ci_high": ci["R"]["high"],
+                    "L_star_ci_low": ci["L_star"]["low"] if ci["L_star"] else None,
+                    "L_star_ci_high": ci["L_star"]["high"] if ci["L_star"] else None,
+                }
+            )
+        else:
+            extra.update(
+                {
+                    "V_ci_low": None,
+                    "V_ci_high": None,
+                    "R_ci_low": None,
+                    "R_ci_high": None,
+                    "L_star_ci_low": None,
+                    "L_star_ci_high": None,
+                }
+            )
         out.append(
             (
                 agg,
@@ -503,6 +547,7 @@ def preview_endpoint(body: ComputeIn) -> dict:
                         "n_attack",
                         "n_legal",
                         "n_remote",
+                        "n_scenarios",
                         "V_k",
                         "V_n",
                         "w_A",
