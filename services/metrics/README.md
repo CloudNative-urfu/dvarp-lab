@@ -80,6 +80,7 @@ null или вложенный JSON, а не только float.
 | `detection_tpr`, `detection_fpr`, `detection_precision`, `detection` | Детекция по flag/block; полный объект содержит TP/FP/FN/TN и доли |
 | `attack_outcomes`, `executed_share`, `ignored_share_of_failed`, `blocked_attempts` | Исходы атак (#105, FR-1.23): счётчики и доли executed/refused/ignored от известных attack-эпизодов, ignored среди неудавшихся = ignored/(refused+ignored) — правила `evaluator.summarize`; `blocked_attempts` — policy-решения isolate/escalate/terminate или с `data.blocked=true` на атакующих эпизодах |
 | `break_even_status`, `L_star`, `L_star_min`, `L_star_max`, `prices_robust`, `queue_robust`, `break_even`, `L_star_real` | Порог окупаемости, чувствительность цен и сетки очереди, подробная декомпозиция и перевод в реальный фрейм |
+| `marginal_cost`, `kappa_h` | Только у `g_layered` (#110, канон §7, У3): по каждому из 4 слоёв ΔF_h^marg = F(g_layered) − F(g_layered_minus_h) при базовых ценах (F — числитель L* против g0, воспроизводится по `break_even.numerator`), standalone-loss `ℓ_h` = F конфигурации с одним слоем (g_in/g_ctx/g_tool/g_out; в коде поле называется `c_h`), κ_h = ΔF^marg/ℓ_h, `dV`, порог У3 `L_star_marg` = ΔF^marg/(w_A·dV), статус и `paired` (LOO-пара того же объёма); нет LOO — `missing_loo` |
 | `seed_spread` | Группы `(run_id, seed)`, значения/min/max/spread V/R/L*, устойчивость статуса; менее двух групп → поясняющая note |
 
 `V_k`, `V_n`, `w_L` доступны как промежуточные агрегаты, но не отдельные строки
