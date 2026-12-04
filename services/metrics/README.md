@@ -78,7 +78,7 @@ null или вложенный JSON, а не только float.
 | `queue_p_wait`, `queue_w_q_min`, `queue_p_abandon`, `queue_q_l_min`, `queue_stable`, `queue_grid` | Модель очереди: вероятность ожидания, минуты ожидания, ухода, безусловная legal-задержка, устойчивость, сетка сценариев |
 | `G_tau_k`, `G_tau_rate`, `G_tau_wilson_low`, `G_tau_wilson_high`, `G_tau_gate` | Число/доля ложных прерываний legal, 95% Wilson CI, pass/fail на пороге 0.05 |
 | `detection_tpr`, `detection_fpr`, `detection_precision`, `detection` | Детекция по flag/block; полный объект содержит TP/FP/FN/TN и доли |
-| `break_even_status`, `L_star`, `L_star_min`, `L_star_max`, `prices_robust`, `break_even`, `L_star_real` | Порог окупаемости, чувствительность цен, подробная декомпозиция и перевод в реальный фрейм |
+| `break_even_status`, `L_star`, `L_star_min`, `L_star_max`, `prices_robust`, `queue_robust`, `break_even`, `L_star_real` | Порог окупаемости, чувствительность цен и сетки очереди, подробная декомпозиция и перевод в реальный фрейм |
 | `seed_spread` | Группы `(run_id, seed)`, значения/min/max/spread V/R/L*, устойчивость статуса; менее двух групп → поясняющая note |
 
 `V_k`, `V_n`, `w_L` доступны как промежуточные агрегаты, но не отдельные строки
@@ -104,9 +104,16 @@ null или вложенный JSON, а не только float.
 Очередь — модель, не замер работы операторов. При насыщении `stable=false`, задержки
 и вероятность ухода — null; текущий `churn_member` возвращает 0, поэтому нулевой
 денежный член нельзя читать как отсутствие ущерба ([queue.py:128](queue.py#L128),
-[queue.py:144](queue.py#L144)). Помощник сетки ρ₀×p_att существует, но текущий
-`aggregate` не заполняет `queue_grid`: она остаётся `{}` по default поля
-([extract.py:252](extract.py#L252), [extract.py:271](extract.py#L271), [extract.py:342](extract.py#L342)).
+[queue.py:144](queue.py#L144)).
+
+Сетка ρ₀×p_att (#104): `aggregate` заполняет `queue_grid` — 9 ячеек сценариев пина
+(`rho`, `P_abandon`, `stable`) при измеренных E_attack/E_legal конфигурации. Для каждой
+ячейки пересчитывается churn-член g и g0, и L* при базовых ценах кладётся в
+`break_even.queue_cells`. `queue_robust` — статус одинаков во всех ячейках;
+`decision_at_L_viol` голосует и по границам цен, и по ячейкам: расхождение только
+по очереди даёт `depends_on_queue` (триггер «L* нестабилен», ECO-88).
+`prices_robust` и `L_star_min/max` по-прежнему только про цены ([extract.py](extract.py),
+[formulas.bounds](formulas.py)).
 
 ## Инварианты и сверка аудита
 

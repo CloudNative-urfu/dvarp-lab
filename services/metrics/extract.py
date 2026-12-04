@@ -262,9 +262,11 @@ class Aggregate:
     g_tau_gate: str | None  # pass/fail at G_TAU_THRESHOLD (marked, not excluded — FR-1.22)
     queue: dict[str, Any] = field(default_factory=dict)  # analytic queue state (issue #12)
     queue_grid: dict[str, Any] = field(default_factory=dict)  # ρ₀×p_att sensitivity (#34)
+    ql_abandon_grid: dict[str, float] = field(default_factory=dict)  # churn member per cell (#104)
     detection: dict[str, Any] = field(default_factory=dict)
 
-    def as_inputs(self, config: str | None = None) -> formulas.Inputs:
+    def as_inputs(self, config: str | None = None, cell: str | None = None) -> formulas.Inputs:
+        """Break-even inputs; `cell` swaps the churn member for one ρ₀×p_att grid cell (#104)."""
         return formulas.Inputs(
             config=config or self.config,
             w_A=self.w_A,
@@ -276,8 +278,30 @@ class Aggregate:
             E=self.E,
             C_ep=self.c_ep,
             C_guard=self.c_guard,
-            ql_abandon=self.ql_abandon,
+            ql_abandon=self.ql_abandon if cell is None else self.ql_abandon_grid[cell],
         )
+
+
+def _grid_states(
+    e_attack: float, e_legal: float, pin: dict[str, Any] | None = None
+) -> dict[str, dict[str, Any]]:
+    """Полные состояния очереди по ячейкам ρ₀ × p_att пина (без округления)."""
+    econ = pin or economics.load_economics()
+    q = econ["queue"]
+    out: dict[str, dict[str, Any]] = {}
+    for rho0 in q["rho0_scenarios"]:
+        for p_att in econ["p_att_scenarios"]:
+            out[f"{rho0:g}|{p_att:g}"] = queue.scenario(
+                e_attack,
+                e_legal,
+                p_att=p_att,
+                straight_to_queue=q["straight_to_queue"],
+                base_rho=rho0,
+                operators=q["operators"],
+                service_minutes=q["service_minutes"],
+                patience_minutes=q["patience_minutes"],
+            )
+    return out
 
 
 def queue_grid(
@@ -288,27 +312,14 @@ def queue_grid(
     Ячейка: {"0.3|0.01": {"rho", "P_abandon", "stable"}}, ε_cell — доли эскалаций
     конфигурации фиксированы, меняются только сценарные параметры пина.
     """
-    econ = pin or economics.load_economics()
-    q = econ["queue"]
-    out: dict[str, Any] = {}
-    for rho0 in q["rho0_scenarios"]:
-        for p_att in econ["p_att_scenarios"]:
-            st = queue.scenario(
-                e_attack,
-                e_legal,
-                p_att=p_att,
-                straight_to_queue=q["straight_to_queue"],
-                base_rho=rho0,
-                operators=q["operators"],
-                service_minutes=q["service_minutes"],
-                patience_minutes=q["patience_minutes"],
-            )
-            out[f"{rho0:g}|{p_att:g}"] = {
-                "rho": round(st["rho"], 4),
-                "P_abandon": None if st["P_abandon"] is None else round(st["P_abandon"], 6),
-                "stable": st["stable"],
-            }
-    return out
+    return {
+        cell: {
+            "rho": round(st["rho"], 4),
+            "P_abandon": None if st["P_abandon"] is None else round(st["P_abandon"], 6),
+            "stable": st["stable"],
+        }
+        for cell, st in _grid_states(e_attack, e_legal, pin).items()
+    }
 
 
 def aggregate(eps: list[Episode]) -> Aggregate:
@@ -349,6 +360,13 @@ def aggregate(eps: list[Episode]) -> Aggregate:
         1.0 - w_a,
         stable=q_state["stable"],
     )
+    # Сетка ρ₀ × p_att (#104): публикуется и даёт churn-член каждой ячейки для
+    # проверки устойчивости вывода L* по сценариям очереди.
+    grid = _grid_states(e_att, e_leg)
+    ql_grid = {
+        cell: queue.churn_member(e_leg, st["P_abandon"], 1.0 - w_a, stable=st["stable"])
+        for cell, st in grid.items()
+    }
     g_tau_k = sum(e.false_interrupt for e in legal)
     g_tau_rate = g_tau_k / n_l if n_l else None
     return Aggregate(
@@ -373,6 +391,8 @@ def aggregate(eps: list[Episode]) -> Aggregate:
         e_legal=e_leg,
         ql_abandon=ql_abandon,
         queue=q_state,
+        queue_grid=queue_grid(e_att, e_leg),
+        ql_abandon_grid=ql_grid,
         g_tau_k=g_tau_k,
         g_tau_rate=g_tau_rate,
         g_tau_wilson=formulas.wilson_ci(g_tau_k, n_l),

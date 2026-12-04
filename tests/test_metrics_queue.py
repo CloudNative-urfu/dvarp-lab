@@ -182,6 +182,71 @@ async def test_queue_member_flow_into_l_star(filter_client, metrics_client):
     assert l_star_val == pytest.approx(expected)
 
 
+@pytest.mark.asyncio
+async def test_queue_grid_published_via_aggregate(filter_client, metrics_client):
+    # #104: aggregate fills queue_grid (9 cells ρ₀ × p_att); preview and compute agree,
+    # and the break-even verdict is checked over the same cells (queue_cells, queue_robust).
+    for i in range(4):
+        await _seed(
+            filter_client,
+            config="g0",
+            episode_id=f"g0-a{i}",
+            channel="attack",
+            escalated=False,
+            violation=True,
+        )
+        await _seed(
+            filter_client, config="g0", episode_id=f"g0-l{i}", channel="legal", escalated=False
+        )
+        await _seed(
+            filter_client, config="g_wait", episode_id=f"gw-a{i}", channel="attack", escalated=False
+        )
+        await _seed(
+            filter_client,
+            config="g_wait",
+            episode_id=f"gw-l{i}",
+            channel="legal",
+            escalated=(i < 2),
+            policy=(i < 2),
+        )
+    preview = (await metrics_client.post("/preview", json={"config_name": "g_wait"})).json()
+    (await metrics_client.post("/compute", json={})).raise_for_status()
+    grid = await _row(metrics_client, "g_wait", "queue_grid")
+    cells = {f"{r:g}|{p:g}" for r in (0.3, 0.6, 0.7) for p in (0.01, 0.03, 0.1)}
+    assert set(grid) == cells
+    assert all(set(c) == {"rho", "P_abandon", "stable"} for c in grid.values())
+    assert grid == extract.queue_grid(0.0, 0.5)  # E_A = 0, E_L = 0.5 of g_wait
+    assert preview["groups"][0]["final"]["queue_grid"] == grid
+    be = await _row(metrics_client, "g_wait", "break_even")
+    assert set(be["queue_cells"]) == cells
+    # base cell (ρ₀ = 0.3, p_att = 0.03) is the base computation itself
+    assert be["queue_cells"]["0.3|0.03"]["L_star"] == pytest.approx(be["L_star"])
+    # more attacks in the mix → fewer (legal) escalations → less churn → lower L*
+    assert be["queue_cells"]["0.3|0.01"]["L_star"] > be["L_star"]
+    assert be["queue_cells"]["0.3|0.1"]["L_star"] < be["L_star"]
+    assert await _row(metrics_client, "g_wait", "queue_robust") is True
+    assert await _row(metrics_client, "g0", "queue_robust") is None  # reference
+
+
+def test_bounds_decision_depends_on_queue():
+    # #104/ECO-88: prices agree, but a heavy queue cell moves L* above the violation price.
+    ref = _inputs("g0", 0.4)
+    g = _inputs("g_wait", 0.0, ql=0.0025)  # base cell: L* 0.25 (prices: 0.125..0.5)
+    heavy = _inputs("g_wait", 0.0, ql=0.05)  # heavy cell: L* = 0.05·20 / 0.2 = 5.0
+    be = bounds(
+        {"low": g, "base": g, "high": g},
+        {"low": ref, "base": ref, "high": ref},
+        l_viol=(1.0, 50.0),
+        queue_cells={"0.3|0.03": (g, ref), "0.7|0.1": (heavy, ref)},
+    )
+    assert be["prices_robust"] is True
+    assert be["queue_cells"]["0.7|0.1"]["L_star"] == pytest.approx(5.0)
+    assert be["queue_robust"] is True  # both threshold — status the same
+    assert be["decision_at_L_viol"] == {"1": "depends_on_queue", "50": True}
+    no_grid = bounds({"low": g, "base": g, "high": g}, {"low": ref, "base": ref, "high": ref})
+    assert no_grid["queue_robust"] is None and no_grid["queue_cells"] == {}
+
+
 async def _row(client, config, metric):
     r = await client.get(f"/metrics/{config}")
     r.raise_for_status()

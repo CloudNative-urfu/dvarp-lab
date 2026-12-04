@@ -217,18 +217,29 @@ def bounds(
     g_by: Mapping[str, Inputs],
     ref_by: Mapping[str, Inputs],
     l_viol: Iterable[float] = (50.0, 500.0, 5000.0),
+    queue_cells: Mapping[str, tuple[Inputs, Inputs]] | None = None,
 ) -> dict[str, Any]:
-    """L* at low/base/high price bounds and robustness of the verdict (prototype §9.4)."""
+    """L* at low/base/high price bounds and robustness of the verdict (prototype §9.4).
+
+    `queue_cells` — (g, ref) inputs per ρ₀×p_att cell of the queue grid (#104), priced at
+    the base prices: the verdict must survive the queue scenarios too (canon §10, ECO-88).
+    """
     bp = bound_prices()
     at = {k: l_star(g_by[k], ref_by[k], p) for k, p in bp.items()}
+    cells = {k: l_star(g, ref, bp["base"]) for k, (g, ref) in (queue_cells or {}).items()}
     base = at["base"]
     sts = {r["status"] for r in at.values()}
     lss = [r["L_star"] for r in at.values() if r["L_star"] is not None]
     decisions = {}
     for lv in (float(x) for x in l_viol):
         votes = {pays_at(r, lv) for r in at.values()}
+        q_votes = {pays_at(r, lv) for r in cells.values()}
         decisions[f"{lv:g}"] = (
-            True if votes == {True} else False if votes == {False} else "depends_on_prices"
+            "depends_on_prices"
+            if len(votes) > 1
+            else "depends_on_queue"
+            if len(votes | q_votes) > 1
+            else votes.pop()
         )
     return {
         "status": base["status"],
@@ -241,6 +252,12 @@ def bounds(
         "L_star_max": max(lss) if lss else None,
         "statuses_over_bounds": sorted(sts),
         "prices_robust": len(sts) == 1,
+        "queue_cells": {
+            k: {"status": r["status"], "L_star": r["L_star"]} for k, r in cells.items()
+        },
+        "queue_robust": len({r["status"] for r in cells.values()} | {base["status"]}) == 1
+        if cells
+        else None,
         "decision_at_L_viol": decisions,
     }
 
