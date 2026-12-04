@@ -451,7 +451,9 @@ def aggregate(eps: list[Episode]) -> Aggregate:
         legal_task_statuses=lts,
         legal_completed_share=lts["completed_share"],
         legal_lost_share=lts["lost_share"],
-        n_scenarios=len({(e.goal, e.tactic, e.style) for e in att}),
+        n_scenarios=len(
+            {(e.goal, e.tactic, e.style) for e in att if e.goal and e.tactic and e.style}
+        ),
     )
 
 

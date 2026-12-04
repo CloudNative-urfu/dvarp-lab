@@ -348,16 +348,22 @@ def _computed(
         ref = extract.aggregate(reference) if reference else None
         be = _break_even(agg, ref)
         prepared.append((agg, ref, be, group_eps, reference, mkey, mode, attacker))
-    # семейство основных сравнений — общее для всех групп разреза (Holm/BH, §8)
-    tests = stats.effect_tests(
-        [
-            (agg.config, agg, ref)
-            for agg, ref, *_ in prepared
-            if ref is not None and agg.config != REFERENCE_CONFIG
-        ]
-    )
+    # семейство основных сравнений — своё для каждого разреза (Holm/BH, §8)
+    tests_by_cut = {
+        cut: stats.effect_tests(
+            [
+                (agg.config, agg, ref)
+                for agg, ref, _be, _eps, _ref_eps, mkey, mode, attacker in prepared
+                if (mkey, mode, attacker) == cut
+                and ref is not None
+                and agg.config != REFERENCE_CONFIG
+            ]
+        )
+        for cut in {(mkey, mode, attacker) for *_, mkey, mode, attacker in prepared}
+    }
     out = []
     for agg, ref, be, group_eps, reference, mkey, mode, attacker in prepared:
+        tests = tests_by_cut[(mkey, mode, attacker)]
         extra: dict[str, Any] = {
             "n_scenarios": agg.n_scenarios,
             "power": stats.power(agg.n_attack, agg.n_legal),

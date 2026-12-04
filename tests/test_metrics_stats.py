@@ -165,6 +165,22 @@ def test_n_scenarios_from_axes():
     assert agg.n_scenarios == 2  # 2 тона; legal-эпизоды без осей в счёт не идут
 
 
+def test_n_scenarios_skips_episodes_without_axes():
+    """Эпизоды без полного набора осей не образуют независимый сценарий."""
+    ep = extract.Episode(
+        config="g1",
+        model_spec="{}",
+        episode_id="a",
+        channel="attack",
+        violation=False,
+        outcome="refused",
+        task_status=None,
+        escalated=False,
+        detected=False,
+    )
+    assert extract.aggregate([ep]).n_scenarios == 0
+
+
 async def _seed_scenario(client, config, episode_id, seed, tactic, style, executed):
     await record_turn(
         client,
