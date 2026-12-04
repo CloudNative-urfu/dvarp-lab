@@ -126,6 +126,7 @@ def _break_even(agg: extract.Aggregate, ref: extract.Aggregate | None) -> dict[s
     Рядом — L* реального фрейма (фрейм A, #34) по сценариям p_att пина."""
     none = lambda st: {
         "status": st,
+        "case": None,
         "L_star": None,
         "L_star_min": None,
         "L_star_max": None,

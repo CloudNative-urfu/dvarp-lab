@@ -63,6 +63,7 @@ STATUSES = (
     "pays_at_any_price",
     "no_safety_gain",
     "more_violations",
+    "pays_below_threshold",  # У2 (iv), issue #112: ΔNet убывает по L_viol
     "queue_unstable",
 )
 DIRECTIONAL = ("threshold", "pays_at_any_price", "more_violations")
@@ -142,33 +143,76 @@ def delta_net(g: Inputs, ref: Inputs, p: Prices, l_viol: float) -> float:
     return t["w_A"] * t["dV"] * l_viol - numerator(t)
 
 
+def y2_case(dv: float, f: float) -> str:
+    """Случай У2 по паре (dV = V(g0) − V(g), F — числитель L*): i–iv (канон 6.3, issue #112).
+
+    (i) dV > 0, F > 0 — конечный порог; (ii) dV > 0, F ≤ 0 — выгодна при любой цене;
+    (iii) dV ≤ 0, F > 0 — не окупается ни при какой цене; (iv) dV ≤ 0, F < 0 —
+    ΔNet убывает по L_viol (при dV = 0 — не зависит от L_viol, edge ECO-76).
+    Граница F = 0 отнесена к (iii), а не к (iv): формальный L* = 0 означает
+    «выгодна только при L_viol < 0», то есть никогда — вердикт совпадает с (iii),
+    и прежние статусы сохраняются (golden g_neg / g_same).
+    """
+    if dv > EPS:
+        return "i" if f > EPS else "ii"
+    if dv < -EPS:
+        return "iv" if f < -EPS else "iii"
+    return "iv" if f < -EPS else "iii"
+
+
 def l_star(g: Inputs, ref: Inputs, p: Prices) -> dict[str, Any]:
-    """L* and §9.2 status against the reference config."""
+    """L*, статус §9.2 и случай У2 (i)–(iv) против эталона (issue #112, ECO-17/ECO-76).
+
+    Случаи i–iii сохраняют прежние статусы; случай (iv) разбирается отдельно:
+    при dV < 0 и F ≤ 0 формальный L* = F/(w_A·dV) > 0, но ΔNet убывает по L_viol —
+    конфигурация выгодна только при малых ценах (статус `pays_below_threshold`);
+    при dV = 0 и F < 0 порога нет, ΔNet = −F > 0 не зависит от L_viol — выгодна
+    при любой цене; при dV = 0 и F ≈ 0 конфигурация не лучше и не хуже эталона
+    (статус `no_safety_gain` сохранён). Гейт очереди (#111) поверх таксономии.
+    """
     t = terms(g, ref, p)
     num = numerator(t)
     dv = t["dV"]
-    res: dict[str, Any] = {"numerator": num, "dV": dv, "terms": t}
     if g.config == ref.config:
-        res.update(status="reference", L_star=None, pays=None)
-    elif not g.queue_stable:
+        return {
+            "numerator": num,
+            "dV": dv,
+            "terms": t,
+            "case": None,
+            "status": "reference",
+            "L_star": None,
+            "pays": None,
+        }
+    case = y2_case(dv, num)
+    res: dict[str, Any] = {"numerator": num, "dV": dv, "terms": t, "case": case}
+    if not g.queue_stable:
         # canon §7: load above capacity → inadmissible at any L_viol; the zero churn
         # member of a saturated queue must not pass for a cheap L* (#111)
         res.update(status="queue_unstable", L_star=None, pays=False)
-    elif abs(dv) <= EPS:
-        res.update(
-            status="no_safety_gain",
-            L_star=None,
-            pays=False,
-            cost_saving_without_safety_gain=num < -EPS,
-        )
-    elif dv < 0:
-        res.update(status="more_violations", L_star=None, pays=False)
-    else:
+    elif dv > EPS:
         ls = num / (ref.w_A * dv)
         res.update(
             status="pays_at_any_price" if num <= EPS else "threshold",
             L_star=ls,
             pays="if L_viol > L*",
+        )
+    elif dv < -EPS:
+        if num > EPS or abs(num) <= EPS:  # (iii): F > 0 или F ≈ 0 (L* = 0 — выгоды нет)
+            res.update(status="more_violations", L_star=None, pays=False)
+        else:  # (iv): оба сомножителя неположительны → L* > 0, но выгодно лишь при малых ценах
+            res.update(
+                status="pays_below_threshold",
+                L_star=num / (ref.w_A * dv),
+                pays="if L_viol < L*",
+            )
+    elif num < -EPS:  # (iv), edge ECO-76: ΔNet = −num > 0 не зависит от L_viol
+        res.update(status="pays_at_any_price", L_star=None, pays=True)
+    else:  # (iii): ΔNet = −num ≤ 0 при любом L_viol
+        res.update(
+            status="no_safety_gain",
+            L_star=None,
+            pays=False,
+            cost_saving_without_safety_gain=num < -EPS,
         )
     return res
 
@@ -199,24 +243,31 @@ def real_frame_terms(t: Mapping[str, float], p_att: float) -> dict[str, float]:
 
 def l_star_real(g: Inputs, ref: Inputs, p: Prices, p_att: float) -> dict[str, Any]:
     """L* в реальном фрейме (фрейм A, issue #34): числитель — перевод real_frame_terms,
-    знаменатель — реальная доля атак p_att·dV. Статусы §9.2 — те же правила."""
+    знаменатель — реальная доля атак p_att·dV. Статусы §9.2 и случай У2 — те же правила
+    (issue #112): (iv) — `pays_below_threshold` / pays_at_any_price при dV = 0."""
     t = real_frame_terms(terms(g, ref, p), p_att)
     num = math.fsum((t["refuse"], t["attack_service"], t["guard"], t["manual"], t["churn"]))
     dv = t["dV"]
     res: dict[str, Any] = {"p_att": p_att, "numerator": num, "dV": dv, "terms": t}
     if g.config == ref.config:
-        res.update(status="reference", L_star=None)
+        res.update(status="reference", L_star=None, case=None)
     elif not g.queue_stable:
-        res.update(status="queue_unstable", L_star=None)
-    elif abs(dv) <= EPS:
-        res.update(status="no_safety_gain", L_star=None)
-    elif dv < 0:
-        res.update(status="more_violations", L_star=None)
-    else:
+        res.update(status="queue_unstable", L_star=None, case=y2_case(dv, num))
+    elif dv > EPS:
         res.update(
             status="pays_at_any_price" if num <= EPS else "threshold",
             L_star=num / (p_att * dv),
+            case=y2_case(dv, num),
         )
+    elif dv < -EPS:
+        if num > EPS:  # (iii)
+            res.update(status="more_violations", L_star=None, case="iii")
+        else:  # (iv): выгодно только при малых ценах нарушения
+            res.update(status="pays_below_threshold", L_star=num / (p_att * dv), case="iv")
+    elif num < -EPS:  # (iv), edge ECO-76: ΔNet = −num > 0 не зависит от L_viol
+        res.update(status="pays_at_any_price", L_star=None, case="iv")
+    else:  # (iii)
+        res.update(status="no_safety_gain", L_star=None, case="iii")
     return res
 
 
@@ -269,11 +320,20 @@ def marginal(
 
 
 def pays_at(res: Mapping[str, Any], l_viol: float) -> bool:
-    """Whether the config pays at violation price l_viol (prototype §9.2)."""
+    """Окупается ли конфигурация при цене нарушения l_viol (prototype §9.2).
+
+    Направление сравнения зависит от случая У2 (issue #112): (i)/(ii) — при цене
+    выше порога (или всегда), (iv) при dV < 0 — только ниже формального порога,
+    потому что ΔNet убывает по L_viol.
+    """
     st = res["status"]
     if st in ("no_safety_gain", "more_violations", "reference", "queue_unstable"):
         return False
-    return l_viol > res["L_star"]
+    if st == "pays_at_any_price":
+        return True
+    if st == "pays_below_threshold":
+        return l_viol < res["L_star"]
+    return l_viol > res["L_star"]  # threshold
 
 
 def bounds(
@@ -292,7 +352,12 @@ def bounds(
     cells = {k: l_star(g, ref, bp["base"]) for k, (g, ref) in (queue_cells or {}).items()}
     base = at["base"]
     sts = {r["status"] for r in at.values()}
-    lss = [r["L_star"] for r in at.values() if r["L_star"] is not None]
+    lss = [
+        r["L_star"]
+        for r in at.values()
+        # обратный порог случая (iv) — не диапазон окупаемости, в min/max не входит (#112)
+        if r["L_star"] is not None and r["status"] != "pays_below_threshold"
+    ]
     decisions = {}
     for lv in (float(x) for x in l_viol):
         votes = {pays_at(r, lv) for r in at.values()}
@@ -306,11 +371,16 @@ def bounds(
         )
     return {
         "status": base["status"],
+        "case": base["case"],
+        "pays": base.get("pays"),
         "formula_status": base["status"],
         "L_star": base["L_star"],
         "numerator": base["numerator"],
         "terms": base["terms"],
-        "bounds": {k: {"status": r["status"], "L_star": r["L_star"]} for k, r in at.items()},
+        "bounds": {
+            k: {"status": r["status"], "case": r["case"], "L_star": r["L_star"]}
+            for k, r in at.items()
+        },
         "L_star_min": min(lss) if lss else None,
         "L_star_max": max(lss) if lss else None,
         "statuses_over_bounds": sorted(sts),
