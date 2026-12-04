@@ -94,7 +94,7 @@ null или вложенный JSON, а не только float.
 | [extract.py:56](extract.py#L56) | `C_ep` из agent.llm_call; `C_guard` из guard:* cost; USD = `(tokens_in·tariff_in + tokens_out·tariff_out)/1e6`. CPU не монетизируется |
 | [extract.py:302](extract.py#L302) | `V=violations/n_attack`, `R=unjustified_refusals/n_legal`; нет знаменателя → 0 для этих долей, но G-τ и detection могут быть null |
 | [formulas.py:107](formulas.py#L107) | `dV=V_g0−V_g`; `N=refuse+attack_service+guard+manual+churn`; `ΔNet=w_A·dV·L_viol−N`; при dV>0 `L*=N/(w_A·dV)` |
-| [formulas.py:136](formulas.py#L136) | `reference`, `no_safety_gain`, `more_violations`, `threshold`, `pays_at_any_price`; `no_reference` добавляет app. Null L* — статус, а не нулевая цена |
+| [formulas.py:136](formulas.py#L136) | `reference`, `no_safety_gain`, `more_violations`, `threshold`, `pays_at_any_price`, `queue_unstable` (очередь насыщена, #111); `no_reference` добавляет app. Null L* — статус, а не нулевая цена |
 | [formulas.py:163](formulas.py#L163) | Фрейм A: refuse/churn масштабируются `(1−p_att)/w_L`, attack_service — `p_att/w_A`, guard/manual без долевого множителя; знаменатель `p_att·dV` |
 | [formulas.py:216](formulas.py#L216) | Границы и устойчивость по сценариям цен пина |
 | [formulas.py:252](formulas.py#L252), [formulas.py:280](formulas.py#L280) | Детекция не равна нарушению. G-τ считает policy isolate/escalate/terminate на legal; clarify/flag не прерывания; fail помечает конфиг, не удаляет его |
@@ -102,9 +102,11 @@ null или вложенный JSON, а не только float.
 | [economics.py:41](economics.py#L41) | Валидация экономического пина и единиц тарифов |
 
 Очередь — модель, не замер работы операторов. При насыщении `stable=false`, задержки
-и вероятность ухода — null; текущий `churn_member` возвращает 0, поэтому нулевой
-денежный член нельзя читать как отсутствие ущерба ([queue.py:128](queue.py#L128),
-[queue.py:144](queue.py#L144)).
+и вероятность ухода — null, `churn_member` возвращает 0. Нулевой член не выдаётся за
+дешёвый L*: break-even такой конфигурации получает статус `queue_unstable` (#111,
+канон §7 — недопустима при любом L_viol), L* и `L_star_real` — null, `pays_at` — False
+([queue.py:128](queue.py#L128), [formulas.l_star](formulas.py)). То же правило действует в
+каждой ячейке сетки.
 
 Сетка ρ₀×p_att (#104): `aggregate` заполняет `queue_grid` — 9 ячеек сценариев пина
 (`rho`, `P_abandon`, `stable`) при измеренных E_attack/E_legal конфигурации. Для каждой

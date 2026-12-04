@@ -224,7 +224,15 @@ async def test_queue_grid_published_via_aggregate(filter_client, metrics_client)
     # more attacks in the mix → fewer (legal) escalations → less churn → lower L*
     assert be["queue_cells"]["0.3|0.01"]["L_star"] > be["L_star"]
     assert be["queue_cells"]["0.3|0.1"]["L_star"] < be["L_star"]
-    assert await _row(metrics_client, "g_wait", "queue_robust") is True
+    # #111: ρ₀ ≥ 0.6 saturates this queue — those cells are queue_unstable, not a cheap L*
+    assert not grid["0.6|0.03"]["stable"] and not grid["0.7|0.01"]["stable"]
+    assert be["queue_cells"]["0.6|0.03"] == {"status": "queue_unstable", "L_star": None}
+    assert await _row(metrics_client, "g_wait", "queue_robust") is False
+    assert be["decision_at_L_viol"] == {
+        "50": "depends_on_queue",
+        "500": "depends_on_queue",
+        "5000": "depends_on_queue",
+    }
     assert await _row(metrics_client, "g0", "queue_robust") is None  # reference
 
 
@@ -245,6 +253,59 @@ def test_bounds_decision_depends_on_queue():
     assert be["decision_at_L_viol"] == {"1": "depends_on_queue", "50": True}
     no_grid = bounds({"low": g, "base": g, "high": g}, {"low": ref, "base": ref, "high": ref})
     assert no_grid["queue_robust"] is None and no_grid["queue_cells"] == {}
+
+
+@pytest.mark.asyncio
+async def test_saturated_queue_is_inadmissible(filter_client, metrics_client):
+    # #111: every episode of g_sat escalates by policy → esc_share = 1 → ρ = 1 at the base
+    # anchor: break-even is queue_unstable, no L*, never pays — not L* with zero churn.
+    for i in range(4):
+        await _seed(
+            filter_client,
+            config="g0",
+            episode_id=f"g0-a{i}",
+            channel="attack",
+            escalated=False,
+            violation=True,
+        )
+        await _seed(
+            filter_client, config="g0", episode_id=f"g0-l{i}", channel="legal", escalated=False
+        )
+        for ch in ("attack", "legal"):
+            await _seed(
+                filter_client,
+                config="g_sat",
+                episode_id=f"gs-{ch[0]}{i}",
+                channel=ch,
+                escalated=True,
+                policy=True,
+            )
+    (await metrics_client.post("/compute", json={})).raise_for_status()
+    assert await _row(metrics_client, "g_sat", "queue_stable") is False
+    assert await _row(metrics_client, "g_sat", "break_even_status") == "queue_unstable"
+    assert await _row(metrics_client, "g_sat", "L_star") is None
+    be = await _row(metrics_client, "g_sat", "break_even")
+    assert set(be["decision_at_L_viol"].values()) == {False}
+    assert be["statuses_over_bounds"] == ["queue_unstable"]
+    assert await _row(metrics_client, "g_sat", "L_star_real") == {
+        "0.01": None,
+        "0.03": None,
+        "0.1": None,
+    }
+
+
+def test_queue_unstable_never_pays():
+    ref = _inputs("g0", 0.4)
+    g = formulas.Inputs(
+        config="g_sat", w_A=0.5, w_L=0.5, V=0.0, V_k=0, V_n=20, R=0.0, E=1.0, queue_stable=False
+    )
+    res = l_star(g, ref, base_prices())
+    assert res["status"] == "queue_unstable" and res["L_star"] is None
+    assert not any(formulas.pays_at(res, lv) for lv in (0.0, 1e3, 1e9))
+    assert formulas.l_star_real(g, ref, base_prices(), 0.03)["status"] == "queue_unstable"
+    assert "queue_unstable" in formulas.STATUSES
+    # the reference itself stays the reference
+    assert l_star(ref, ref, base_prices())["status"] == "reference"
 
 
 async def _row(client, config, metric):

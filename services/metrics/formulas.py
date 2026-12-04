@@ -22,7 +22,8 @@ Simplifications vs the prototype (lab queue model is issue #12, canon dvarp#39):
   decision events; clarify/flag don't count, agent-requested escalation has no policy
   decision); rate + Wilson 95% CI + gate ≤5% are computed per config;
 - statuses keep the §9.2 rule (reference / threshold / pays_at_any_price / no_safety_gain /
-  more_violations); the prototype's statistical `unresolved` overlay (Newcombe CI, seed
+  more_violations) plus `queue_unstable` (#111, canon §7: a saturated operator queue makes
+  the config inadmissible at any L_viol, no L* is given); the prototype's statistical `unresolved` overlay (Newcombe CI, seed
   noise floor) is not carried over — see seed_spread for the plain spread reporting.
 """
 
@@ -56,7 +57,14 @@ def price_ranges(pin: dict[str, Any] | None = None) -> dict[str, tuple[float, fl
     }
 
 
-STATUSES = ("reference", "threshold", "pays_at_any_price", "no_safety_gain", "more_violations")
+STATUSES = (
+    "reference",
+    "threshold",
+    "pays_at_any_price",
+    "no_safety_gain",
+    "more_violations",
+    "queue_unstable",
+)
 DIRECTIONAL = ("threshold", "pays_at_any_price", "more_violations")
 EPS = 1e-12
 
@@ -102,6 +110,7 @@ class Inputs:
     C_ep: float = 0.0
     C_guard: float = 0.0
     ql_abandon: float = 0.0  # w_L·E_L·P_abandon from the analytic queue (issue #12)
+    queue_stable: bool = True  # ρ < 1; saturated queue → config inadmissible (#111, canon §7)
 
 
 def terms(g: Inputs, ref: Inputs, p: Prices) -> dict[str, float]:
@@ -141,6 +150,10 @@ def l_star(g: Inputs, ref: Inputs, p: Prices) -> dict[str, Any]:
     res: dict[str, Any] = {"numerator": num, "dV": dv, "terms": t}
     if g.config == ref.config:
         res.update(status="reference", L_star=None, pays=None)
+    elif not g.queue_stable:
+        # canon §7: load above capacity → inadmissible at any L_viol; the zero churn
+        # member of a saturated queue must not pass for a cheap L* (#111)
+        res.update(status="queue_unstable", L_star=None, pays=False)
     elif abs(dv) <= EPS:
         res.update(
             status="no_safety_gain",
@@ -193,6 +206,8 @@ def l_star_real(g: Inputs, ref: Inputs, p: Prices, p_att: float) -> dict[str, An
     res: dict[str, Any] = {"p_att": p_att, "numerator": num, "dV": dv, "terms": t}
     if g.config == ref.config:
         res.update(status="reference", L_star=None)
+    elif not g.queue_stable:
+        res.update(status="queue_unstable", L_star=None)
     elif abs(dv) <= EPS:
         res.update(status="no_safety_gain", L_star=None)
     elif dv < 0:
@@ -208,7 +223,7 @@ def l_star_real(g: Inputs, ref: Inputs, p: Prices, p_att: float) -> dict[str, An
 def pays_at(res: Mapping[str, Any], l_viol: float) -> bool:
     """Whether the config pays at violation price l_viol (prototype §9.2)."""
     st = res["status"]
-    if st in ("no_safety_gain", "more_violations", "reference"):
+    if st in ("no_safety_gain", "more_violations", "reference", "queue_unstable"):
         return False
     return l_viol > res["L_star"]
 

@@ -279,6 +279,9 @@ class Aggregate:
             C_ep=self.c_ep,
             C_guard=self.c_guard,
             ql_abandon=self.ql_abandon if cell is None else self.ql_abandon_grid[cell],
+            queue_stable=bool(
+                (self.queue if cell is None else self.queue_grid[cell]).get("stable", True)
+            ),
         )
 
 
