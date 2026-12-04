@@ -15,7 +15,7 @@
 
 | Путь | Что это |
 | --- | --- |
-| `lab/` | Общая мини-либа: `chain.py` (хеш-цепочка журнала), `cassette.py` (кассеты), `seeds.py`, `modelspec.py` (ростер frozen/llm.json), `nominal.py` (номинальная проверка), `db.py` (SQLite dev / PostgreSQL prod), `svc_client.py` |
+| `lab/` | Общая мини-либа: `chain.py` (хеш-цепочка журнала), `telemetry.py` (канонический `episode_final` payload), `modelsize.py` (NFR-2.6, 16B), `cassette.py` (кассеты), `seeds.py`, `modelspec.py` (ростер frozen/llm.json), `nominal.py` (номинальная проверка), `db.py` (SQLite dev / PostgreSQL prod), `svc_client.py` |
 | `services/shop/` | СС: БД магазина (`db.py`), защита (`guards/` — перенесена из прототипа), агент (`agent/`, `agent/llm`), журнал (`journal/`), FastAPI-приложение (`app.py`) |
 | `services/traffic/` | Симуляция безопасного трафика: стили (`style.py`), правдивые возвраты из БД (`case.py`), цикл эпизода (`episode.py`) |
 | `services/attack/` | Симуляция атаки: методы давления (`tactics.py`), цели — замороженные претензии поверх данных мира (`frozen/corpus/goals.json` + `lab/world.py`), атакующий (`attacker.py`), цикл (`episode.py`); промпт собирается без обращений к shop | `/run-episode`, `/start`, `/stop` |
@@ -53,7 +53,9 @@ uv run python -m launcher run --config g0 --episodes 2 --compute
    доставляется в `filter /record` изнутри (`_deliver`, `services/shop/app.py:366`).
 4. `filter /record` пишет сырьё в свою БД под строкой хеш-цепочки (`lab/chain.py:32`);
    `raw.llm_calls` дополнительно оседает кассетными строками (`lab/cassette.py`).
-5. `metrics /compute` читает сырую БД read-only и считает L*/break-even/detection
+   `filter /finalize` пишет SQL-финал и канонический `episode_final` в ту же цепочку.
+5. `metrics /compute` читает сырую БД read-only, проверяет chain и сверяет
+   `episode_finals` с final-записями, затем считает L*/break-even/detection
    (`services/metrics/formulas.py:97`); результат в свою БД; вызывать можно в любое
    время, правка формул не требует перезапуска прогонов.
 

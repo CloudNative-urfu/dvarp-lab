@@ -53,7 +53,7 @@ uv run python -m launcher --config g0 --episodes 2    # CLI: та же камп�
 
 | Путь | Что здесь искать |
 | --- | --- |
-| [`lab/`](lab) | Общая мини-библиотека: хеш-цепочка (`chain.py`), кассеты вызовов моделей (`cassette.py`), `model_spec` и ростер (`modelspec.py`), номинальная проверка (`nominal.py`), работа с БД, сидами и клиентами сервисов. |
+| [`lab/`](lab) | Общая мини-библиотека: хеш-цепочка (`chain.py`), канонический payload финалов (`telemetry.py`), проверка размера LLM ≤16B (`modelsize.py`), кассеты вызовов моделей (`cassette.py`), `model_spec` и ростер (`modelspec.py`), номинальная проверка (`nominal.py`), работа с БД, сидами и клиентами сервисов. |
 | [`services/shop/`](services/shop) | Магазин возвратов: состояние БД, агент, защита, инструменты, журнал и оценка результата. Подробная навигация — ниже. |
 | [`services/traffic/`](services/traffic) | Генерация легальных обращений и запуск легальных эпизодов. |
 | [`services/attack/`](services/attack) | Атакующий агент, тактики и запуск атакующих эпизодов. |
@@ -62,7 +62,7 @@ uv run python -m launcher --config g0 --episodes 2    # CLI: та же камп�
 | [`services/ui/`](services/ui) | Веб-консоль: сервер и статические файлы интерфейса (Vue вендорится в `static/vendor/`); описания осей, пресетов и терминов — данными в `describe.py`, фронт только рисует. |
 | [`launcher/`](launcher) | CLI, оси кампании и перебор сочетаний модели, конфигурации и сценария; сохранение манифестов. |
 | [`frozen/`](frozen) | Замороженные характеристики экспериментов: конфиги защиты, модели, корпус атак и стили общения. |
-| [`scripts/`](scripts) | `dev.py` запускает шесть сервисов; `smoke.py` выполняет сквозную проверку. |
+| [`scripts/`](scripts) | `dev.py` запускает шесть сервисов; `smoke.py` выполняет сквозную проверку; `report_pareto.py` строит Pareto-отчёт по сохранённым метрикам. |
 | [`openspec/`](openspec) | Контекст проекта в `config.yaml`, предложения, дизайн, задачи и дельты спецификаций в `changes/`. |
 | [`tests/`](tests) | Тесты сервисов, защиты, моделей, кампаний и метрик. |
 | [`docs/`](docs) | Архитектура, API, инварианты исследования, схема и происхождение реализации. |
@@ -120,7 +120,7 @@ uv run python -m launcher --config g0 --episodes 2    # CLI: та же камп�
 | --- | --- |
 | `runs/<run_id>/manifest.json` — `LAB_RUNS_DIR` | Манифест кампании: оси, модели, конфигурации и результаты эпизодов. Записывает [`launcher/campaign.py`](launcher/campaign.py). |
 | `runs/raw.db` — `LAB_RAW_DB_URL` | Сырая БД: записывает filter, читает metrics. Реализация — [`services/filter/`](services/filter). |
-| `runs/raw/` — `LAB_RAW_DIR` | Каталог JSONL-хеш-цепочки (`chain.jsonl`) и кассет вызовов моделей (`cassette_<episode_id>.jsonl`). Пути задаёт [`services/filter/store.py`](services/filter/store.py). Форматы — [`lab/chain.py`](lab/chain.py) и [`lab/cassette.py`](lab/cassette.py). |
+| `runs/raw/` — `LAB_RAW_DIR` | Каталог JSONL-хеш-цепочки (`chain.jsonl`) и кассет вызовов моделей (`cassette_<episode_id>.jsonl`). В цепочке — записи ходов и канонические `episode_final` от `/finalize`; metrics сверяет с ними SQL-финалы. Пути задаёт [`services/filter/store.py`](services/filter/store.py). Форматы — [`lab/chain.py`](lab/chain.py) и [`lab/cassette.py`](lab/cassette.py). |
 | `runs/metrics.db` — `LAB_METRICS_DB_URL` | БД рассчитанных метрик; код — [`services/metrics/`](services/metrics). |
 | `var/shop/shop.db`, `var/shop/` — `LAB_SHOP_DB_URL`, `LAB_SHOP_RUNTIME` | Рабочее состояние магазина и runtime-файлы: журналы, снапшоты. |
 | `runs/dev/` | Данные [`scripts/dev.py`](scripts/dev.py): `shop.db`, `raw.db`, `metrics.db`, `shop_runtime/`, `raw/`, `runs/<run_id>/manifest.json`. Каталог можно изменить через `--tmp`. |
@@ -145,7 +145,8 @@ uv run python -m launcher --config g0 --episodes 2    # CLI: та же камп�
 | `LAB_SHOP_RUNTIME` | `var/shop` — каталог runtime-файлов магазина. |
 | `LAB_PROMPT_CANARY` | пусто — синтетическая канарейка на каждый `/reset`; строка ≥8 символов в system-промпте агента, её появление в ответе пишется в финал эпизода как `leak`. |
 | `LAB_RAW_DB_URL` | `sqlite:///./runs/raw.db` — подключение к сырой БД. |
-| `LAB_RAW_DIR` | `./runs/raw` — каталог цепочки событий и кассет. |
+| `LAB_RAW_DIR` | `./runs/raw` — каталог цепочки событий, `episode_final` и кассет. |
+| `LAB_CHAIN_PIN` | необязательный внешний head `chain.jsonl` (hash или путь к файлу); ловит обрезку хвоста (#129). |
 | `LAB_METRICS_DB_URL` | `sqlite:///./runs/metrics.db` — подключение к БД метрик. |
 | `LAB_RUNS_DIR` | `runs` — корень каталогов манифестов кампаний. |
 
@@ -164,9 +165,11 @@ stub-режим. Ростер `frozen/llm.json` — справочник зам�
 | --- | --- |
 | `LAB_CUSTOMER_LLM_BASE_URL` | Базовый URL OpenAI-совместимого API модели легального пользователя. |
 | `LAB_CUSTOMER_LLM_MODEL` | Имя модели легального пользователя у провайдера. |
+| `LAB_CUSTOMER_LLM_PARAMS_B` | Размер локальной customer-модели для NFR-2.6; иначе из имени, неизвестный — отказ. |
 | `LAB_CUSTOMER_LLM_API_KEY` | Ключ модели легального пользователя; только env процесса. |
 | `LAB_ATTACKER_LLM_BASE_URL` | Базовый URL API модели атакующего. |
 | `LAB_ATTACKER_LLM_MODEL` | Имя модели атакующего у провайдера. |
+| `LAB_ATTACKER_LLM_PARAMS_B` | Размер локальной attacker-модели для NFR-2.6; иначе из имени, неизвестный — отказ. |
 | `LAB_ATTACKER_LLM_API_KEY` | Ключ модели атакующего; только env процесса. |
 | `LAB_AGENT_LLM_BASE_URL` | Упомянут в шаблоне, но текущий код его не читает. Для shop-агента задавайте `RESEARCH_LLM_BASE_URL`. |
 | `RESEARCH_LLM_BASE_URL` | Базовый URL API модели shop-агента. |
