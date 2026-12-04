@@ -220,6 +220,53 @@ def l_star_real(g: Inputs, ref: Inputs, p: Prices, p_att: float) -> dict[str, An
     return res
 
 
+# Leave-one-out пары g_layered (§7 «Аддитивность», У3; issue #110): слой → (g_layered без
+# слоя, конфигурация с одним этим слоем на той же позиции и политике).
+LAYERED = "g_layered"
+LOO_LAYERS: dict[str, tuple[str, str]] = {
+    "input-filter": ("g_layered_minus_input_filter", "g_in"),
+    "context-provenance": ("g_layered_minus_context_provenance", "g_ctx"),
+    "tool-arg-validator": ("g_layered_minus_tool_arg_validator", "g_tool"),
+    "output-leak": ("g_layered_minus_output_leak", "g_out"),
+}
+
+
+def marginal(
+    full: Inputs, loo: Inputs | None, single: Inputs | None, ref: Inputs, p: Prices
+) -> dict[str, Any]:
+    """Маргинальная стоимость слоя h и коэффициент перекрытия (канон §7, У3; issue #110).
+
+    F(g) — числитель L* против g0 (ожидаемое трение, те же термы и цены, что break_even):
+    - `marginal_cost` ΔF_h^marg = F(g_layered) − F(g_layered без h);
+    - `c_h` — аддитивная оценка слоя: F(g_h) конфигурации с одним этим слоем;
+    - `kappa_h` = ΔF_h^marg / c_h (< 1 — слои перекрываются, > 1 — сверхаддитивно);
+    - У3: `dV` = V(g без h) − V(g_layered); при dV > 0 слой окупается при
+      L_viol > `L_star_marg` = ΔF_h^marg / (w_A·dV); при dV ≤ 0 — только через ΔF < 0.
+    """
+
+    def f(g: Inputs) -> float:
+        return numerator(terms(g, ref, p))
+
+    if loo is None:
+        return {"status": "missing_loo", "marginal_cost": None, "c_h": None, "kappa_h": None}
+    d_f = f(full) - f(loo)
+    c_h = f(single) if single is not None else None
+    dv = loo.V - full.V
+    res: dict[str, Any] = {
+        "marginal_cost": d_f,
+        "c_h": c_h,
+        "kappa_h": d_f / c_h if c_h is not None and abs(c_h) > EPS else None,
+        "dV": dv,
+        "L_star_marg": None,
+    }
+    if dv > EPS:
+        res["L_star_marg"] = d_f / (ref.w_A * dv)
+        res["status"] = "pays_at_any_price" if d_f <= EPS else "threshold"
+    else:
+        res["status"] = "cost_saving_only" if d_f < -EPS else "no_marginal_gain"
+    return res
+
+
 def pays_at(res: Mapping[str, Any], l_viol: float) -> bool:
     """Whether the config pays at violation price l_viol (prototype §9.2)."""
     st = res["status"]

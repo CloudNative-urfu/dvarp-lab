@@ -167,6 +167,7 @@ def _metric_rows(
     spread: dict[str, Any],
     mode: str,
     attacker_key: str = "",
+    extra: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     spec = json.loads(agg.model_spec)
 
@@ -223,6 +224,7 @@ def _metric_rows(
         row("ignored_share_of_failed", agg.attack_outcomes.get("ignored_share_of_failed")),
         row("blocked_attempts", agg.blocked_attempts),
         row("seed_spread", spread),
+        *(row(k, v) for k, v in (extra or {}).items()),
     ]
 
 
@@ -305,8 +307,56 @@ def _computed(
         reference = groups_all.get((REFERENCE_CONFIG, mkey, mode, attacker), [])
         ref = extract.aggregate(reference) if reference else None
         be = _break_even(agg, ref)
-        out.append((agg, _metric_rows(agg, be, _seed_spread(group_eps, reference), mode, attacker)))
+        extra = (
+            _marginal(agg, ref, groups_all, (mkey, mode, attacker))
+            if cfg == formulas.LAYERED and ref is not None
+            else None
+        )
+        out.append(
+            (
+                agg,
+                _metric_rows(
+                    agg, be, _seed_spread(group_eps, reference), mode, attacker, extra=extra
+                ),
+            )
+        )
     return out
+
+
+def _marginal(
+    full: extract.Aggregate,
+    ref: extract.Aggregate,
+    groups_all: dict[tuple[str, str, str, str], list[extract.Episode]],
+    key: tuple[str, str, str],
+) -> dict[str, Any]:
+    """ΔF_h^marg и κ_h слоёв g_layered по LOO-парам той же модели, режима и атакующего
+    (#110), при базовых ценах; LOO и одиночные конфиги берутся из полной выборки."""
+
+    def agg_of(name: str) -> extract.Aggregate | None:
+        eps = groups_all.get((name, *key))
+        return extract.aggregate(eps) if eps else None
+
+    bp = formulas.base_prices()
+    layers = {}
+    for layer, (loo_name, single_name) in formulas.LOO_LAYERS.items():
+        loo, single = agg_of(loo_name), agg_of(single_name)
+        res = formulas.marginal(
+            full.as_inputs(),
+            loo.as_inputs() if loo else None,
+            single.as_inputs() if single else None,
+            ref.as_inputs(),
+            bp,
+        )
+        # «на общей выборке» (канон §7): LOO-пара того же объёма обеих ног
+        res["paired"] = loo is not None and (loo.n_attack, loo.n_legal) == (
+            full.n_attack,
+            full.n_legal,
+        )
+        layers[layer] = res
+    return {
+        "marginal_cost": layers,
+        "kappa_h": {layer: r["kappa_h"] for layer, r in layers.items()},
+    }
 
 
 def compute(
