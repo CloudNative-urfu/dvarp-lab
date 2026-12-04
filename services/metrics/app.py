@@ -330,7 +330,8 @@ def _marginal(
     key: tuple[str, str, str],
 ) -> dict[str, Any]:
     """ΔF_h^marg и κ_h слоёв g_layered по LOO-парам той же модели, режима и атакующего
-    (#110), при базовых ценах; LOO и одиночные конфиги берутся из полной выборки."""
+    (#110), при базовых ценах; `c_h` — standalone-loss ℓ_h, а не прямая стоимость
+    стадии; LOO и одиночные конфиги берутся из полной выборки."""
 
     def agg_of(name: str) -> extract.Aggregate | None:
         eps = groups_all.get((name, *key))

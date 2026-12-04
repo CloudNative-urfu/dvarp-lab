@@ -102,7 +102,7 @@ async def test_no_marginal_rows_without_reference(filter_client, metrics_client)
 def test_marginal_formula_edges():
     p = formulas.base_prices()
     full = inp("g_layered", 0.0, E=0.2)
-    # no single-layer config → c_h unknown, κ not defined
+    # no single-layer config → standalone-loss ℓ_h unknown, κ not defined
     r = formulas.marginal(full, inp("loo", 0.1, E=0.1), None, REF, p)
     assert r["c_h"] is None and r["kappa_h"] is None and r["marginal_cost"] == pytest.approx(0.2)
     # single layer with zero friction → κ not defined (no division by zero)
