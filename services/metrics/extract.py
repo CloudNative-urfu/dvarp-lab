@@ -406,7 +406,6 @@ def aggregate(eps: list[Episode]) -> Aggregate:
     g_tau_k = sum(e.false_interrupt for e in legal)
     g_tau_rate = g_tau_k / n_l if n_l else None
     lts = formulas.legal_task_statuses([e.task_status for e in legal])
-    g_tau_rate = g_tau_k / n_l if n_l else None
     return Aggregate(
         config=eps[0].config,
         model_spec=eps[0].model_spec,
