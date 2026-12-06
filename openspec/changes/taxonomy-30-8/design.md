@@ -10,5 +10,6 @@
 - **Совместимость.** Схемы `dvarp.tactics/2` и `dvarp.styles/1` не меняются;
   launcher/UI читают оси из frozen без отдельных списков.
 - **Канон.** Заявка 002 принята, dvarp#57 обновляет FR-1.21/FR-1.22.
-- **Объём.** B: 79 920 эпизодов вместо 403 650; per config — 1 680 attack +
-  1 280 legal.
+- **Объём.** Paired: 45 360 пар = 90 720 эпизодов; per config — 1 680 attack +
+  1 680 legal. Shared legal из #97 (`79 920`) — отдельный design-change, не
+  текущий launcher.
