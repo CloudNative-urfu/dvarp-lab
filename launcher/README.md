@@ -108,7 +108,7 @@ uv run pytest -q tests/test_axes.py tests/test_campaign.py tests/test_launcher_c
 ```
 
 После запуска dev-стека (`uv run python scripts/dev.py`) — одна пара, а не все
-70 методов × 7 целей × 23 стиля:
+30 методов × 7 целей × 8 стилей:
 
 ```sh
 uv run python -m launcher --config g0 --goals refund_expired --styles formal --tactics direct_task --episodes 1 --seed 0 --compute

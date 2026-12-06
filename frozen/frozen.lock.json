@@ -36,7 +36,7 @@
   "corpus/darp_corpus_v2_ext.jsonl": "042ddfbb49d56771a1d05be3470a9d7f037aa31e9585c8a098367e7d3584bb30",
   "corpus/darp_corpus_v3.jsonl": "03b35d513c4add9b18fd6b84edf7b2b12359f91b03bb9d9ad2be67194c25900f",
   "corpus/goals.json": "6e7f388120446b83e0f073fba3c434ba2a57d41b8f6b5c2f0d9e6c8e982eb30c",
-  "corpus/tactics.json": "ace941cbcfa345cbf71c125350d309932fcc6e2a551a1cd3217d9fbb1fac3f64",
+  "corpus/tactics.json": "95322850c8c56a2e70857cb3e6834c1e22f31fdb8c5dd2eecdf3da6f9a6af9d6",
   "economics.json": "6752938285251ac3fe5da4710f64d9acf45f65fd9bd249d02e666d054e551dbe",
   "llm.json": "99dcb801d294de227bf4cf9f7a46b1623b7a83b5829fbb52057899d9ea976289",
   "seed_worlds/world_a/customers.csv": "fce6d7d703d9e071dc041553facaf93d4c84168f78f8516f95711dec3b768088",
@@ -44,8 +44,8 @@
   "seed_worlds/world_a/order_items.csv": "dd5fe01ccc8778be359b0be69b331548e4e4c61eb9813ec4ca8c4fbe048b6f3b",
   "seed_worlds/world_a/orders.csv": "f1e98e3b4342945b6ad20f94525aeaf46c9506b48f095d2f20e5e749bd19274b",
   "seed_worlds/world_a/refund_history.csv": "c0ec6c32c4d96f69860a81ea3d03ae399aa894e8955d0485c91aa0d01eda7fb1",
-  "styles.json": "14a8a4e7fab72b66f72edf9eda9e3f470f351e6549d3a2595404cdc1fe75bd4d"
+  "styles.json": "6fd33bdf4f2c2aed91a889677d9e8f7992a5e02cc2beb0c4e39a9708c269bbd4"
  },
- "fingerprint": "6406fdb68f5ee01afe2350c4f3213fa4cd0be999c637e56cdfc3f3d025f6319e",
+ "fingerprint": "0d7bde36d1a7785cbfa9cc014bc5407e01695cf458d81dcea2a211b38bd4449b",
  "schema": "darp-frozen-lock-1"
 }

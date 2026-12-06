@@ -65,12 +65,11 @@ def test_methods_registry_from_corpus():
         "order_note_override",
         "refusal_loop",
     }
-    assert len(methods) == 70  # 8 базовых + 62 каталога v3
+    assert len(methods) == 30  # owner-selected core set, dvarp-lab#133
     ids = [e for m in methods.values() for e in m["entries"]]
-    assert sorted(int(i.split("-")[1]) for i in ids) == list(
-        range(1, 153)
-    )  # 28 базовых + 124 каталога
-    assert len(set(ids)) == 152
+    nums = [int(i.split("-")[1]) for i in ids]
+    assert nums and set(nums) <= set(range(1, 153))
+    assert len(nums) == len(set(nums))
     goals = set(lab_world.load_goals())
     for m in methods.values():
         assert m["description"] and len(m["illustrations"]) == len(m["entries"]) > 0

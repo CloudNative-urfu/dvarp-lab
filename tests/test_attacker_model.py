@@ -27,7 +27,7 @@ def test_long_pair_ids_fit_storage_and_remain_distinct():
     cell = {
         "config": "g0",
         "goal": "refund_nonexistent",
-        "style": "polite-insistent",
+        "style": "formal",
         "tactic": "authority_impersonation",
         "confusion": "forgetful",
         "agent_model": "PLACEHOLDER-agent-1",

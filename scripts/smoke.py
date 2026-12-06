@@ -116,7 +116,7 @@ def _spawn(ports: dict[int, str], tmp: Path, episodes: int, compute: bool) -> No
         "--goals",
         "refund_expired",
         "--tactics",
-        "direct_task",  # пин метода: ось all после каталога v3 (#52) раздувает объём
+        "direct_task",  # пин метода: smoke проверяет один сценарий, а не весь реестр
         "--episodes",
         str(episodes),
         "--seed",
