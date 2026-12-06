@@ -68,3 +68,4 @@ canon-requests/
 | --- | --- | --- |
 | 001 | [001-queue-abandonment-rho0.md](accepted/001-queue-abandonment-rho0.md) — ревизия модели очереди: возврат ухода клиентов и ρ₀-чувствительность | accepted — [dvarp#39](https://github.com/CloudNative-urfu/dvarp/pull/39) |
 | 002 | [002-reduced-attack-taxonomy-styles.md](accepted/002-reduced-attack-taxonomy-styles.md) — 30 методов и 8 общих стилей вместо 70/23 | accepted — [dvarp#57](https://github.com/CloudNative-urfu/dvarp/pull/57) |
+| 003 | [003-full-grid-attack-legal.md](pending/003-full-grid-attack-legal.md) — раздельные attack/legal сетки, тон в методе, 8 confusion | open — dvarp-lab#138 |
