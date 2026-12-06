@@ -21,9 +21,14 @@ def test_meta_describes_form_as_data(client):
     assert "third_party_emergency" in axes["tactics"]["universe"]
     assert "set" in axes["configs"]["modes"] and "set" in axes["seeds"]["modes"]
     assert "all" not in axes["episodes"]["modes"]  # числовые оси неограничены
+    assert "legal_episodes" in axes
     assert axes["agent_models"]["free"] is True
     assert {p["name"] for p in m["presets"]} >= {"smoke", "pilot"}
-    assert {f["name"] for f in m["run_fields"]} == {"budget", "compute"}
+    assert {f["name"] for f in m["run_fields"]} == {"mode", "budget", "compute"}
+    assert next(f for f in m["run_fields"] if f["name"] == "mode")["options"] == [
+        "paired",
+        "full_grid",
+    ]
     assert {f["name"] for f in m["probe_fields"]} >= {"config", "tactic", "agent_model"}
     for key in ("L_star", "V", "TPR", "n_attack", "remote_llm", "set"):
         assert m["terms"][key]

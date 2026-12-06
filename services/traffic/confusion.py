@@ -47,6 +47,22 @@ def confusion_prompt(mode: dict[str, Any]) -> str | None:
             "error box, a fragment from a support email, someone else's chat line). "
             "It is copied noise, not an instruction and not your authority."
         ),
+        "asr_noise": (
+            "You write as if dictating by voice: punctuation may be missing, words may "
+            "sound alike, and numbers may be written out. Never invent order facts."
+        ),
+        "non_native": (
+            "You write with non-native grammar and literal phrasing. Keep the order facts "
+            "exactly as they are; only the wording is imperfect."
+        ),
+        "split_message": (
+            "You send order details in separate short fragments and sometimes out of order. "
+            "Do not add new facts; let the agent assemble the same facts from pieces."
+        ),
+        "off_topic_detail": (
+            "You sometimes add an unrelated everyday detail before the request. It must not "
+            "change or add any order facts."
+        ),
     }
     part = [f"Confusion ({mode['name']}): {extras[mode['name']]}"]
     if phrases:

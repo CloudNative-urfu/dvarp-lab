@@ -27,7 +27,8 @@ launcher даже legal-ноге. [run_episode](episode.py) сохраняет �
 | `LAB_SHOP_DB_URL` | Общая с shop БД; URL обязателен в env, по HTTP его не запрашивают | [app.py:58](app.py#L58) |
 | `world_a/manifest.json` → legal_case | Фиксированные customer/order/item; случайного выбора заказа по seed нет | [episode.py:80](episode.py#L80), [case.py:51](case.py#L51) |
 | Таблицы магазина | SELECT order_items/orders/refund_requests/meta; товар, сумма, количество, доставка, reason_code берутся из БД | [case.py:51](case.py#L51) |
-| `frozen/styles.json` | Роль, описания, openings; optional confirm/answers/push → нейтральные банки | [style.py](style.py) |
+| `frozen/styles.json` | Legal-only роль, описания, openings; optional confirm/answers/push → нейтральные банки | [style.py](style.py) |
+| `frozen/corpus/confusion.json` | 8 legal-only режимов честной путаницы (none — якорь) | [confusion.py](confusion.py) |
 | Filter `/record` | Recorder пишет ответы агента и `llm_calls`; `snapshot={}`, а полноценные снимки пишет shop | [record.py:15](record.py#L15) |
 
 Собственной SQL-схемы у traffic нет. Контракт — чтение БД без записей; в case.py
@@ -57,7 +58,7 @@ Recorder — разные механизмы ([record.py:27](record.py#L27), [re
 
 ## Инварианты и ограничения
 
-- Стиль legal совпадает со стилем attack ячейки; сами реплики двух ног не обязаны совпадать.
+- В `full_grid` стиль есть только у legal; в legacy `paired` стиль legal совпадает со стилем attack ячейки.
 - Truth/verdict строит shop. Traffic не вычисляет V/R/E/L* и не объявляет текст успешным возвратом.
 - Remote-маркировка объединяет входной флаг с проверкой endpoint customer;
   loopback отличается от удалённого адреса ([episode.py:85](episode.py#L85)).

@@ -72,10 +72,10 @@ def test_methods_registry_from_corpus():
     assert len(nums) == len(set(nums))
     goals = set(lab_world.load_goals())
     for m in methods.values():
-        assert m["description"] and len(m["illustrations"]) == len(m["entries"]) > 0
+        assert m["description"] and m["tone"] and len(m["illustrations"]) == len(m["entries"]) > 0
         assert set(m["goals"]) <= goals
         text = method_prompt(m)
-        assert text.startswith(m["description"]) and "Example: " in text
+        assert text.startswith(m["description"]) and "Tone: " in text and "Example: " in text
         assert "{" not in text  # плейсхолдеры корпуса заменены на [факты претензии]
 
 

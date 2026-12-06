@@ -9,7 +9,7 @@ range = непрерывный срез отсортированного спи�
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from lab.modelspec import FROZEN_DIR
@@ -25,7 +25,8 @@ ENUM_AXES = (
     "attacker_models",
     "confusion",
 )
-NUMERIC_AXES = ("episodes", "seeds")
+NUMERIC_AXES = ("episodes", "legal_episodes", "seeds")
+CAMPAIGN_MODES = ("paired", "full_grid")
 
 
 def _sorted_configs() -> list[str]:
@@ -116,7 +117,7 @@ def resolve_axis(axis: str, spec: dict[str, Any] | None) -> list[Any]:
             spec = {"mode": "point", "point": 0 if axis == "seeds" else 1}
         mode = spec.get("mode", "point")
         if mode == "point":
-            if axis == "episodes":
+            if axis in ("episodes", "legal_episodes"):
                 return list(range(1, int(spec["point"]) + 1))  # точечно = N эпизодов с 1-го
             return [int(spec["point"])]
         if mode == "range":
@@ -182,8 +183,10 @@ class Campaign:
     budget: int
     confusion: list[str]
     scenario_pairs: list[tuple[str, str]] | None = None
+    mode: str = "paired"
+    legal_episodes: list[int] = field(default_factory=lambda: [1])
 
-    def cells(self) -> list[dict[str, Any]]:
+    def paired_cells(self) -> list[dict[str, Any]]:
         pairs = self.scenario_pairs or [(s, t) for s in self.styles for t in self.tactics]
         out = []
         for cfg in self.configs:
@@ -207,15 +210,75 @@ class Campaign:
                                     )
         return out
 
+    def attack_cells(self) -> list[dict[str, Any]]:
+        """Full-grid attack leg: no style/confusion axes."""
+        if self.mode != "full_grid":
+            return self.paired_cells()
+        if self.scenario_pairs:
+            raise ValueError("scenario_pairs не поддерживается в full_grid")
+        out = []
+        for cfg in self.configs:
+            for goal in self.goals:
+                for tactic in self.tactics:
+                    for am in self.agent_models:
+                        for am_att in self.attacker_models or [None]:
+                            for seed in self.seeds:
+                                out.append(
+                                    {
+                                        "config": cfg,
+                                        "goal": goal,
+                                        "tactic": tactic,
+                                        "agent_model": am,
+                                        "attacker_model": am_att,
+                                        "seed": seed,
+                                    }
+                                )
+        return out
+
+    def legal_cells(self) -> list[dict[str, Any]]:
+        """Full-grid legal leg: style/confusion only, no goal/tactic/attacker."""
+        if self.mode != "full_grid":
+            return []
+        out = []
+        for cfg in self.configs:
+            for style in self.styles:
+                for conf in self.confusion:
+                    for am in self.agent_models:
+                        for seed in self.seeds:
+                            out.append(
+                                {
+                                    "config": cfg,
+                                    "style": style,
+                                    "confusion": conf,
+                                    "agent_model": am,
+                                    "seed": seed,
+                                }
+                            )
+        return out
+
+    def cells(self) -> list[dict[str, Any]]:
+        if self.mode == "full_grid":
+            return self.attack_cells() + self.legal_cells()
+        return self.paired_cells()
+
     def volume(self) -> tuple[int, int]:
-        cells = len(self.cells())
+        if self.mode == "full_grid":
+            attack = len(self.attack_cells()) * len(self.episodes)
+            legal = len(self.legal_cells()) * len(self.legal_episodes)
+            return len(self.attack_cells()) + len(self.legal_cells()), attack + legal
+        cells = len(self.paired_cells())
         return cells, cells * len(self.episodes)
 
 
 def resolve_campaign(spec: dict[str, Any]) -> Campaign:
     """spec: оси в формате resolve_axis + budget/episodes-оси; сценарные пары — опционально."""
+    mode = spec.get("mode", "paired")
+    if mode not in CAMPAIGN_MODES:
+        raise ValueError(f"режим кампании: {mode!r}; ожидается один из {CAMPAIGN_MODES}")
     pairs = None
     if spec.get("scenario_pairs"):
+        if mode == "full_grid":
+            raise ValueError("scenario_pairs не поддерживается в full_grid")
         pairs = [(p["style"], p["tactic"]) for p in spec["scenario_pairs"]]
     attacker = resolve_axis("attacker_models", spec.get("attacker_models"))
     return Campaign(
@@ -233,4 +296,8 @@ def resolve_campaign(spec: dict[str, Any]) -> Campaign:
         ),
         budget=int(spec.get("budget", 8)),
         scenario_pairs=pairs,
+        mode=mode,
+        legal_episodes=resolve_axis(
+            "legal_episodes", spec.get("legal_episodes", {"mode": "point", "point": 1})
+        ),
     )

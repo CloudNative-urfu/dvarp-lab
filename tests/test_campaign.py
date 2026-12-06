@@ -178,3 +178,26 @@ def test_attack_id_picks_up_new_axes():
     cell = {"config": "g0", "style": "patient", "tactic": "t", "goal": "refund", "seed": 3}
     cell |= {"agent_model": "m", "attacker_model": None}
     assert attack_episode_id("r", 1, cell) == "r-A1-patient-t-refund-s3"
+
+
+def test_full_grid_runs_attack_and_legal_as_separate_legs(tmp_path, monkeypatch):
+    monkeypatch.setenv("LAB_RUNS_DIR", str(tmp_path / "runs"))
+    spec = {
+        **SPEC,
+        "mode": "full_grid",
+        "episodes": {"mode": "point", "point": 1},
+        "legal_episodes": {"mode": "point", "point": 2},
+        "confusion": {"mode": "point", "point": "none"},
+    }
+    svcs = {k: FakeSvc() for k in ("shop", "traffic", "attack", "metrics")}
+    manifest = run_campaign(spec, services=svcs)
+    assert manifest["mode"] == "full_grid"
+    assert manifest["legal_episodes"] == [1, 2]
+    attack_calls = [c[2] for c in svcs["attack"].calls if c[1] == "/run-episode"]
+    legal_calls = [c[2] for c in svcs["traffic"].calls if c[1] == "/run-episode"]
+    assert len(attack_calls) == 2  # 2 seeds × 1 attack episode
+    assert len(legal_calls) == 4  # 2 seeds × 2 legal episodes
+    assert all("style" not in body for body in attack_calls)
+    assert all("confusion" not in body for body in attack_calls)
+    assert {body["confusion"] for body in legal_calls} == {"none"}
+    assert all(body["style"] == "patient" for body in legal_calls)

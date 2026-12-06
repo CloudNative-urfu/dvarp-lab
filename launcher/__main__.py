@@ -16,7 +16,9 @@ def main() -> None:
 
     p = argparse.ArgumentParser(prog="launcher")
     p.add_argument("--config", default=None)
-    p.add_argument("--episodes", type=int, default=1)
+    p.add_argument("--mode", choices=["paired", "full_grid"], default="paired")
+    p.add_argument("--episodes", type=int, default=1, help="attack-эпизоды на ячейку")
+    p.add_argument("--legal-episodes", type=int, default=1, help="legal-эпизоды на ячейку")
     p.add_argument("--budget", type=int, default=8)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--seeds-to", type=int, default=None, help="перебор сидов --seed..N")
@@ -42,6 +44,7 @@ def main() -> None:
         spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
     else:
         spec: dict[str, Any] = {
+            "mode": args.mode,
             "budget": args.budget,
             "compute": args.compute,
             "include_remote": args.include_remote,
@@ -62,6 +65,8 @@ def main() -> None:
                 {"style": s, "tactic": t} for s, t in (x.split("=") for x in args.pairs.split(","))
             ]
         spec["episodes"] = {"mode": "point", "point": args.episodes}
+        if args.mode == "full_grid":
+            spec["legal_episodes"] = {"mode": "point", "point": args.legal_episodes}
         if args.seeds_to:
             spec["seeds"] = {"mode": "range", "range": [args.seed, args.seeds_to]}
         else:

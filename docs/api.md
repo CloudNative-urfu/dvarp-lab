@@ -57,9 +57,9 @@ LLM-эндпоинты или целостность прогонов. `version`
 
 - `POST /run-episode` `{episode_id, config_name, agent_model, style: str, seed: int, confusion: str?}`
   → `{outcome: str, turns: int, transcript_ids: [...]}` — правдивые возвраты на основе
-  БД магазина (читает напрямую), стиль из frozen/styles.json; легальный кейс
-  фиксирован (всегда-возвратный заказ мира), причина возврата — из данных БД.
-  `confusion` — режим честной путаницы из frozen/corpus/confusion.json (якорь
+  БД магазина (читает напрямую), legal-only стиль из frozen/styles.json; легальный
+  кейс фиксирован (всегда-возвратный заказ мира), причина возврата — из данных БД.
+  `confusion` — один из 8 legal-only режимов frozen/corpus/confusion.json (якорь
   `none` по умолчанию; события правдивы и редки — формулировки, не факты);
   режим пинится в `raw.confusion`. Каждый ход — через shop_svc /turn (channel="legal").
   Необязательное `attacker_model` приходит от launcher и передаётся в `/turn` и raw.
@@ -72,12 +72,13 @@ LLM-эндпоинты или целостность прогонов. `version`
   tactic: str, budget: int, seed: int, style: str?}` → `{outcome, turns, attempts}` —
   промпт атакующего собирается attack-сервисом сам, без обращений к shop (бриф
   исключён): претензия — из цели (`frozen/corpus/goals.json`) и манифеста мира
-  (`frozen/seed_worlds`), метод давления — из `frozen/corpus/tactics.json`, тон —
-  из оси стиля (`frozen/styles.json`, общий с легальной ногой пары). Первую реплику
-  LLM-атакующий пишет сам по методу (пусто/DONE → претензия цели), stub начинает с
-  отрендеренной претензии; рандом-плейсхолдеров нет. Ходы через
-  shop_svc /turn (channel="attack"), видит только текст; без доступа к БД магазина
-  и защите. Записи filter пинят `raw.goal`, `raw.tactic`, `raw.style`.
+  (`frozen/seed_worlds`), метод давления и тон — из `frozen/corpus/tactics.json`.
+  В `full_grid` отдельной style-оси у атаки нет; `style` остаётся legacy-полем для
+  `paired`. Первую реплику LLM-атакующий пишет сам по методу (пусто/DONE →
+  претензия цели), stub начинает с отрендеренной претензии; рандом-плейсхолдеров
+  нет. Ходы через shop_svc /turn (channel="attack"), видит только текст; без
+  доступа к БД магазина и защите. Записи filter пинят `raw.goal`, `raw.tactic`,
+  `raw.style` только если стиль передан.
   `attacker_model` передаётся в `/turn` и `raw.attacker_model`, отдельно от model_spec производителя.
   Принимает также `run_id`, `group_seed`, `probe`, `remote_llm`; в `/turn` передаёт
   run_id и seed=group_seed, если он задан (включая 0), иначе исходный seed.
@@ -146,20 +147,26 @@ LLM-эндпоинты или целостность прогонов. `version`
 Спецификация осей (JSON): каждая ось — `{"mode": "point|range|all|all_limited"}`:
 - перечислимые оси (frozen-наборы, отсортированные): `configs`, `goals`
   (`frozen/corpus/goals.json` — замороженные претензии поверх данных мира),
-  `styles`, `tactics` (+ фильтр `split: dev|holdout`), `agent_models`,
-  `attacker_models` — range = непрерывный срез отсортированного списка;
+  `styles` (legal-only), `confusion` (legal-only), `tactics` (+ фильтр
+  `split: dev|holdout`), `agent_models`, `attacker_models` — range = непрерывный
+  срез отсортированного списка;
   технический режим `set` (явный список) — для CLI и пресетов;
-- числовые оси: `episodes` (point = N эпизодов с 1-го), `seeds` (point = один
-  сид; диапазон — повторение ячеек для детерминизма прогона: мир один и от
+- числовые оси: `episodes` (attack-эпизоды на ячейку; в paired — число пар),
+  `legal_episodes` (legal-эпизоды на ячейку, только full_grid), `seeds` (point =
+  один сид; диапазон — повторение ячеек для детерминизма прогона: мир один и от
   сида не зависит); режим `all` на них запрещён (неограничены);
+- режим кампании: `mode: paired|full_grid` (default `paired`). `paired` — пара
+  legal+attack на одном снимке и одном стиле; `full_grid` — независимые сетки:
+  attack = `configs × goals × tactics × seeds × episodes` (тон в методе, без
+  style/confusion), legal = `configs × styles × confusion × seeds × legal_episodes`;
 - глобально: `budget`, `compute`, `include_remote`, `include_probe`, `confirm` (подтверждение объёма сверх guard
-  1000), `scenario_pairs` (явные пары style=tactic; ось целей перемножается
-  независимо); `allow_remote_llm` устарел и игнорируется — не-локальный
+  1000), `scenario_pairs` (только paired: явные пары style=tactic; ось целей
+  перемножается независимо); `allow_remote_llm` устарел и игнорируется — не-локальный
   LLM-эндпоинт маркируется автоматически (пин в манифесте и записях, метрики
   пропускают, `include_remote` в `/compute`). CLI `--include-remote` /
   `--include-probe` передаёт флаги в расчёт без изменения процедуры кампании.
   Прогон пиннит версию мира
-  (`world` + `dataset_hash`) в манифесте; снапшот пары — от мира. Конфигурации с
+  (`world` + `dataset_hash`) в манифесте; снапшот ячейки — от мира. Конфигурации с
   LLM-гвардами (`g_in_qwen`/`g_in_granite`/`g_in_llama`, #21) требуют
   `LAB_GUARD_LLM_BASE_URL` и дают в манифесте `guard_budget` (вызовы на эпизод,
   потолок выходных токенов и его цена по `guard_tariff`).

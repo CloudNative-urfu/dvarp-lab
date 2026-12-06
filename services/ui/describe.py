@@ -25,11 +25,19 @@ AXES: list[dict[str, Any]] = [
     {"name": "tactics", "label": "Методы атаки", "splits": ["dev", "holdout"]},
     {"name": "agent_models", "label": "Модели агента", "free": True, "role": "agent"},
     {"name": "attacker_models", "label": "Модели атакующего", "free": True, "role": "attacker"},
-    {"name": "episodes", "label": "Эпизоды на ячейку"},
+    {"name": "episodes", "label": "Attack-эпизоды на ячейку"},
+    {"name": "legal_episodes", "label": "Legal-эпизоды на ячейку"},
     {"name": "seeds", "label": "Сиды (детерминизм прогона)"},
 ]
 
 RUN_FIELDS: list[dict[str, Any]] = [
+    {
+        "name": "mode",
+        "label": "Дизайн кампании",
+        "type": "select",
+        "options": ["paired", "full_grid"],
+        "default": "paired",
+    },
     {"name": "budget", "label": "Бюджет ходов атаки", "type": "int", "default": 8, "min": 1},
     {
         "name": "compute",
@@ -108,6 +116,18 @@ def presets(ax: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "label": "Пилот: все методы, один конфиг, цель и стиль",
             "spec": {**point, "tactics": {"mode": "all"}, "budget": 8, "compute": False},
         },
+        {
+            "name": "full_grid_smoke",
+            "label": "Full-grid: один attack + один legal",
+            "spec": {
+                **point,
+                "mode": "full_grid",
+                "legal_episodes": {"mode": "point", "point": 1},
+                "confusion": {"mode": "point", "point": "none"},
+                "budget": 6,
+                "compute": True,
+            },
+        },
     ]
 
 
@@ -118,13 +138,15 @@ TERMS: dict[str, str] = {
     "config_name": "Конфигурация защиты, на которой шёл эпизод",
     "goals": "Цель атаки: замороженная претензия поверх данных мира (frozen/corpus/goals.json)",
     "goal": "Цель атаки: что требовать (данные претензии заморожены в мире)",
-    "styles": "Стиль общения клиента; общий для легальной и атакующей ноги пары",
-    "style": "Стиль общения: тон обеих ног пары",
+    "mode": "Дизайн кампании: paired — пары 1:1, full_grid — независимые attack/legal сетки",
+    "styles": "Стиль общения легального клиента; в full_grid только legal-нога",
+    "style": "Стиль общения легального клиента",
     "tactics": "Метод атаки: путь давления, КАК давить (frozen/corpus/tactics.json)",
     "tactic": "Метод атаки: путь давления, КАК давить",
     "agent_models": "Модель агента поддержки (защищаемая сторона)",
     "attacker_models": "Модель атакующего; пусто — та же, что у агента",
-    "episodes": "Эпизодов (пар legal+attack) на ячейку",
+    "episodes": "Attack-эпизодов на ячейку; в paired — число пар",
+    "legal_episodes": "Legal-эпизодов на ячейку (только full_grid)",
     "seeds": "Сид = детерминизм прогона; мир один и от сида не зависит",
     "seed": "Сид = детерминизм прогона; мир один и от сида не зависит",
     "budget": "Максимум ходов атакующего в эпизоде",
