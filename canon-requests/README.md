@@ -67,3 +67,4 @@ canon-requests/
 | № | Заявка | Статус |
 | --- | --- | --- |
 | 001 | [001-queue-abandonment-rho0.md](accepted/001-queue-abandonment-rho0.md) — ревизия модели очереди: возврат ухода клиентов и ρ₀-чувствительность | accepted — [dvarp#39](https://github.com/CloudNative-urfu/dvarp/pull/39) |
+| 002 | [002-reduced-attack-taxonomy-styles.md](pending/002-reduced-attack-taxonomy-styles.md) — 30 методов и 8 общих стилей вместо 70/23 | open — dvarp-lab#133 |
