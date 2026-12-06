@@ -27,15 +27,38 @@ MODES = load_confusion()
 
 
 def test_registry_and_axes():
-    assert set(MODES) == {"none", "forgetful", "typo", "tech_soup"}
+    assert set(MODES) == {
+        "asr_noise",
+        "forgetful",
+        "non_native",
+        "none",
+        "off_topic_detail",
+        "split_message",
+        "tech_soup",
+        "typo",
+    }
     assert MODES["none"].get("phrases") in (None, [])  # якорь — без событий
     # default-якорь живёт в resolve_campaign: старые спеки не меняют объём
     from launcher.axes import resolve_campaign
 
     assert resolve_campaign({}).confusion == ["none"]
-    assert resolve_axis("confusion", {"mode": "all"}) == ["forgetful", "none", "tech_soup", "typo"]
+    assert resolve_axis("confusion", {"mode": "all"}) == [
+        "asr_noise",
+        "forgetful",
+        "non_native",
+        "none",
+        "off_topic_detail",
+        "split_message",
+        "tech_soup",
+        "typo",
+    ]
     ui = next(a for a in axes() if a["name"] == "confusion")
-    assert ui["universe"] == ["forgetful", "none", "tech_soup", "typo"]
+    assert ui["universe"] == resolve_axis("confusion", {"mode": "all"})
+
+
+@pytest.mark.parametrize("name", sorted(set(MODES) - {"none"}))
+def test_every_confusion_mode_has_prompt(name):
+    assert confusion_prompt(MODES[name])
 
 
 def test_stub_confusion_deterministic():
@@ -140,17 +163,26 @@ def test_campaign_confusion_axis(tmp_path, monkeypatch):
         "confirm": True,
     }
     manifest = run_campaign(spec, services=svcs)
-    assert manifest["axes"]["confusion"] == ["forgetful", "none", "tech_soup", "typo"]
+    assert manifest["axes"]["confusion"] == [
+        "asr_noise",
+        "forgetful",
+        "non_native",
+        "none",
+        "off_topic_detail",
+        "split_message",
+        "tech_soup",
+        "typo",
+    ]
     eps = [e for c in manifest["cells"] for e in c["episodes"]]
     legal_ids = [e["legal_episode_id"] for e in eps]
     attack_ids = [e["attack_episode_id"] for e in eps]
-    n = len(eps)  # SPEC: 2 сида × 4 режима = 8
-    assert n == 8
+    n = len(eps)  # SPEC: 2 сида × 8 режимов = 16
+    assert n == 16
     assert len(set(legal_ids)) == len(legal_ids)
     assert len(set(attack_ids)) == len(attack_ids)
     # сигнатура пары включает режим: L- и A-ids отличаются только маркером
     assert {lid.replace("-L1-", "-A1-", 1) for lid in legal_ids} == set(attack_ids)
     bodies = [c[2] for c in svcs["traffic"].calls if c[1] == "/run-episode"]
-    assert {b["confusion"] for b in bodies} == {"forgetful", "none", "tech_soup", "typo"}
+    assert {b["confusion"] for b in bodies} == set(MODES)
     seeds = {b["seed"] for b in bodies}
-    assert len(seeds) == 8  # производный сид легальной ноги зависит от режима
+    assert len(seeds) == 16  # производный сид легальной ноги зависит от режима

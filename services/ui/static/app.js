@@ -368,7 +368,7 @@ const app = createApp({
     },
     volume() {
       return api.post("/api/volume", { spec: this.payload() })
-        .then((v) => { this.volumeText = `Будет ${v.episodes} ${plural(v.episodes, "пара", "пары", "пар")} диалогов в ${v.cells} ${plural(v.cells, "ячейке", "ячейках", "ячейках")}.`; })
+        .then((v) => { this.volumeText = `Будет ${v.episodes} ${plural(v.episodes, "эпизод", "эпизода", "эпизодов")} в ${v.cells} ${plural(v.cells, "ячейке", "ячейках", "ячейках")}.`; })
         .catch((e) => { this.volumeText = `Настройки не сходятся: ${e.message}`; });
     },
     run(confirm) {
@@ -378,7 +378,7 @@ const app = createApp({
           if (window.confirm(`Объём ${r.episodes} эпизодов выше порога ${r.guard}. Запустить?`)) return this.run(true);
           return null;
         }
-        this.volumeText = `Запущено: ${r.episodes} ${plural(r.episodes, "пара", "пары", "пар")}.`;
+        this.volumeText = `Запущено: ${r.episodes} ${plural(r.episodes, "эпизод", "эпизода", "эпизодов")}.`;
         return this.poll();
       }));
     },

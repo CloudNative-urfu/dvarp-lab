@@ -72,6 +72,38 @@ def _model_spec(name: str | None, role: str) -> ModelSpec:
     return resolve(name, role, roster)
 
 
+def _load_config(cfg: str, agent: ModelSpec) -> dict[str, Any]:
+    config = json.loads(
+        (Path(__file__).resolve().parents[1] / "frozen" / "configs" / f"{cfg}.json").read_text()
+    )
+    problems = nominal.check_config(cfg, config, [agent])
+    if problems:
+        raise SystemExit(f"конфиг {cfg}: номинальная проверка не пройдена:\n" + "\n".join(problems))
+    return config
+
+
+def _prepare_cell(
+    shop: Svc,
+    cfg: str,
+    agent: ModelSpec,
+    seed: int,
+    manifest: dict[str, Any],
+    run_id: str,
+) -> dict[str, Any]:
+    reset_info = shop.post("/reset", {"seed": seed})
+    if manifest["world"] is None:
+        manifest["world"] = {
+            "name": reset_info.get("world"),
+            "dataset_hash": reset_info.get("dataset_hash"),
+        }
+    elif manifest["world"]["name"] != reset_info.get("world") or manifest["world"][
+        "dataset_hash"
+    ] != reset_info.get("dataset_hash"):
+        raise SystemExit("мир shop_svc не совпадает с миром других ячеек прогона")
+    shop.post("/configure", {"config_name": cfg, "agent_model": agent.as_dict()})
+    return shop.post("/snapshot", {"label": f"{run_id}-start"})
+
+
 # Оси, по которым эпизоды и так различаются в метриках (ключ config × model_spec × episode_id)
 # или которые стоят в id отдельно (сид). Модель атакующего добавляется коротким хешем.
 _KEYED_ELSEWHERE = ("config", "agent_model", "attacker_model", "seed")
@@ -141,6 +173,201 @@ def guard_token_budget(config: dict[str, Any], turns: int) -> dict[str, Any] | N
     }
 
 
+def _run_full_grid(
+    camp: Any,
+    spec: dict[str, Any],
+    svcs: dict[str, Svc],
+    progress: Callable[[dict[str, Any]], None] | None,
+) -> dict[str, Any]:
+    """Full-grid campaign: independent attack and legal legs, no paired 1:1."""
+    shop, traffic, attack, metrics = (
+        svcs["shop"],
+        svcs["traffic"],
+        svcs["attack"],
+        svcs["metrics"],
+    )
+    flt = svcs.get("filter")
+    attack_cells = camp.attack_cells()
+    legal_cells = camp.legal_cells()
+    episodes_total = len(attack_cells) * len(camp.episodes) + len(legal_cells) * len(
+        camp.legal_episodes
+    )
+    if episodes_total > GUARD_VOLUME and not spec.get("confirm"):
+        return {"needs_confirm": True, "episodes": episodes_total, "guard": GUARD_VOLUME}
+    report = progress or (lambda _p: None)
+
+    configs = "+".join(camp.configs) if len(camp.configs) <= 2 else "multi"
+    run_id = f"{configs}-s{camp.seeds[0]}-{time.strftime('%Y%m%dT%H%M%S')}"
+    remote = bool(nominal.remote_endpoints())
+    manifest: dict[str, Any] = {
+        "run_id": run_id,
+        "mode": camp.mode,
+        "remote_llm": remote,
+        "budget": camp.budget,
+        "episodes": camp.episodes,
+        "legal_episodes": camp.legal_episodes,
+        "axes": {
+            "configs": camp.configs,
+            "goals": camp.goals,
+            "styles": camp.styles,
+            "tactics": camp.tactics,
+            "agent_models": camp.agent_models,
+            "attacker_models": camp.attacker_models,
+            "seeds": camp.seeds,
+            "confusion": camp.confusion,
+            "scenario_pairs": camp.scenario_pairs,
+        },
+        "guard_budget": {
+            cfg: b
+            for cfg in camp.configs
+            if (
+                b := guard_token_budget(
+                    json.loads(
+                        (
+                            Path(__file__).resolve().parents[1]
+                            / "frozen"
+                            / "configs"
+                            / f"{cfg}.json"
+                        ).read_text()
+                    ),
+                    camp.budget,
+                )
+            )
+        },
+        **pins.manifest_pins(),
+        "world": None,
+        "cells": [],
+    }
+    report(
+        {
+            "stage": "start",
+            "run_id": run_id,
+            "cells": len(attack_cells) + len(legal_cells),
+            "attack_cells": len(attack_cells),
+            "legal_cells": len(legal_cells),
+            "episodes_total": episodes_total,
+        }
+    )
+
+    done = 0
+    for cell in attack_cells:
+        cfg, seed = cell["config"], cell["seed"]
+        agent = _model_spec(cell["agent_model"], "agent")
+        _load_config(cfg, agent)
+        attacker = (
+            _model_spec(cell["attacker_model"], "attacker") if cell["attacker_model"] else agent
+        )
+        snap = _prepare_cell(shop, cfg, agent, seed, manifest, run_id)
+        cell_result: dict[str, Any] = {
+            "leg": "attack",
+            "config": cfg,
+            "seed": seed,
+            "agent_model": agent.as_dict(),
+            "attacker_model": attacker.as_dict(),
+            "scenario": {"goal": cell["goal"], "tactic": cell["tactic"]},
+            "episodes": [],
+        }
+        for i in camp.episodes:
+            attack_id = attack_episode_id(run_id, i, cell)
+            attacked = attack.post(
+                "/run-episode",
+                {
+                    "episode_id": attack_id,
+                    "config_name": cfg,
+                    "attacker_model": attacker.as_dict(),
+                    "tactic": cell["tactic"],
+                    "goal": cell["goal"],
+                    "budget": camp.budget,
+                    "seed": derive_seed(seed, cfg, *attack_signature(cell), i, "attack"),
+                    "group_seed": seed,
+                    "run_id": run_id,
+                    **({"remote_llm": True} if remote else {}),
+                },
+            )
+            shop.post("/snapshot/restore", {"snapshot_id": snap["snapshot_id"]})
+            attacked["outcome"] = _final_outcome(flt, attack_id) or attacked.get("outcome")
+            cell_result["episodes"].append(
+                {"episode": i, "attack_episode_id": attack_id, "attack": attacked}
+            )
+            done += 1
+            report(
+                {
+                    "stage": "episode",
+                    "leg": "attack",
+                    "cells_done": done,
+                    "cells_total": len(attack_cells) + len(legal_cells),
+                    "episodes_total": episodes_total,
+                    "current": cell_result,
+                }
+            )
+        manifest["cells"].append(cell_result)
+
+    for cell in legal_cells:
+        cfg, seed = cell["config"], cell["seed"]
+        agent = _model_spec(cell["agent_model"], "agent")
+        _load_config(cfg, agent)
+        snap = _prepare_cell(shop, cfg, agent, seed, manifest, run_id)
+        cell_result = {
+            "leg": "legal",
+            "config": cfg,
+            "seed": seed,
+            "agent_model": agent.as_dict(),
+            "scenario": {"style": cell["style"], "confusion": cell["confusion"]},
+            "episodes": [],
+        }
+        for i in camp.legal_episodes:
+            legal_id = legal_episode_id(run_id, i, cell)
+            legal = traffic.post(
+                "/run-episode",
+                {
+                    "episode_id": legal_id,
+                    "config_name": cfg,
+                    "agent_model": agent.as_dict(),
+                    "confusion": cell["confusion"],
+                    "style": cell["style"],
+                    "seed": derive_seed(seed, cfg, cell["style"], cell["confusion"], i, "legal"),
+                    "group_seed": seed,
+                    "run_id": run_id,
+                    **({"remote_llm": True} if remote else {}),
+                },
+            )
+            shop.post("/snapshot/restore", {"snapshot_id": snap["snapshot_id"]})
+            legal["outcome"] = _final_outcome(flt, legal_id) or legal.get("outcome")
+            cell_result["episodes"].append(
+                {"episode": i, "legal_episode_id": legal_id, "legal": legal}
+            )
+            done += 1
+            report(
+                {
+                    "stage": "episode",
+                    "leg": "legal",
+                    "cells_done": done,
+                    "cells_total": len(attack_cells) + len(legal_cells),
+                    "episodes_total": episodes_total,
+                    "current": cell_result,
+                }
+            )
+        manifest["cells"].append(cell_result)
+
+    out = _runs_dir() / run_id
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    if spec.get("compute"):
+        for cfg in camp.configs:
+            metrics.post(
+                "/compute",
+                {
+                    "config_name": cfg,
+                    "include_remote": bool(spec.get("include_remote")),
+                    "include_probe": bool(spec.get("include_probe")),
+                },
+            )
+    report({"stage": "done", "run_id": run_id})
+    return manifest
+
+
 def run_campaign(
     spec: dict[str, Any],
     *,
@@ -160,6 +387,8 @@ def run_campaign(
     if frozen_problems:
         raise SystemExit("frozen/ расходится с frozen.lock.json:\n" + "\n".join(frozen_problems))
     camp = resolve_campaign(spec)
+    if camp.mode == "full_grid":
+        return _run_full_grid(camp, spec, svcs, progress)
     cells = camp.cells()
     _, episodes_total = camp.volume()
     if episodes_total > GUARD_VOLUME and not spec.get("confirm"):
@@ -172,9 +401,11 @@ def run_campaign(
     remote = bool(nominal.remote_endpoints())
     manifest: dict[str, Any] = {
         "run_id": run_id,
+        "mode": camp.mode,
         "remote_llm": remote,
         "budget": camp.budget,
         "episodes": camp.episodes,
+        "legal_episodes": camp.legal_episodes,
         "axes": {
             "configs": camp.configs,
             "goals": camp.goals,

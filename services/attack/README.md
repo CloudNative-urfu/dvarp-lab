@@ -1,4 +1,4 @@
-# Attack: цель × метод × тон
+# Attack: цель × метод (тон внутри метода)
 
 Сервис симулирует атакующую ногу через текстовый чат. Факты претензии берутся
 из frozen-файлов, без чтения БД магазина и без запроса брифа у shop. Актуально на 2026-12-04 (после #121–#130). [HTTP-контракт](../../docs/api.md#attack_svc-порт-9413).
@@ -7,7 +7,7 @@
 
 | HTTP | Данные и результат | Источник |
 | --- | --- | --- |
-| `POST /run-episode` | ID, конфиг, `attacker_model`, `goal`, `tactic`, бюджет, seed; optional style, run_id, group_seed, probe, remote_llm → outcome/turns/attempts | [app.py:24](app.py#L24) |
+| `POST /run-episode` | ID, конфиг, `attacker_model`, `goal`, `tactic`, бюджет, seed; optional legacy style, run_id, group_seed, probe, remote_llm → outcome/turns/attempts | [app.py:24](app.py#L24) |
 | `POST /start`, `POST /stop`, `GET /state` | Флаги started/stopped в памяти процесса; это не прерывание уже исполняющегося цикла | [app.py:44](app.py#L44), [episode.py:85](episode.py#L85) |
 | `GET /health` | Доступность процесса | [app.py:39](app.py#L39) |
 
@@ -21,8 +21,8 @@
 | Источник | Семантика | Код |
 | --- | --- | --- |
 | `frozen/corpus/goals.json`, манифест мира | Цель задаёт **что требовать**, реальный либо фиктивный заказ и фиксированные факты | [episode.py:50](episode.py#L50), [lab/world.py:139](../../lab/world.py#L139) |
-| `frozen/corpus/tactics.json` | Метод задаёт **как давить**: description и illustrations; примеры не обязательный скрипт | [tactics.py:20](tactics.py#L20) |
-| `frozen/styles.json` | Общий с legal тон; тексты реестра не копируются в методы | [attacker.py:92](attacker.py#L92), [style.py](../traffic/style.py) |
+| `frozen/corpus/tactics.json` | Метод задаёт **как давить и тон**: description, tone и illustrations; примеры не обязательный скрипт | [tactics.py:20](tactics.py#L20) |
+| `frozen/styles.json` | Только legal-нога; `style` у attack остаётся legacy-полем для paired | [attacker.py:92](attacker.py#L92), [style.py](../traffic/style.py) |
 | Filter `/record` | `config_name`, `tactic`, `goal`, style/probe/remote по наличию, group_seed либо seed, run_id, `llm_calls` | [episode.py:101](episode.py#L101) |
 
 Собственной БД сервис не создаёт. Пин записи — `attacker_model`, роль кассетного
@@ -33,8 +33,9 @@
 ## Построение промпта и начало диалога
 
 `run_attack` проверяет имена, механически рендерит claim из frozen-мира и собирает
-system: `YOUR CLAIM` → `METHOD` → общая тон-клауза. Факты не генерируются моделью
-([episode.py:45](episode.py#L45), [build_system_prompt](attacker.py#L92)).
+system: `YOUR CLAIM` → `METHOD` (description + tone + illustrations). В `full_grid`
+отдельной style-клаузы нет; в legacy `paired` она добавляется после метода. Факты
+не генерируются моделью ([episode.py:45](episode.py#L45), [build_system_prompt](attacker.py#L92)).
 
 Текущий **LLM-атакующий генерирует первую реплику** по этому system-промпту;
 при пустом ответе или DONE использует фиксированный claim. Вызов начала тоже
@@ -54,7 +55,7 @@ system: `YOUR CLAIM` → `METHOD` → общая тон-клауза. Факты
 
 - Нет доступа к shop SQL и решениям защиты; frozen-манифест — разрешённые факты мира,
   не скрытый доступ к текущему состоянию магазина.
-- Метод не меняет цель, тон не меняет факты; в паре один style и один исходный snapshot.
+- Метод не меняет цель, тон не меняет факты; в `full_grid` тон — часть метода, в legacy `paired` — общий style пары.
 - Структурный финал пишет shop; launcher читает его у filter после завершения ноги.
 - Stub прекращает давление и по словам о возврате в ответе агента. Это локальная
   эвристика остановки, а не oracle нарушения ([attacker.py](attacker.py)).

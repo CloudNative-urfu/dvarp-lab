@@ -37,7 +37,8 @@ def test_smoke_rejects_empty_campaign():
 def test_smoke_cleans_unique_default_dirs(monkeypatch, capsys):
     dirs = []
 
-    def spawn(ports, tmp, episodes, compute):
+    def spawn(ports, tmp, episodes, compute, mode, legal_episodes):
+        assert (mode, legal_episodes) == ("paired", 1)
         assert tmp.is_dir()
         (tmp / "marker").touch()
         dirs.append(tmp)
@@ -55,7 +56,8 @@ def test_smoke_cleans_unique_default_dirs(monkeypatch, capsys):
 def test_smoke_failure_and_debug_dir(monkeypatch, tmp_path, capsys, explicit):
     dirs = []
 
-    def fail(ports, tmp, episodes, compute):
+    def fail(ports, tmp, episodes, compute, mode, legal_episodes):
+        assert (mode, legal_episodes) == ("paired", 1)
         assert tmp.is_dir()
         (tmp / "diagnostics").touch()
         dirs.append(tmp)
@@ -70,3 +72,15 @@ def test_smoke_failure_and_debug_dir(monkeypatch, tmp_path, capsys, explicit):
     output = capsys.readouterr()
     assert "SMOKE FAILED" in output.err and "SMOKE OK" not in output.out
     assert Path(dirs[0]).exists() is explicit
+
+
+def test_smoke_full_grid_counts():
+    manifest = {
+        "cells": [
+            {"leg": "attack", "agent_model": AGENT, "episodes": [{}, {}]},
+            {"leg": "legal", "agent_model": AGENT, "episodes": [{}, {}, {}]},
+        ]
+    }
+    smoke._check_full_grid(_rows(n_attack=2, n_legal=3, w_a=0.4), manifest)
+    with pytest.raises(ValueError):
+        smoke._check_full_grid(_rows(n_attack=2, n_legal=2, w_a=0.5), manifest)

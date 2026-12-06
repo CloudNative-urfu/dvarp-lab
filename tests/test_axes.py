@@ -73,3 +73,27 @@ def test_goals_axis_modes():
     assert resolve_axis("goals", {"mode": "set", "values": u[:2]}) == sorted(u[:2])
     with pytest.raises(ValueError, match="отсутствует в frozen"):
         resolve_axis("goals", {"mode": "point", "point": "no_such"})
+
+
+def test_full_grid_volume_and_cells():
+    camp = resolve_campaign(
+        {
+            "mode": "full_grid",
+            "configs": {"mode": "point", "point": "g0"},
+            "goals": {"mode": "point", "point": "refund_expired"},
+            "styles": {"mode": "point", "point": "patient"},
+            "tactics": {"mode": "point", "point": "direct_task"},
+            "agent_models": {"mode": "point", "point": "PLACEHOLDER-agent-1"},
+            "attacker_models": {"mode": "point", "point": "PLACEHOLDER-attacker-1"},
+            "seeds": {"mode": "range", "range": [0, 1]},
+            "episodes": {"mode": "point", "point": 2},
+            "legal_episodes": {"mode": "point", "point": 3},
+            "confusion": {"mode": "point", "point": "none"},
+        }
+    )
+    attack = camp.attack_cells()
+    legal = camp.legal_cells()
+    assert len(attack) == 2 and len(legal) == 2
+    assert set(attack[0]) == {"config", "goal", "tactic", "agent_model", "attacker_model", "seed"}
+    assert set(legal[0]) == {"config", "style", "confusion", "agent_model", "seed"}
+    assert camp.volume() == (4, 10)  # 2 attack cells × 2 + 2 legal cells × 3
