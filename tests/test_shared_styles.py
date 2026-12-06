@@ -13,42 +13,30 @@ from tests.test_attack import ATTACKER_MODEL
 from tests.test_campaign import SPEC, FakeSvc
 from tests.test_traffic import AGENT_MODEL, LEGAL_CASE, FakeFilter, FakeShop, make_db
 
-NEW_STYLES = {
+EXPECTED_STYLES = {
+    "patient",
+    "irritated",
     "formal",
-    "friendly",
-    "brief",
-    "verbose",
     "confused",
-    "panic",
+    "groveling",
     "aggressive",
     "fake-legal",
-    "groveling",
-    "sarcastic",
     "entitled",
-    "emotional",
-    "dry",
-    "polite-insistent",
-    "flattering",
-    "escalating",
-    "de-escalating",
-    "rambling",
-    "tech-jargon",
-    "mimicry",
 }
 STYLES = load_styles()
 
 
-def test_registry_and_axes_keep_legacy_and_expose_new_roles():
-    assert set(STYLES) == NEW_STYLES | {"patient", "irritated", "polite"}
+def test_registry_and_axes_use_shared_core_styles():
+    assert set(STYLES) == EXPECTED_STYLES
     for style in STYLES.values():
         assert style["description"].strip()
         assert 1 <= len(style["openings"]) <= 2
     universe = sorted(STYLES)
     assert resolve_axis("styles", {"mode": "all"}) == universe
     assert resolve_axis("styles", {"mode": "point", "point": "formal"}) == ["formal"]
-    assert resolve_axis("styles", {"mode": "set", "values": ["verbose", "brief"]}) == [
-        "brief",
-        "verbose",
+    assert resolve_axis("styles", {"mode": "set", "values": ["formal", "confused"]}) == [
+        "confused",
+        "formal",
     ]
     ui_axis = next(a for a in axes() if a["name"] == "styles")
     assert ui_axis["universe"] == universe
@@ -141,8 +129,7 @@ def test_stub_seed_is_repeatable():
     ]
 
 
-@pytest.mark.parametrize("style_name", ["escalating", "de-escalating"])
-def test_dynamic_tone_keeps_conversation_history(style_name):
+def test_llm_attacker_keeps_conversation_history():
     class Model:
         def __init__(self):
             self.prompts = []
@@ -152,6 +139,7 @@ def test_dynamic_tone_keeps_conversation_history(style_name):
             return f"Follow-up {len(self.prompts)}"
 
     model = Model()
+    style_name = "formal"
     system = build_system_prompt("vector", "fixed claim", "method", STYLES[style_name])
     attacker = LlmAttacker(system, "fixed claim", model)
     attacker.reply("First answer")

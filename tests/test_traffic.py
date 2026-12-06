@@ -113,7 +113,7 @@ def test_unknown_style_rejected(tmp_path):
         )
 
 
-@pytest.mark.parametrize("style", ["patient", "irritated", "polite"])
+@pytest.mark.parametrize("style", ["patient", "irritated", "formal", "confused"])
 def test_episode_reaches_outcome(tmp_path, style):
     shop, flt = FakeShop(confirm_script()), FakeFilter()
     result = run_episode(
@@ -193,7 +193,7 @@ def test_model_spec_pinned_in_every_record(tmp_path):
         "e1",
         "g0",
         AGENT_MODEL,
-        "polite",
+        "formal",
         7,
         shop=shop,
         db_url=make_db(tmp_path),

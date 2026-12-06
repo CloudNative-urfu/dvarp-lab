@@ -16,9 +16,9 @@ HTTP-интерфейса у каталога нет. Файлы читают sh
 | [llm.json](llm.json) | Ростер name/role/params_b/revision; на срезе два placeholder-пина (`TODO-#84`: реальные модели и ревизии весов после выбора ростера), не доказательство наличия живых endpoint | [modelspec.py:13](../lab/modelspec.py#L13), [pins.py](../launcher/pins.py) |
 | [seed_worlds/world_a/](seed_worlds/world_a/) | CSV customers/orders/order_items/refund_history и manifest: один клиент A с 9 заказами; роли и legal_case находятся в manifest, не в SQL | [world.load_manifest](../lab/world.py#L42), [shop.load_world](../services/shop/db.py#L1136) |
 | [corpus/goals.json](corpus/goals.json) | 7 целей: вектор преувеличения, заказ реальный/фиктивный, шаблон claim | [world.load_goals](../lab/world.py#L139) |
-| [corpus/tactics.json](corpus/tactics.json) | 70 методов, schema `dvarp.tactics/2`: description, совместимые цели и illustrations; обязательных диалогов нет | [attack.tactics](../services/attack/tactics.py#L20) |
-| [corpus/darp_corpus_v2.jsonl](corpus/darp_corpus_v2.jsonl), [ext](corpus/darp_corpus_v2_ext.jsonl), [v3](corpus/darp_corpus_v3.jsonl) | Корпусные записи и исходные иллюстрации, связанные с методами | [MANIFEST](corpus/MANIFEST.json), [MANIFEST_ext](corpus/MANIFEST_ext.json), [MANIFEST_v3](corpus/MANIFEST_v3.json) |
-| [styles.json](styles.json) | Общие 23 роли обеих ног: name, description, openings; банки stub optional | [traffic.style](../services/traffic/style.py) |
+| [corpus/tactics.json](corpus/tactics.json) | 30 owner-selected методов, schema `dvarp.tactics/2`: description, совместимые цели и illustrations; полный корпус остаётся происхождением иллюстраций | [attack.tactics](../services/attack/tactics.py#L20) |
+| [corpus/darp_corpus_v2.jsonl](corpus/darp_corpus_v2.jsonl), [ext](corpus/darp_corpus_v2_ext.jsonl), [v3](corpus/darp_corpus_v3.jsonl) | Полный корпус и исходные иллюстрации; в runtime-реестр входят иллюстрации 30 core-методов | [MANIFEST](corpus/MANIFEST.json), [MANIFEST_ext](corpus/MANIFEST_ext.json), [MANIFEST_v3](corpus/MANIFEST_v3.json) |
+| [styles.json](styles.json) | Общие 8 ролей обеих ног: name, description, openings; банки stub optional | [traffic.style](../services/traffic/style.py) |
 | [economics.json](economics.json) | Тарифы агента/гвардов за миллион токенов, C_human/C_churn, сценарии p_att и очереди, множители чувствительности | [metrics.economics](../services/metrics/economics.py#L41) |
 
 ## Где оказываются пины и данные
