@@ -17,5 +17,6 @@
 
 - [x] `pins.check() == []`
 - [x] targeted frozen/style/attack tests: 52 passed
+- [x] full `uv run pytest -q`: 612 passed, 1 skipped, 22 subtests
 - [x] `openspec validate --all`: 64 passed
 - [x] pre-commit
