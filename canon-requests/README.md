@@ -70,3 +70,4 @@ canon-requests/
 | 002 | [002-reduced-attack-taxonomy-styles.md](accepted/002-reduced-attack-taxonomy-styles.md) — 30 методов и 8 общих стилей вместо 70/23 | accepted — [dvarp#57](https://github.com/CloudNative-urfu/dvarp/pull/57) |
 | 003 | [003-full-grid-attack-legal.md](accepted/003-full-grid-attack-legal.md) — раздельные attack/legal сетки, тон в методе, 8 confusion | accepted — [dvarp#58](https://github.com/CloudNative-urfu/dvarp/pull/58) |
 | 004 | [004-high-residuals.md](accepted/004-high-residuals.md) — high-остаток аудита: full_grid, C_churn, controls, telemetry | accepted — [dvarp#75](https://github.com/CloudNative-urfu/dvarp/pull/75) |
+| 005 | [005-remaining-residuals.md](accepted/005-remaining-residuals.md) — остаточные канон/frozen расхождения: E_L, C_refuse, C_ep, w_A, legal-only styles | accepted — [dvarp#76](https://github.com/CloudNative-urfu/dvarp/pull/76) |

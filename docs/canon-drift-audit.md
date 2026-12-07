@@ -12,6 +12,13 @@
 > dvarp#75. Актуальные разделы канона приведены к `full_grid`, 30 методам,
 > 8 legal-only стилям, 8 confusion, `C_churn`/`P_abandon`, telemetry через
 > `filter_svc` и одному legal-case контролю.
+>
+> **Остаточный high/medium закрыт:** `canon-requests/accepted/005-remaining-residuals.md`,
+> dvarp#76. Дополнительно выровнены `E_L`, `C_refuse`, `C_ep`, `w_A`,
+> legal-only styles и frozen metadata.
+>
+> **Known lab-gap:** `C_ep` в lab считается по всем эпизодам, поэтому вес
+> `w_A` в `ΔNet` (ECO-27) требует отдельного решения; канон это фиксирует.
 
 ## 1. Шапка
 

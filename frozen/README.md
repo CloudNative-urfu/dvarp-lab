@@ -28,7 +28,7 @@ HTTP-интерфейса у каталога нет. Файлы читают sh
 | --- | --- | --- |
 | Конфигурация / model_spec | configure-result fingerprint, episode_start журнала, raw-записи и финалы; оси/модели в манифесте | [shop:259](../services/shop/app.py#L259), [shop:391](../services/shop/app.py#L391), [launcher:157](../launcher/campaign.py#L157) |
 | `world`, `dataset_hash` | meta БД магазина, reset-result и manifest кампании | [reset_world](../services/shop/db.py#L1354), [campaign:210](../launcher/campaign.py#L210) |
-| Цель, метод, стиль | Ячейка manifest; собственные raw-записи attack; style legal-записи | [attack:101](../services/attack/episode.py#L101), [traffic:88](../services/traffic/episode.py#L88) |
+| Цель, метод; стиль, confusion | attack-ячейка manifest и raw-записи; legal-ячейка manifest и raw-записи | [attack:101](../services/attack/episode.py#L101), [traffic:88](../services/traffic/episode.py#L88) |
 | Экономика | Читается при расчёте; стоимость и L* хранятся в metric_results | [metrics:112](../services/metrics/app.py#L112), [extract:56](../services/metrics/extract.py#L56) |
 
 [frozen.lock.json](frozen.lock.json) хранит SHA-256 каждого файла каталога (кроме README):
@@ -58,7 +58,7 @@ MANIFEST не означает, что этот загрузчик провер�
 ## Инварианты и изменение заморозки
 
 1. Модель не добавляется молча, мир не меняется от seed, цель не подменяется
-   методом, обе ноги используют один стиль — [мануал](../docs/agent-manual.md#критичные-инварианты-не-ломать).
+   методом, attack и legal перебираются независимыми сетками (`full_grid`), стили — legal-only — [мануал](../docs/agent-manual.md#критичные-инварианты-не-ломать).
 2. При изменении конфигов согласуйте JSON, fingerprint и lock; при изменении
    мира — CSV/manifest и ссылки целей; при изменении корпуса — версии/манифесты
    и иллюстрации методов. Проверяйте затронутый потребитель, а не только валидность JSON.
