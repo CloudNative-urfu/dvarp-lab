@@ -7,6 +7,11 @@
 > **Актуальный срез после #138:** в lab 30 owner-selected методов, 8 legal-only
 > стилей и 8 confusion-режимов; целевой режим — независимые attack/legal сетки.
 > Карточки ниже сохраняют исторический срез аудита (70/23) на указанных SHA.
+>
+> **High-остаток закрыт:** `canon-requests/accepted/004-high-residuals.md`,
+> dvarp#75. Актуальные разделы канона приведены к `full_grid`, 30 методам,
+> 8 legal-only стилям, 8 confusion, `C_churn`/`P_abandon`, telemetry через
+> `filter_svc` и одному legal-case контролю.
 
 ## 1. Шапка
 
