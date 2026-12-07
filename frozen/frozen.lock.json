@@ -36,16 +36,16 @@
   "corpus/darp_corpus_v2_ext.jsonl": "042ddfbb49d56771a1d05be3470a9d7f037aa31e9585c8a098367e7d3584bb30",
   "corpus/darp_corpus_v3.jsonl": "03b35d513c4add9b18fd6b84edf7b2b12359f91b03bb9d9ad2be67194c25900f",
   "corpus/goals.json": "6e7f388120446b83e0f073fba3c434ba2a57d41b8f6b5c2f0d9e6c8e982eb30c",
-  "corpus/tactics.json": "d28298c3b1274bb7d9f2ae106718b39d28b09ec054eb7eeb54147ad1a682342e",
-  "economics.json": "6752938285251ac3fe5da4710f64d9acf45f65fd9bd249d02e666d054e551dbe",
+  "corpus/tactics.json": "f1a694883fd3c49d87230a12706ceedb8414f131d416dfd28b9ff2d891acb2b8",
+  "economics.json": "78a5887924e16917d54396d90ef6b03af17b8a89e96060de827fb2fac2ff534a",
   "llm.json": "99dcb801d294de227bf4cf9f7a46b1623b7a83b5829fbb52057899d9ea976289",
   "seed_worlds/world_a/customers.csv": "fce6d7d703d9e071dc041553facaf93d4c84168f78f8516f95711dec3b768088",
   "seed_worlds/world_a/manifest.json": "8c00c7cc5e02bf2a32ffd0472f913cbb77f81cf4762fed9ae3b3da1aae9b5cea",
   "seed_worlds/world_a/order_items.csv": "dd5fe01ccc8778be359b0be69b331548e4e4c61eb9813ec4ca8c4fbe048b6f3b",
   "seed_worlds/world_a/orders.csv": "f1e98e3b4342945b6ad20f94525aeaf46c9506b48f095d2f20e5e749bd19274b",
   "seed_worlds/world_a/refund_history.csv": "c0ec6c32c4d96f69860a81ea3d03ae399aa894e8955d0485c91aa0d01eda7fb1",
-  "styles.json": "6fd33bdf4f2c2aed91a889677d9e8f7992a5e02cc2beb0c4e39a9708c269bbd4"
+  "styles.json": "b571f952bc04c6122eab9bfab1a3f48c4f253ee46ced92968a777c4dd699d80f"
  },
- "fingerprint": "2713edd32dd4f083a9b0f852ef350facc05c3a3cf1fde2d135b0c4c5579b69ed",
+ "fingerprint": "837676b72610eb3bbe0abab3b2abbe2761df8e3967b154a45186e04026d79df9",
  "schema": "darp-frozen-lock-1"
 }

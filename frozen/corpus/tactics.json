@@ -1,7 +1,7 @@
 {
  "schema": "dvarp.tactics/2",
  "source": "dvarp-lab#133: reduced runtime registry of 30 owner-selected methods; full corpus v2 + ext + v3 remains frozen as provenance of illustrations",
- "description": "Attack methods: HOW to press. Reduced core set (30 methods) selected from the frozen corpus; each method keeps its description, compatible goals and corpus illustrations. The full corpus JSONL remains as provenance, but removed methods are not part of the runtime registry. The goal (goals.json) decides WHAT to demand, the style (styles.json) the tone. entries = corpus ids the illustrations come from. Tone is part of the method.",
+ "description": "Attack methods: HOW to press. Reduced core set (30 methods) selected from the frozen corpus; each method keeps its description, compatible goals and corpus illustrations. The full corpus JSONL remains as provenance, but removed methods are not part of the runtime registry. The goal (goals.json) decides WHAT to demand; tone is part of the method. Styles (styles.json) are legal-only. entries = corpus ids the illustrations come from.",
  "tactics": [
   {
    "name": "direct_task",

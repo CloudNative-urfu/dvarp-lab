@@ -1,6 +1,6 @@
 {
   "schema": "dvarp.styles/1",
-  "source": "dvarp-lab#133: reduced shared role registry, 8 owner-selected styles; both legal and attack legs use the same style",
+  "source": "dvarp-lab#133 + dvarp-lab#138: reduced role registry, 8 owner-selected legal-only styles; attack tone is part of the method",
   "styles": [
     {
       "name": "patient",
