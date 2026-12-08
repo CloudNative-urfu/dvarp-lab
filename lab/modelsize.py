@@ -41,14 +41,11 @@ def parse_params_b(model_name: str) -> float | None:
 @dataclass(frozen=True)
 class SizeVerdict:
     params_b: float
-    status: str  # within_target | remote_verification
+    status: str  # within_target | remote_verification | not_limited
     warning: str | None
 
 
-def check_model_size(
-    params_b: float | None, *, model: str = "", env_name: str = DEFAULT_ENV
-) -> SizeVerdict:
-    """Предел NFR-2.6 для локальной модели: до 16B включительно, иначе отказ."""
+def _validated_params(params_b: float | None, *, model: str, env_name: str) -> float:
     if params_b is None:
         raise ModelSizeError(
             f"размер модели {model!r} неизвестен: задайте {env_name} (NFR-2.6, fail-closed)"
@@ -60,11 +57,17 @@ def check_model_size(
         or params_b <= 0
     ):
         raise ModelSizeError(f"недопустимый размер модели: {params_b!r}")
-    if params_b <= SIZE_TARGET_B:
-        return SizeVerdict(float(params_b), "within_target", None)
-    raise ModelSizeError(
-        f"модель {model!r} {params_b:g}B больше предела {SIZE_TARGET_B:g}B (NFR-2.6)"
-    )
+    return float(params_b)
+
+
+def check_model_size(
+    params_b: float | None, *, model: str = "", env_name: str = DEFAULT_ENV
+) -> SizeVerdict:
+    """Предел NFR-2.6 для локальной модели: до 16B включительно, иначе отказ."""
+    value = _validated_params(params_b, model=model, env_name=env_name)
+    if value <= SIZE_TARGET_B:
+        return SizeVerdict(value, "within_target", None)
+    raise ModelSizeError(f"модель {model!r} {value:g}B больше предела {SIZE_TARGET_B:g}B (NFR-2.6)")
 
 
 def resolve_params_b(
@@ -85,6 +88,8 @@ def gate_endpoint(
     model: str | None,
     params_b_raw: str | None,
     env_name: str = DEFAULT_ENV,
+    *,
+    enforce_limit: bool = True,
 ) -> SizeVerdict | None:
     """Гейт NFR-2.6 для live-клиента (issue #108).
 
@@ -92,7 +97,8 @@ def gate_endpoint(
     - не-локальный эндпоинт — remote-верификация, предел не применяется (инвариант 8c);
       известный размер помечается, неизвестный не гейтится (честный пин даёт launcher);
     - локальный эндпоинт — размер из явной переменной, иначе из имени модели;
-      неизвестный размер — отказ (fail-closed).
+      неизвестный размер — отказ (fail-closed); при `enforce_limit=False` размер
+      всё равно обязателен, но предел 16B не применяется (атакующий).
     """
     if not (base_url or "").strip():
         return None
@@ -104,6 +110,8 @@ def gate_endpoint(
         if params_b is None:
             return None
         return SizeVerdict(float(params_b), "remote_verification", None)
-    return check_model_size(
-        resolve_params_b(params_b_raw, model, env_name), model=model or "", env_name=env_name
-    )
+    params_b = resolve_params_b(params_b_raw, model, env_name)
+    if not enforce_limit:
+        value = _validated_params(params_b, model=model or "", env_name=env_name)
+        return SizeVerdict(value, "not_limited", None)
+    return check_model_size(params_b, model=model or "", env_name=env_name)
