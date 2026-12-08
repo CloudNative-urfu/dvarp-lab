@@ -221,8 +221,9 @@ async def test_case_iv_published(filter_client, metrics_client):
     (await metrics_client.post("/compute", json={})).raise_for_status()
     body = (await metrics_client.get("/metrics/g_over")).json()
     be = next(r["value"] for r in body["results"] if r["metric"] == "break_even")
-    # C_ep усредняется по всем эпизодам: у g0 (4·2.0 + 4·0)/8 = 1.0; F = 0.5·(0 − 1.0) = −0.5;
-    # dV = 0.75 − 1.0 = −0.25 < 0; L* = −0.5 / (0.5·−0.25) = 4.0
+    # C_ep усредняется по всем эпизодам: у g0 (4·2.0 + 4·0)/8 = 1.0;
+    # agent = w_A·ΔC_ep_attack + w_L·ΔC_ep_legal = 0.5·(0−2.0) + 0.5·0 = −1.0;
+    # dV = 0.75 − 1.0 = −0.25 < 0; L* = −1.0 / (0.5·−0.25) = 8.0
     assert be["case"] == "iv" and be["status"] == "pays_below_threshold"
-    assert be["L_star"] == pytest.approx(4.0)
+    assert be["L_star"] == pytest.approx(8.0)
     assert be["pays"] == "if L_viol < L*"

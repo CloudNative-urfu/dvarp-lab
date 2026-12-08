@@ -3,6 +3,8 @@
 - **Дата:** 2026-12-08
 - **Источник:** issue dvarp-lab#143, follow-up к #141
 - **Статус:** accepted — канон ревизован PR https://github.com/CloudNative-urfu/dvarp/pull/76
+- **Обновление:** оговорка `C_ep`/ECO-27 отменена заявкой 006: `C_ep` —
+  flow-average, `agent=ΔC_ep` без повторного `w_A`.
 
 ## Что сделано в dvarp-lab
 

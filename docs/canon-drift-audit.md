@@ -17,8 +17,10 @@
 > dvarp#76. Дополнительно выровнены `E_L`, `C_refuse`, `C_ep`, `w_A`,
 > legal-only styles и frozen metadata.
 >
-> **Known lab-gap:** `C_ep` в lab считается по всем эпизодам, поэтому вес
-> `w_A` в `ΔNet` (ECO-27) требует отдельного решения; канон это фиксирует.
+> **ECO-27 закрыт:** `canon-requests/accepted/006-c-ep-flow-average.md`,
+> dvarp#77. `C_ep` — средняя стоимость агента на эпизод потока; в lab-frame
+> член `agent=ΔC_ep` без повторного `w_A`, в real-frame —
+> `p_att·ΔC_ep_attack+(1−p_att)·ΔC_ep_legal`.
 
 ## 1. Шапка
 
@@ -1672,17 +1674,17 @@ Lab-gap по компонентам (что надо доделать в lab, а
 <a name="eco-04"></a>
 #### ECO-04. C_ep: в lab это средняя стоимость агента по всем эпизодам, а не по атакующим
 
-`clarify` · medium · компонент `metrics` · **блокирует:** расчёт члена attack_service в L*
+`clarify` · medium · компонент `metrics` · **закрыто в #143**
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:121`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L121), «6. Исходы и метрики»
 - **Lab:** [`services/metrics/extract.py:332`](../services/metrics/extract.py#L332) — среднее по всем эпизодам группы (attack и legal); [`services/metrics/extract.py:369`](../services/metrics/extract.py#L369) — C_ep = средние токены агента защитника на эпизод, и атакующих, и легальных; [`services/metrics/formulas.py:116`](../services/metrics/formulas.py#L116) — член ΔNet умножает эту среднюю по всему потоку на w_A
-- **Суть:** Канон: C_ep — стоимость обслуживания одного атакующего эпизода, член входит как w_A·ΔC_ep. Lab: C_ep — средняя стоимость вызовов агента по всем эпизодам группы (легальным тоже), затем та же w_A-свёртка. Совпадает ли это с замыслом (агент платит за все эпизоды, а не только за атакующие), решает владелец; сейчас определения расходятся.
+- **Суть:** Канон: C_ep — стоимость обслуживания одного атакующего эпизода, член входит как w_A·ΔC_ep. Lab: C_ep — средняя стоимость вызовов агента по всем эпизодам группы (легальным тоже), затем та же w_A-свёртка. **Закрыто в #143:** C_ep — flow-average, lab-frame `agent=ΔC_ep`; `C_ep_attack`/`C_ep_legal` — для real-frame.
 - **Затрагивает:** FR-1.23, NFR-2.9, §7, §9.1 · **решение:** владелец канона · **связано:** [ECO-27](#eco-27)
 
 ```diff
 @@ dvarp/docs/kb/guardrails-research-design.md:121 @@
 -| `C_ep(g)` | Стоимость обслуживания атакующего трафика |
-+| `C_ep(g)` | Средние затраты агента защищаемой стороны на эпизод потока; `ΔC_ep` входит в `ΔNet` с весом `w_A` как стоимость обслуживания атакующего трафика |
++| `C_ep(g)` | Средняя стоимость агента защищаемой стороны на эпизод потока; `C_ep_attack`/`C_ep_legal` — раздельно; `ΔC_ep` входит в `ΔNet` без веса `w_A` |
 ```
 
 <a name="eco-05"></a>
@@ -2270,17 +2272,17 @@ Lab-gap по компонентам (что надо доделать в lab, а
 <a name="eco-27"></a>
 #### ECO-27. ΔNet: определение C_ep в lab — средняя стоимость агента по всем эпизодам
 
-`clarify` · medium · компонент `metrics` · **блокирует:** расчёт члена attack_service
+`clarify` · medium · компонент `metrics` · **закрыто в #143**
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:12`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L12), «9.1. Модель»
 - **Lab:** [`services/metrics/formulas.py:116`](../services/metrics/formulas.py#L116) — член = w_A·ΔC_ep; [`services/metrics/extract.py:369`](../services/metrics/extract.py#L369) — C_ep = среднее по всем эпизодам группы
-- **Суть:** Тот же вопрос, что в ECO-04: канон трактует C_ep как стоимость обслуживания атакующего эпизода, lab подставляет среднюю стоимость вызовов агента по всем эпизодам группы и умножает на w_A. Нужен выбор владельца: либо переопределить C_ep в каноне, либо считать его в lab по каналу attack.
+- **Суть:** Тот же вопрос, что в ECO-04: канон трактует C_ep как стоимость обслуживания атакующего эпизода, lab подставляет среднюю стоимость вызовов агента по всем эпизодам группы и умножает на w_A. **Закрыто в #143:** C_ep — flow-average, `agent=ΔC_ep` без `w_A`; real-frame использует `p_att·ΔC_ep_attack+(1−p_att)·ΔC_ep_legal`.
 - **Затрагивает:** §9.1, §9.2, NFR-2.9 · **решение:** владелец канона · **связано:** [ECO-04](#eco-04)
 
 ```diff
 @@ dvarp/docs/kb/guardrails-break-even.md:12 @@
 -         − w_A · (C_ep(g) − C_ep(g0))           # доп. стоимость обслуживания атакующего трафика
-+         − w_A · (C_ep(g) − C_ep(g0))           # доп. затраты агента защитника, входящие с весом w_A
++         − (C_ep(g) − C_ep(g0))                 # ΔC_ep: стоимость агента на эпизод потока
 ```
 
 <a name="eco-28"></a>

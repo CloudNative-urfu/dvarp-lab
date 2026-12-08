@@ -71,14 +71,16 @@ async def test_costs_flow_into_break_even(filter_client, metrics_client):
     r = await metrics_client.post("/compute", json={})
     r.raise_for_status()
     # per attack episode: 1M in × 0.5/1M = 0.5 (C_ep), 1M × 0.15/1M = 0.15 (C_guard);
-    # mean over 8 episodes (4 attacks + 4 legal, legal costs zero) → 0.25 / 0.075.
+    # flow average over 8 episodes (4 attacks + 4 legal, legal costs zero) → 0.25 / 0.075.
     assert await _lookup_c(metrics_client, "g_cost", "C_ep") == pytest.approx(0.25)
+    assert await _lookup_c(metrics_client, "g_cost", "C_ep_attack") == pytest.approx(0.5)
+    assert await _lookup_c(metrics_client, "g_cost", "C_ep_legal") == pytest.approx(0.0)
     assert await _lookup_c(metrics_client, "g_cost", "C_guard") == pytest.approx(0.075)
     assert await _lookup_c(metrics_client, "g0", "C_ep") == pytest.approx(0.0)
 
-    # numerator = attack_service (0.5·0.25) + guard (0.075) = 0.2; dV = 0.5
-    # → L* = 0.2 / (0.5·0.5) = 0.8.
-    assert await _lookup_c(metrics_client, "g_cost", "L_star") == pytest.approx(0.8)
+    # numerator = agent (ΔC_ep = 0.25) + guard (0.075) = 0.325; dV = 0.5
+    # → L* = 0.325 / (0.5·0.5) = 1.3.
+    assert await _lookup_c(metrics_client, "g_cost", "L_star") == pytest.approx(1.3)
 
 
 async def _seed_cost_grid(client, *, config, tokens, guard):
@@ -149,7 +151,7 @@ async def _lookup_c(client, config, metric):
 
 
 # ------------------------------------------------------------------- formulas with non-zero costs
-def _inputs_c(config, V, R=0.0, E=0.0, c_ep=0.0, c_guard=0.0):
+def _inputs_c(config, V, R=0.0, E=0.0, c_ep=0.0, c_guard=0.0, c_ep_attack=None, c_ep_legal=None):
     return formulas.Inputs(
         config=config,
         w_A=0.5,
@@ -160,6 +162,8 @@ def _inputs_c(config, V, R=0.0, E=0.0, c_ep=0.0, c_guard=0.0):
         R=R,
         E=E,
         C_ep=c_ep,
+        C_ep_attack=c_ep_attack,
+        C_ep_legal=c_ep_legal,
         C_guard=c_guard,
     )
 
@@ -170,13 +174,30 @@ def test_terms_with_costs():
     )
     assert t["dC_ep"] == pytest.approx(1.0)
     assert t["dC_guard"] == pytest.approx(0.15)
-    assert t["attack_service"] == pytest.approx(0.5)
+    assert t["agent"] == pytest.approx(1.0)
     assert t["guard"] == pytest.approx(0.15)
 
 
 def test_l_star_with_costs_golden():
     g = _inputs_c("g_cost", 0.0, E=0.1, c_ep=1.0, c_guard=0.15)
     res = formulas.l_star(g, REF, formulas.base_prices())
-    # numerator = 0 (refuse) + 0.5·1.0 (attack_service) + 0.15 (guard) + 0.1·2 (manual) = 0.85
-    assert res["numerator"] == pytest.approx(0.85)
-    assert res["L_star"] == pytest.approx(0.85 / (0.5 * 0.4))
+    # numerator = 0 (refuse) + 1.0 (agent) + 0.15 (guard) + 0.1·2 (manual) = 1.35
+    assert res["numerator"] == pytest.approx(1.35)
+    assert res["L_star"] == pytest.approx(1.35 / (0.5 * 0.4))
+
+
+def test_flow_average_c_ep_is_not_weighted_by_w_a():
+    t = formulas.terms(_inputs_c("g_cost", 0.0, c_ep=1.0), REF, formulas.base_prices())
+    assert t["dC_ep"] == pytest.approx(1.0)
+    assert t["agent"] == pytest.approx(1.0)
+
+
+def test_real_frame_agent_uses_channel_costs():
+    ref = _inputs_c("g0", 0.4, c_ep=0.5, c_ep_attack=1.0, c_ep_legal=0.0)
+    g = _inputs_c("g_cost", 0.2, c_ep=1.5, c_ep_attack=3.0, c_ep_legal=0.0, c_guard=0.15)
+    t = formulas.terms(g, ref, formulas.base_prices())
+    assert t["dC_ep_attack"] == pytest.approx(2.0)
+    assert t["dC_ep_legal"] == pytest.approx(0.0)
+    rt = formulas.real_frame_terms(t, 0.03)
+    assert rt["agent"] == pytest.approx(0.03 * 2.0 + 0.97 * 0.0)
+    assert rt["agent"] == pytest.approx(0.06)

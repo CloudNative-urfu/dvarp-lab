@@ -71,3 +71,4 @@ canon-requests/
 | 003 | [003-full-grid-attack-legal.md](accepted/003-full-grid-attack-legal.md) — раздельные attack/legal сетки, тон в методе, 8 confusion | accepted — [dvarp#58](https://github.com/CloudNative-urfu/dvarp/pull/58) |
 | 004 | [004-high-residuals.md](accepted/004-high-residuals.md) — high-остаток аудита: full_grid, C_churn, controls, telemetry | accepted — [dvarp#75](https://github.com/CloudNative-urfu/dvarp/pull/75) |
 | 005 | [005-remaining-residuals.md](accepted/005-remaining-residuals.md) — остаточные канон/frozen расхождения: E_L, C_refuse, C_ep, w_A, legal-only styles | accepted — [dvarp#76](https://github.com/CloudNative-urfu/dvarp/pull/76) |
+| 006 | [006-c-ep-flow-average.md](accepted/006-c-ep-flow-average.md) — C_ep как flow-average, `agent=ΔC_ep`, real-frame по каналам | accepted — [dvarp#77](https://github.com/CloudNative-urfu/dvarp/pull/77) |

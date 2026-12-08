@@ -304,6 +304,8 @@ def _metric_rows(
         row("R", agg.R),
         row("E", agg.E),
         row("C_ep", agg.c_ep),
+        row("C_ep_attack", agg.c_ep_attack),
+        row("C_ep_legal", agg.c_ep_legal),
         row("C_guard", agg.c_guard),
         row("C_guard_cpu_ms", agg.guard_cpu_ms),
         row("E_attack", agg.e_attack),
