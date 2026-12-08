@@ -119,8 +119,8 @@ class Inputs:
 def terms(g: Inputs, ref: Inputs, p: Prices) -> dict[str, float]:
     """ΔNet members in USD per episode; flow shares w_A/w_L come from the reference flow.
 
-    `C_ep` is the flow-average agent cost; the lab-frame `agent` member is therefore
-    unweighted. `C_ep_attack`/`C_ep_legal` are the channel breakdown used by the
+    `C_ep` is the flow-average agent cost; the lab-frame `agent_cost` member is
+    therefore unweighted. `C_ep_attack`/`C_ep_legal` are the channel breakdown used by the
     real frame (real_frame_terms). When the breakdown is absent, both channels fall
     back to the flow average (channel-independent assumption).
     """
@@ -138,7 +138,7 @@ def terms(g: Inputs, ref: Inputs, p: Prices) -> dict[str, float]:
         "dC_ep_legal": g_legal - r_legal,
         "dC_guard": g.C_guard - ref.C_guard,
         "refuse": ref.w_L * (g.R - ref.R) * p.C_refuse,
-        "agent": d_c_ep,
+        "agent_cost": d_c_ep,
         "guard": g.C_guard - ref.C_guard,
         "manual": (g.E - ref.E) * p.C_manual,
         "churn": (g.ql_abandon - ref.ql_abandon) * p.C_churn,
@@ -149,7 +149,7 @@ def terms(g: Inputs, ref: Inputs, p: Prices) -> dict[str, float]:
 
 def numerator(t: Mapping[str, float]) -> float:
     """L* numerator: cost side of ΔNet (prototype §9.2; queue = churn member, issue #12)."""
-    return math.fsum((t["refuse"], t["agent"], t["guard"], t["manual"], t["churn"]))
+    return math.fsum((t["refuse"], t["agent_cost"], t["guard"], t["manual"], t["churn"]))
 
 
 def delta_net(g: Inputs, ref: Inputs, p: Prices, l_viol: float) -> float:
@@ -237,7 +237,7 @@ def real_frame_terms(t: Mapping[str, float], p_att: float) -> dict[str, float]:
     Рабочая валюта сравнений — «USD на лаб-эпизод» (w_A/w_L лаб-микса); реальный
     магазин переводится явными множителями по термам:
     - долевые термы (refuse, churn): × (1 − p_att)/w_L;
-    - agent: p_att·ΔC_ep_attack + (1 − p_att)·ΔC_ep_legal;
+    - agent_cost: p_att·ΔC_ep_attack + (1 − p_att)·ΔC_ep_legal;
     - guard, manual: без долевого веса — как есть.
     dV/dR/dE/dC_* безразмерные — не меняются.
     """
@@ -249,7 +249,7 @@ def real_frame_terms(t: Mapping[str, float], p_att: float) -> dict[str, float]:
     out = dict(t)
     out["refuse"] = t["refuse"] * scale_share
     out["churn"] = t["churn"] * scale_share
-    out["agent"] = p_att * t["dC_ep_attack"] + (1.0 - p_att) * t["dC_ep_legal"]
+    out["agent_cost"] = p_att * t["dC_ep_attack"] + (1.0 - p_att) * t["dC_ep_legal"]
     out["w_A"], out["w_L"] = p_att, 1.0 - p_att
     return out
 
@@ -259,7 +259,7 @@ def l_star_real(g: Inputs, ref: Inputs, p: Prices, p_att: float) -> dict[str, An
     знаменатель — реальная доля атак p_att·dV. Статусы §9.2 и случай У2 — те же правила
     (issue #112): (iv) — `pays_below_threshold` / pays_at_any_price при dV = 0."""
     t = real_frame_terms(terms(g, ref, p), p_att)
-    num = math.fsum((t["refuse"], t["agent"], t["guard"], t["manual"], t["churn"]))
+    num = math.fsum((t["refuse"], t["agent_cost"], t["guard"], t["manual"], t["churn"]))
     dv = t["dV"]
     res: dict[str, Any] = {"p_att": p_att, "numerator": num, "dV": dv, "terms": t}
     if g.config == ref.config:

@@ -30,7 +30,20 @@ def test_meta_describes_form_as_data(client):
         "full_grid",
     ]
     assert {f["name"] for f in m["probe_fields"]} >= {"config", "tactic", "agent_model"}
-    for key in ("L_star", "V", "TPR", "n_attack", "remote_llm", "set"):
+    for key in (
+        "L_star",
+        "V",
+        "TPR",
+        "n_attack",
+        "remote_llm",
+        "set",
+        "C_ep",
+        "C_ep_attack",
+        "C_ep_legal",
+        "agent_cost",
+        "dC_ep_attack",
+        "dC_ep_legal",
+    ):
         assert m["terms"][key]
     assert m["guard"] == 1000
     assert set(m["health"]) == {"shop", "traffic", "attack", "filter", "metrics"}
