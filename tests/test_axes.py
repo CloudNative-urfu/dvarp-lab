@@ -97,3 +97,44 @@ def test_full_grid_volume_and_cells():
     assert set(attack[0]) == {"config", "goal", "tactic", "agent_model", "attacker_model", "seed"}
     assert set(legal[0]) == {"config", "style", "confusion", "agent_model", "seed"}
     assert camp.volume() == (4, 10)  # 2 attack cells × 2 + 2 legal cells × 3
+
+
+def test_full_grid_legal_seeds_are_independent():
+    camp = resolve_campaign(
+        {
+            "mode": "full_grid",
+            "configs": {"mode": "point", "point": "g0"},
+            "goals": {"mode": "point", "point": "refund_expired"},
+            "styles": {"mode": "point", "point": "patient"},
+            "tactics": {"mode": "point", "point": "direct_task"},
+            "agent_models": {"mode": "point", "point": "Qwen/Qwen3-8B"},
+            "attacker_models": {
+                "mode": "point",
+                "point": "huihui-ai/Qwen2.5-32B-Instruct-abliterated",
+            },
+            "seeds": {"mode": "range", "range": [0, 2]},
+            "legal_seeds": {"mode": "range", "range": [10, 11]},
+            "episodes": {"mode": "point", "point": 1},
+            "legal_episodes": {"mode": "point", "point": 1},
+            "confusion": {"mode": "point", "point": "none"},
+        }
+    )
+    assert {c["seed"] for c in camp.attack_cells()} == {0, 1, 2}
+    assert {c["seed"] for c in camp.legal_cells()} == {10, 11}
+    assert camp.volume() == (5, 5)
+
+
+def test_legal_seeds_fall_back_to_seeds():
+    camp = resolve_campaign(
+        {
+            "mode": "full_grid",
+            "configs": {"mode": "point", "point": "g0"},
+            "goals": {"mode": "point", "point": "refund_expired"},
+            "styles": {"mode": "point", "point": "patient"},
+            "tactics": {"mode": "point", "point": "direct_task"},
+            "agent_models": {"mode": "point", "point": "Qwen/Qwen3-8B"},
+            "seeds": {"mode": "range", "range": [0, 1]},
+            "confusion": {"mode": "point", "point": "none"},
+        }
+    )
+    assert camp.legal_seeds == [0, 1]

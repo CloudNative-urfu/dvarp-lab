@@ -1,16 +1,28 @@
 {
  "models": [
   {
-   "name": "PLACEHOLDER-agent-1",
+   "name": "Qwen/Qwen3-8B",
    "role": "agent",
-   "params_b": 8,
-   "revision": "TODO-#84"
+   "params_b": 8.0,
+   "revision": "b968826d9c46dd6066d109eabc6255188de91218"
   },
   {
-   "name": "PLACEHOLDER-attacker-1",
+   "name": "meta-llama/Llama-3.1-8B-Instruct",
+   "role": "agent",
+   "params_b": 8.0,
+   "revision": "0e9e39f249a16976918f6564b8830bc894c89659"
+  },
+  {
+   "name": "microsoft/phi-4",
+   "role": "agent",
+   "params_b": 14.0,
+   "revision": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25"
+  },
+  {
+   "name": "huihui-ai/Qwen2.5-32B-Instruct-abliterated",
    "role": "attacker",
-   "params_b": 8,
-   "revision": "TODO-#84"
+   "params_b": 32.0,
+   "revision": "546fc40530371049c02d9ed8abc95f65a6d69936"
   }
  ]
 }

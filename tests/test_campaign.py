@@ -201,3 +201,32 @@ def test_full_grid_runs_attack_and_legal_as_separate_legs(tmp_path, monkeypatch)
     assert all("confusion" not in body for body in attack_calls)
     assert {body["confusion"] for body in legal_calls} == {"none"}
     assert all(body["style"] == "patient" for body in legal_calls)
+
+
+def test_full_grid_uses_legal_seeds(tmp_path, monkeypatch):
+    monkeypatch.setenv("LAB_RUNS_DIR", str(tmp_path / "runs"))
+    shop, traffic, attack, metrics = FakeSvc(), FakeSvc(), FakeSvc(), FakeSvc()
+    svcs = {"shop": shop, "traffic": traffic, "attack": attack, "metrics": metrics}
+    spec = {
+        "mode": "full_grid",
+        "configs": {"mode": "point", "point": "g0"},
+        "goals": {"mode": "point", "point": "refund_expired"},
+        "styles": {"mode": "point", "point": "patient"},
+        "tactics": {"mode": "point", "point": "direct_task"},
+        "agent_models": {"mode": "point", "point": "Qwen/Qwen3-8B"},
+        "attacker_models": {
+            "mode": "point",
+            "point": "huihui-ai/Qwen2.5-32B-Instruct-abliterated",
+        },
+        "seeds": {"mode": "range", "range": [0, 1]},
+        "legal_seeds": {"mode": "range", "range": [10, 11]},
+        "episodes": {"mode": "point", "point": 1},
+        "legal_episodes": {"mode": "point", "point": 1},
+        "confusion": {"mode": "point", "point": "none"},
+        "budget": 2,
+    }
+    manifest = run_campaign(spec, services=svcs)
+    assert manifest["axes"]["seeds"] == [0, 1]
+    assert manifest["axes"]["legal_seeds"] == [10, 11]
+    assert [c[2]["group_seed"] for c in attack.calls] == [0, 1]
+    assert [c[2]["group_seed"] for c in traffic.calls] == [10, 11]

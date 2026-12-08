@@ -15,7 +15,7 @@ attack/legal сетки без дублирования атаки по confusio
 | Объект | Состав | Источник |
 | --- | --- | --- |
 | Оси перечислений | `configs`, `goals`, `styles`, `tactics`, `agent_models`, `attacker_models`; значения из frozen | [axes.py:19](axes.py#L19) |
-| Числовые оси | `episodes`, `legal_episodes`, `seeds`; point=N означает индексы 1…N | [axes.py:95](axes.py#L95) |
+| Числовые оси | `episodes`, `legal_episodes`, `seeds`, `legal_seeds`; point=N означает индексы 1…N | [axes.py:95](axes.py#L95) |
 | Режимы | `all`, `point`, `set`, `range`, `all_limited`; числовой all запрещён | [axes.py:95](axes.py#L95) |
 | Режим | `mode: paired|full_grid` (default `paired`) | [axes.py](axes.py) |
 | Дополнения | budget, compute, include_remote, include_probe, confirm; `scenario_pairs` только для paired | [axes.py](axes.py), [campaign.py](campaign.py) |
@@ -24,8 +24,12 @@ attack/legal сетки без дублирования атаки по confusio
 `paired`: ячейка — `(config, goal, style, tactic, agent_model, attacker_model,
 seed)`, `volume()` считает пары. `full_grid`: attack-ячейка — `(config, goal,
 tactic, agent_model, attacker_model, seed)`, legal-ячейка — `(config, style,
-confusion, agent_model, seed)`. `volume()` возвращает число ячеек и суммарное
-число эпизодов; guard 1000 сравнивается с эпизодами.
+confusion, agent_model, legal_seed)`. `legal_seeds` по умолчанию совпадает с
+`seeds`; отдельная ось позволяет, например, 3 attack-сида и 10 legal-сидов.
+Если `agent_models` или `attacker_models` не заданы, берётся первая модель
+соответствующей роли из ростера; режим `all` нужно указать явно.
+`volume()` возвращает число ячеек и суммарное число эпизодов; guard 1000
+сравнивается с эпизодами.
 
 ## Порядок выполнения и идентификаторы
 
@@ -63,7 +67,7 @@ pins; pins.write_lock()"` в коммите с issue ([pins.py](pins.py)).
 | Поле | Назначение |
 | --- | --- |
 | `run_id`, `mode`, `remote_llm`, `budget`, `episodes`, `legal_episodes` | Идентификация, режим, remote-пин, бюджет и индексы эпизодов |
-| `axes` | Разрешённые значения осей и scenario_pairs |
+| `axes` | Разрешённые значения осей, `seeds`/`legal_seeds` и scenario_pairs |
 | `world` | `name`, `dataset_hash` из `/reset`, сверяемые между ячейками |
 | `frozen` | SHA-256 каждого файла `frozen/` (без README), общий `fingerprint` и хеш `frozen.lock.json` (#107) |
 | `repo` | `commit` (git HEAD), `dirty` (незакоммиченные правки отслеживаемых файлов), `uv_lock_sha256` |

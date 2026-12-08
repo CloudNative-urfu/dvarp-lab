@@ -239,7 +239,8 @@ uv run python -m launcher run --config g0 --episodes 2 --compute
 
 ## Открытые места (актуализировать по мере закрытия)
 
-- `frozen/llm.json` — плейсхолдер до задачи #84 (выбор моделей desmitry/Kirill);
+- `frozen/llm.json` — зафиксированы три агент-модели (Qwen3-8B, Llama-3.1-8B-Instruct,
+  Phi-4-14B) и одна uncensored атакующая; при замене модели — перезаморозка lock;
 - PostgreSQL-путь не обкатан (dev на SQLite) — обкатать на сервере прогонов;
 - адаптивная память атакующего (усиление поверх тактик) — будущая ревизия;
   реестр методов — owner-selected core set из 30 методов (dvarp-lab#133);

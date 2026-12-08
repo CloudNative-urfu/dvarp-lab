@@ -22,6 +22,7 @@ def test_meta_describes_form_as_data(client):
     assert "set" in axes["configs"]["modes"] and "set" in axes["seeds"]["modes"]
     assert "all" not in axes["episodes"]["modes"]  # числовые оси неограничены
     assert "legal_episodes" in axes
+    assert "legal_seeds" in axes
     assert axes["agent_models"]["free"] is True
     assert {p["name"] for p in m["presets"]} >= {"smoke", "pilot"}
     assert {f["name"] for f in m["run_fields"]} == {"mode", "budget", "compute"}
