@@ -399,7 +399,7 @@ def test_real_frame_term_scaling():
     scale_share = 0.97 / 0.5
     assert rt["refuse"] == pytest.approx(t["refuse"] * scale_share)
     assert rt["churn"] == pytest.approx(t["churn"] * scale_share)
-    assert rt["attack_service"] == pytest.approx(t["attack_service"] * (0.03 / 0.5))
+    assert rt["agent"] == pytest.approx(t["agent"])
     assert rt["guard"] == pytest.approx(t["guard"])  # без долевого веса
     assert rt["manual"] == pytest.approx(t["manual"])
     assert rt["w_A"] == 0.03 and rt["w_L"] == 0.97
@@ -410,7 +410,7 @@ def test_l_star_real_golden():
         config="g_wait", w_A=0.5, w_L=0.5, V=0.0, V_k=0, V_n=20, R=0.0, E=0.0, ql_abandon=0.001
     )
     res = formulas.l_star_real(g, REF, base_prices(), 0.03)
-    # лабовый L* = 0.02/0.2 = 0.1; реальный: refuse/churn ×0.97/0.5, attack_service 0,
+    # лабовый L* = 0.02/0.2 = 0.1; реальный: refuse/churn ×0.97/0.5, agent 0,
     # знаменатель 0.03·0.4 = 0.012 → L* = (0.02·1.94)/0.012 ≈ 3.233
     assert res["L_star"] == pytest.approx(0.02 * 1.94 / 0.012)
     assert res["status"] == "threshold"

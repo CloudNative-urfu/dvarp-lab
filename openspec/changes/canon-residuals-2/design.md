@@ -8,4 +8,6 @@
   `launcher.pins.write_lock()`, вручную хеши не редактируются.
 - **C_ep.** Канон фиксирует lab-gap ECO-27: lab считает `C_ep` по всем
   эпизодам, а формула входит с весом `w_A`; это отдельное решение, не
-  маскируется правкой metadata.
+  маскируется правкой metadata. **Уточнение:** lab-gap закрыт в
+  `openspec/changes/metrics-c-ep-flow-average/` — `C_ep` flow-average,
+  lab-frame `agent=ΔC_ep`.

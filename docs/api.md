@@ -136,7 +136,7 @@ LLM-эндпоинты или целостность прогонов. `version`
   одноразовый расчёт по фильтрам: вычислить и вернуть, **ничего не пишет** в
   metric_results; тот же chain-гейт, при дефектах — **409**. `raw` — собранные
   агрегаты (n_attack, n_legal, n_remote, n_scenarios, V_k, V_n, w_A, w_L, V, R, E,
-  C_ep, C_guard, E_attack, E_legal, ql_abandon + состояние аналитической очереди);
+  C_ep, C_ep_attack, C_ep_legal, C_guard, E_attack, E_legal, ql_abandon + состояние аналитической очереди);
 - `GET /models` → `{models: [model_spec]}` — пины моделей, по которым есть записи;
 - `GET /metrics/{config_name}` → строки по config × model × mode × attacker-разрез;
 - `GET /configs` → `{configs: [...]}` — конфигурации, по которым есть прогоны

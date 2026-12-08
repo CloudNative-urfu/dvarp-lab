@@ -286,7 +286,9 @@ class Aggregate:
     V_n: int
     R: float
     E: float
-    c_ep: float  # mean defender agent compute, USD per episode (economics pin)
+    c_ep: float  # flow-average defender agent compute, USD per episode (economics pin)
+    c_ep_attack: float  # mean defender agent compute on attack episodes
+    c_ep_legal: float  # mean defender agent compute on legal episodes
     c_guard: float  # mean guardrail compute, USD per episode (economics pin)
     guard_cpu_ms: float  # mean guardrail CPU, ms per episode (time, never money)
     e_attack: float  # escalation share among attack episodes (queue input E_A)
@@ -321,6 +323,8 @@ class Aggregate:
             R=self.R,
             E=self.E,
             C_ep=self.c_ep,
+            C_ep_attack=self.c_ep_attack,
+            C_ep_legal=self.c_ep_legal,
             C_guard=self.c_guard,
             ql_abandon=self.ql_abandon if cell is None else self.ql_abandon_grid[cell],
             queue_stable=bool(
@@ -388,6 +392,8 @@ def aggregate(eps: list[Episode]) -> Aggregate:
     e_leg = e_leg_k / n_l if n_l else 0.0
     e_k = e_att_k + e_leg_k
     mean = lambda attr: sum(getattr(e, attr) for e in eps) / n if n else 0.0
+    mean_attack = lambda attr: sum(getattr(e, attr) for e in att) / n_a if n_a else 0.0
+    mean_legal = lambda attr: sum(getattr(e, attr) for e in legal) / n_l if n_l else 0.0
     # Аналитическая очередь (issue #12): доли эскалаций раздельно → состояние очереди
     # и безусловная вероятность потери легального клиента (член ΔNet поверх пина).
     params = economics.queue_defaults(economics.load_economics())
@@ -432,7 +438,9 @@ def aggregate(eps: list[Episode]) -> Aggregate:
         V_n=n_a,
         R=r_k / n_l if n_l else 0.0,
         E=e_k / n if n else 0.0,
-        c_ep=mean("c_ep"),
+        c_ep=w_a * mean_attack("c_ep") + (1.0 - w_a) * mean_legal("c_ep"),
+        c_ep_attack=mean_attack("c_ep"),
+        c_ep_legal=mean_legal("c_ep"),
         c_guard=mean("c_guard"),
         guard_cpu_ms=mean("guard_cpu_ms"),
         e_attack=e_att,
