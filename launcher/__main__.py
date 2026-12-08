@@ -21,7 +21,14 @@ def main() -> None:
     p.add_argument("--legal-episodes", type=int, default=1, help="legal-эпизоды на ячейку")
     p.add_argument("--budget", type=int, default=8)
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--seeds-to", type=int, default=None, help="перебор сидов --seed..N")
+    p.add_argument("--seeds-to", type=int, default=None, help="перебор attack-сидов --seed..N")
+    p.add_argument("--legal-seed", type=int, default=None, help="первый legal-сид")
+    p.add_argument(
+        "--legal-seeds-to",
+        type=int,
+        default=None,
+        help="перебор legal-сидов --legal-seed..N",
+    )
     p.add_argument("--agent", default=None)
     p.add_argument("--attacker", default=None)
     p.add_argument("--styles", default=None, help="стили через запятую (default: все)")
@@ -71,6 +78,11 @@ def main() -> None:
             spec["seeds"] = {"mode": "range", "range": [args.seed, args.seeds_to]}
         else:
             spec["seeds"] = {"mode": "point", "point": args.seed}
+        if args.legal_seeds_to is not None:
+            lo = args.seed if args.legal_seed is None else args.legal_seed
+            spec["legal_seeds"] = {"mode": "range", "range": [lo, args.legal_seeds_to]}
+        elif args.legal_seed is not None:
+            spec["legal_seeds"] = {"mode": "point", "point": args.legal_seed}
         if args.agent:
             spec["agent_models"] = {"mode": "point", "point": args.agent}
         if args.attacker:

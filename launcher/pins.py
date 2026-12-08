@@ -25,9 +25,9 @@ REPO = Path(__file__).resolve().parents[1]
 FROZEN = REPO / "frozen"
 LOCK_NAME = "frozen.lock.json"
 LOCK_SCHEMA = "darp-frozen-lock-1"
-# TODO(#84): ростер frozen/llm.json — плейсхолдеры с revision "TODO-#84". После выбора
-# моделей (3 агент-модели канона + атакующий/клиент) записать реальные имена и ревизии
-# весов, перезаморозить lock; до тех пор манифест помечает models.pinned = false.
+# PLACEHOLDER_REVISION резервирует будущие незаполненные пины: при такой ревизии
+# манифест выставляет models.pinned = false. Текущий ростер уже содержит реальные
+# агент-модели и атакующего с HF commit hash; замена модели требует перезаморозки lock.
 PLACEHOLDER_REVISION = "TODO-#84"
 
 

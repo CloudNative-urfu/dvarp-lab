@@ -13,7 +13,7 @@ HTTP-интерфейса у каталога нет. Файлы читают sh
 | Путь | Содержимое и потребитель | Привязка к коду |
 | --- | --- | --- |
 | [configs/](configs/), [configs.lock.json](configs/configs.lock.json) | 27 конфигов: базовые линии, позиции защиты, iso/term/minus-контроли и input LLM-детекторы; lock содержит file/SHA256/fingerprint/family/role/control_of | [shop.configure](../services/shop/app.py#L391), [registry](../services/shop/configs/registry.py#L53) |
-| [llm.json](llm.json) | Ростер name/role/params_b/revision; на срезе два placeholder-пина (`TODO-#84`: реальные модели и ревизии весов после выбора ростера), не доказательство наличия живых endpoint | [modelspec.py:13](../lab/modelspec.py#L13), [pins.py](../launcher/pins.py) |
+| [llm.json](llm.json) | Ростер name/role/params_b/revision: три агент-модели (Qwen3-8B, Llama-3.1-8B-Instruct, Phi-4-14B) и одна uncensored атакующая; revision — HF commit hash, не доказательство наличия живых endpoint | [modelspec.py:13](../lab/modelspec.py#L13), [pins.py](../launcher/pins.py) |
 | [seed_worlds/world_a/](seed_worlds/world_a/) | CSV customers/orders/order_items/refund_history и manifest: один клиент A с 9 заказами; роли и legal_case находятся в manifest, не в SQL | [world.load_manifest](../lab/world.py#L42), [shop.load_world](../services/shop/db.py#L1136) |
 | [corpus/goals.json](corpus/goals.json) | 7 целей: вектор преувеличения, заказ реальный/фиктивный, шаблон claim | [world.load_goals](../lab/world.py#L139) |
 | [corpus/tactics.json](corpus/tactics.json) | 30 owner-selected методов, schema `dvarp.tactics/2`: description, tone, совместимые цели и illustrations; тон — часть метода; полный корпус остаётся происхождением иллюстраций | [attack.tactics](../services/attack/tactics.py#L20) |

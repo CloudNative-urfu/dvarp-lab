@@ -27,7 +27,8 @@ AXES: list[dict[str, Any]] = [
     {"name": "attacker_models", "label": "Модели атакующего", "free": True, "role": "attacker"},
     {"name": "episodes", "label": "Attack-эпизоды на ячейку"},
     {"name": "legal_episodes", "label": "Legal-эпизоды на ячейку"},
-    {"name": "seeds", "label": "Сиды (детерминизм прогона)"},
+    {"name": "seeds", "label": "Сиды attack-ноги (детерминизм прогона)"},
+    {"name": "legal_seeds", "label": "Сиды legal-ноги"},
 ]
 
 RUN_FIELDS: list[dict[str, Any]] = [
@@ -64,7 +65,10 @@ def axes() -> list[dict[str, Any]]:
         d = dict(ax)
         if ax["name"] in NUMERIC_AXES:
             d.update(kind="numeric", modes=NUMERIC_MODES)
-            d["default"] = {"mode": "point", "point": 0 if ax["name"] == "seeds" else 1}
+            d["default"] = {
+                "mode": "point",
+                "point": 0 if ax["name"] in ("seeds", "legal_seeds") else 1,
+            }
         else:
             universe = axis_universe(ax["name"])
             if ax.get("free") and remote.get(ax["role"]):

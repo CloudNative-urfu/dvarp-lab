@@ -152,13 +152,16 @@ LLM-эндпоинты или целостность прогонов. `version`
   срез отсортированного списка;
   технический режим `set` (явный список) — для CLI и пресетов;
 - числовые оси: `episodes` (attack-эпизоды на ячейку; в paired — число пар),
-  `legal_episodes` (legal-эпизоды на ячейку, только full_grid), `seeds` (point =
-  один сид; диапазон — повторение ячеек для детерминизма прогона: мир один и от
-  сида не зависит); режим `all` на них запрещён (неограничены);
+  `legal_episodes` (legal-эпизоды на ячейку, только full_grid), `seeds` (attack-сиды),
+  `legal_seeds` (legal-сиды, только full_grid; при отсутствии берутся `seeds`);
+  если `agent_models`/`attacker_models` не заданы, берётся первая модель роли
+  из `frozen/llm.json`, а не весь ростер (`all` нужно указать явно);
+  point = один сид, диапазон — повторение ячеек для детерминизма прогона: мир
+  один и от сида не зависит; режим `all` на них запрещён (неограничены);
 - режим кампании: `mode: paired|full_grid` (default `paired`). `paired` — пара
   legal+attack на одном снимке и одном стиле; `full_grid` — независимые сетки:
   attack = `configs × goals × tactics × seeds × episodes` (тон в методе, без
-  style/confusion), legal = `configs × styles × confusion × seeds × legal_episodes`;
+  style/confusion), legal = `configs × styles × confusion × legal_seeds × legal_episodes`;
 - глобально: `budget`, `compute`, `include_remote`, `include_probe`, `confirm` (подтверждение объёма сверх guard
   1000), `scenario_pairs` (только paired: явные пары style=tactic; ось целей
   перемножается независимо); `allow_remote_llm` устарел и игнорируется — не-локальный

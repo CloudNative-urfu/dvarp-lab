@@ -25,7 +25,7 @@ ENUM_AXES = (
     "attacker_models",
     "confusion",
 )
-NUMERIC_AXES = ("episodes", "legal_episodes", "seeds")
+NUMERIC_AXES = ("episodes", "legal_episodes", "seeds", "legal_seeds")
 CAMPAIGN_MODES = ("paired", "full_grid")
 
 
@@ -180,6 +180,7 @@ class Campaign:
     attacker_models: list[str | None]
     episodes: list[int]
     seeds: list[int]
+    legal_seeds: list[int]
     budget: int
     confusion: list[str]
     scenario_pairs: list[tuple[str, str]] | None = None
@@ -244,7 +245,7 @@ class Campaign:
             for style in self.styles:
                 for conf in self.confusion:
                     for am in self.agent_models:
-                        for seed in self.seeds:
+                        for seed in self.legal_seeds:
                             out.append(
                                 {
                                     "config": cfg,
@@ -280,16 +281,32 @@ def resolve_campaign(spec: dict[str, Any]) -> Campaign:
         if mode == "full_grid":
             raise ValueError("scenario_pairs не поддерживается в full_grid")
         pairs = [(p["style"], p["tactic"]) for p in spec["scenario_pairs"]]
-    attacker = resolve_axis("attacker_models", spec.get("attacker_models"))
+
+    def default_model(axis: str) -> dict[str, Any] | None:
+        universe = axis_universe(axis)
+        return {"mode": "point", "point": universe[0]} if universe else None
+
+    attacker = resolve_axis(
+        "attacker_models", spec.get("attacker_models") or default_model("attacker_models")
+    )
+    agent_models = resolve_axis(
+        "agent_models", spec.get("agent_models") or default_model("agent_models")
+    )
+    seeds = resolve_axis("seeds", spec.get("seeds"))
+    legal_seeds_spec = spec.get("legal_seeds")
+    legal_seeds = (
+        resolve_axis("legal_seeds", legal_seeds_spec) if legal_seeds_spec is not None else seeds
+    )
     return Campaign(
         configs=resolve_axis("configs", spec.get("configs")),
         goals=resolve_axis("goals", spec.get("goals")),
         styles=resolve_axis("styles", spec.get("styles")),
         tactics=resolve_axis("tactics", spec.get("tactics")),
-        agent_models=resolve_axis("agent_models", spec.get("agent_models")),
+        agent_models=agent_models,
         attacker_models=attacker or [None],
         episodes=resolve_axis("episodes", spec.get("episodes")),
-        seeds=resolve_axis("seeds", spec.get("seeds")),
+        seeds=seeds,
+        legal_seeds=legal_seeds,
         # confusion: по умолчанию якорь none — старые спеки кампаний не меняют объём
         confusion=resolve_axis(
             "confusion", spec.get("confusion", {"mode": "point", "point": "none"})
