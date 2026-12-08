@@ -10,7 +10,7 @@ metrics_svc SHALL считать `C_ep` как среднюю стоимость
 
 #### Scenario: Flow-average C_ep is unweighted
 - **WHEN** `C_ep` посчитан по всем эпизодам конфигурации
-- **THEN** член `agent` в `ΔNet` равен `C_ep(g) − C_ep(g0)`, без множителя `w_A`
+- **THEN** член `agent_cost` в `ΔNet` равен `C_ep(g) − C_ep(g0)`, без множителя `w_A`
 
 #### Scenario: Channel breakdown
 - **WHEN** в конфигурации есть attack- и legal-эпизоды с разными затратами агента

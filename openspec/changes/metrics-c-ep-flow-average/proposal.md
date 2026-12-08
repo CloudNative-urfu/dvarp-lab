@@ -10,11 +10,11 @@ The same double discount was carried into the real frame via `p_att/w_A`.
 
 - `C_ep` is fixed as the average agent cost per episode of the mixed flow:
   `C_ep = w_A·C_ep_attack + w_L·C_ep_legal`.
-- The lab-frame `ΔNet` member is unweighted: `agent = ΔC_ep`.
+- The lab-frame `ΔNet` member is unweighted: `agent_cost = ΔC_ep`.
 - The real frame uses the channel breakdown:
-  `agent_real = p_att·ΔC_ep_attack + (1−p_att)·ΔC_ep_legal`.
+  `agent_cost = p_att·ΔC_ep_attack + (1−p_att)·ΔC_ep_legal`.
 - `C_ep_attack` and `C_ep_legal` are published as diagnostic metrics.
-- `attack_service` is renamed to `agent` in the break-even terms.
+- `attack_service` is renamed to `agent_cost` in the break-even terms.
 - Canon `dvarp` gets the corrected formula and definition; no frozen values
   change and no campaign rerun is needed.
 

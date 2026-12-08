@@ -9,7 +9,7 @@
 - **Real frame.** Reweighting from the lab mix to `p_att` uses the channel
   breakdown: `p_att·ΔC_ep_attack + (1−p_att)·ΔC_ep_legal`. It does not scale
   the flow-average term by `p_att/w_A`.
-- **Terms.** The old `attack_service` key is replaced by `agent`; keeping the
+- **Terms.** The old `attack_service` key is replaced by `agent_cost`; keeping the
   old name would hide that the member is no longer attack-only.
 - **Compatibility.** `Inputs.C_ep_attack/C_ep_legal` are optional. When absent,
   both channels fall back to `C_ep`, which is equivalent to assuming a

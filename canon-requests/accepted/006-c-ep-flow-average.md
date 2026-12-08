@@ -11,7 +11,7 @@
 - В lab-frame `ΔNet` член стоимости агента — `ΔC_ep` без повторного `w_A`.
 - В real-frame тот же член — `p_att·ΔC_ep_attack + (1−p_att)·ΔC_ep_legal`.
 - `C_ep_attack` и `C_ep_legal` публикуются как диагностические метрики.
-- `attack_service` в terms переименован в `agent`; значения `frozen/` не менялись.
+- `attack_service` в terms переименован в `agent_cost`; значения `frozen/` не менялись.
 
 ## Какой канон устаревал
 

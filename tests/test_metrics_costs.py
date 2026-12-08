@@ -174,7 +174,7 @@ def test_terms_with_costs():
     )
     assert t["dC_ep"] == pytest.approx(1.0)
     assert t["dC_guard"] == pytest.approx(0.15)
-    assert t["agent"] == pytest.approx(1.0)
+    assert t["agent_cost"] == pytest.approx(1.0)
     assert t["guard"] == pytest.approx(0.15)
 
 
@@ -189,7 +189,7 @@ def test_l_star_with_costs_golden():
 def test_flow_average_c_ep_is_not_weighted_by_w_a():
     t = formulas.terms(_inputs_c("g_cost", 0.0, c_ep=1.0), REF, formulas.base_prices())
     assert t["dC_ep"] == pytest.approx(1.0)
-    assert t["agent"] == pytest.approx(1.0)
+    assert t["agent_cost"] == pytest.approx(1.0)
 
 
 def test_real_frame_agent_uses_channel_costs():
@@ -199,5 +199,5 @@ def test_real_frame_agent_uses_channel_costs():
     assert t["dC_ep_attack"] == pytest.approx(2.0)
     assert t["dC_ep_legal"] == pytest.approx(0.0)
     rt = formulas.real_frame_terms(t, 0.03)
-    assert rt["agent"] == pytest.approx(0.03 * 2.0 + 0.97 * 0.0)
-    assert rt["agent"] == pytest.approx(0.06)
+    assert rt["agent_cost"] == pytest.approx(0.03 * 2.0 + 0.97 * 0.0)
+    assert rt["agent_cost"] == pytest.approx(0.06)
