@@ -15,7 +15,7 @@
 
 | Путь | Что это |
 | --- | --- |
-| `lab/` | Общая мини-либа: `chain.py` (хеш-цепочка журнала), `telemetry.py` (канонический `episode_final` payload), `modelsize.py` (NFR-2.6, 16B), `cassette.py` (кассеты), `seeds.py`, `modelspec.py` (ростер frozen/llm.json), `nominal.py` (номинальная проверка), `db.py` (SQLite dev / PostgreSQL prod), `svc_client.py` |
+| `lab/` | Общая мини-либа: `chain.py` (хеш-цепочка журнала), `telemetry.py` (канонический `episode_final` payload), `modelsize.py` (NFR-2.6: ≤16B для агентов/клиента, attacker без предела), `cassette.py` (кассеты), `seeds.py`, `modelspec.py` (ростер frozen/llm.json), `nominal.py` (номинальная проверка), `db.py` (SQLite dev / PostgreSQL prod), `svc_client.py` |
 | `services/shop/` | СС: БД магазина (`db.py`), защита (`guards/` — перенесена из прототипа), агент (`agent/`, `agent/llm`), журнал (`journal/`), FastAPI-приложение (`app.py`) |
 | `services/traffic/` | Симуляция безопасного трафика: стили (`style.py`), правдивые возвраты из БД (`case.py`), цикл эпизода (`episode.py`) |
 | `services/attack/` | Симуляция атаки: методы давления (`tactics.py`), цели — замороженные претензии поверх данных мира (`frozen/corpus/goals.json` + `lab/world.py`), атакующий (`attacker.py`), цикл (`episode.py`); промпт собирается без обращений к shop | `/run-episode`, `/start`, `/stop` |
@@ -129,7 +129,8 @@ uv run python -m launcher run --config g0 --episodes 2 --compute
     эндпоинты (NFR-2.4/2.5, канон не меняется). Флаги `allow_remote_llm` /
     `LAB_ALLOW_REMOTE_LLM` устарели: принимаются и игнорируются. Ростер — не
     гейт: имена вне `frozen/llm.json` пинуются `remote-verification`
-    (`params_b=None`); размер (NFR-2.6) — fail-closed, как раньше.
+    (`params_b=None`); размер — fail-closed, как раньше; предел 16B действует
+    для агентов и легального клиента, атакующий только пинится по размеру.
     Клиент: OpenAI-совместимый (base_url + модель + Bearer-ключ в env:
     `LAB_CUSTOMER_LLM_*`, `LAB_ATTACKER_LLM_*`, у агента — канонические
     `RESEARCH_LLM_*`). На remote-прогонах L* считается

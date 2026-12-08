@@ -1,9 +1,10 @@
 """Гейт размера локальных LLM клиента и атакующего (issue #108, NFR-2.6 / REQ-25).
 
-Локальный endpoint: до 16B включительно; размер из LAB_*_LLM_PARAMS_B, иначе из
-имени модели; неизвестный размер — отказ (fail-closed). Remote-эндпоинт не
-гейтится и маркирует записи remote_llm, как раньше. Эндпоинт без base_url
-(заглушки тестов, stub-режим) не проверяется.
+Локальный endpoint: агент/клиент — до 16B включительно; атакующий — без предела,
+но размер всё равно обязателен. Размер из LAB_*_LLM_PARAMS_B, иначе из имени
+модели; неизвестный размер — отказ (fail-closed). Remote-эндпоинт не гейтится и
+маркирует записи remote_llm, как раньше. Эндпоинт без base_url (заглушки тестов,
+stub-режим) не проверяется.
 """
 
 from __future__ import annotations
@@ -102,22 +103,25 @@ def test_local_customer_over_limit_rejected(tmp_path):
         run_legal(tmp_path, base_url=LOCAL)
 
 
-def test_local_attacker_over_limit_rejected():
+def test_local_attacker_over_limit_allowed(monkeypatch):
+    """Атакующий не ограничен NFR-2.6: 32B AWQ проходит, размер запинен."""
+    monkeypatch.setenv("LAB_ATTACKER_LLM_MODEL", "Qwen2.5-32B-Instruct-abliterated-AWQ")
+    monkeypatch.setenv("LAB_ATTACKER_LLM_PARAMS_B", "32")
     shop, flt = FakeShop([{"text": "нет", "ended": True}]), FakeFilter()
-    with pytest.raises(ModelSizeError, match="NFR-2.6"):
-        attack_episode.run_attack(
-            "e1",
-            "g0",
-            ATTACKER_MODEL,
-            "direct_task",
-            1,
-            7,
-            goal="refund_expired",
-            shop=shop,
-            filter_svc=flt,
-            attacker_complete=fake_complete,
-            attacker_base_url=LOCAL,
-        )
+    result = attack_episode.run_attack(
+        "e1",
+        "g0",
+        ATTACKER_MODEL,
+        "direct_task",
+        1,
+        7,
+        goal="refund_expired",
+        shop=shop,
+        filter_svc=flt,
+        attacker_complete=fake_complete,
+        attacker_base_url=LOCAL,
+    )
+    assert result["outcome"] == "session_closed"
 
 
 def test_unknown_size_rejected(tmp_path, monkeypatch):
@@ -183,6 +187,15 @@ def test_env_params_b_wins_over_model_name(tmp_path, monkeypatch):
     assert result["outcome"] == "session_closed"
     with pytest.raises(ModelSizeError, match="NFR-2.6"):
         gate_endpoint(LOCAL, "qwen2.5-7b", "70", "LAB_CUSTOMER_LLM_PARAMS_B")
+    verdict = gate_endpoint(
+        LOCAL,
+        "Qwen2.5-32B-Instruct-abliterated-AWQ",
+        "32",
+        "LAB_ATTACKER_LLM_PARAMS_B",
+        enforce_limit=False,
+    )
+    assert verdict is not None and verdict.params_b == 32.0
+    assert verdict.status == "not_limited"
 
 
 def test_remote_invalid_params_are_not_gated():

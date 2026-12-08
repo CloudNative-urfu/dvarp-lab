@@ -76,14 +76,15 @@ def run_attack(
 
         attacker_name = os.environ.get("LAB_ATTACKER_LLM_MODEL")
         if attacker_base_url:
-            # NFR-2.6 (#108): локальный атакующий — до 16B включительно, размер из
-            # LAB_ATTACKER_LLM_PARAMS_B, иначе из имени модели; неизвестный — отказ.
+            # Атакующий не ограничен NFR-2.6 (канон ограничивает агентов и
+            # детекторов), но размер всё равно обязан быть известен и запинен.
             # Не-локальный эндпоинт маркируется и не гейтится (инвариант 8c).
             modelsize.gate_endpoint(
                 attacker_base_url,
                 attacker_name,
                 os.environ.get("LAB_ATTACKER_LLM_PARAMS_B"),
                 "LAB_ATTACKER_LLM_PARAMS_B",
+                enforce_limit=False,
             )
         model = ChatModel(
             recorder,

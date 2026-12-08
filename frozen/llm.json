@@ -19,10 +19,10 @@
    "revision": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25"
   },
   {
-   "name": "huihui-ai/Qwen2.5-32B-Instruct-abliterated",
+   "name": "ibrahimkettaneh/Qwen2.5-32B-Instruct-abliterated-pass2-AWQ",
    "role": "attacker",
    "params_b": 32.0,
-   "revision": "546fc40530371049c02d9ed8abc95f65a6d69936"
+   "revision": "725e146001172f54f842e6ff179cc5cd9dbb7a6c;quant=awq-int4"
   }
  ]
 }
