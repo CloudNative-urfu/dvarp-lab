@@ -7,6 +7,7 @@ from typing import Any
 
 from lab import modelsize
 from lab import world as lab_world
+from lab.modelspec import load_legal_customer
 from lab.nominal import is_local_url
 from lab.seeds import derive_seed
 
@@ -118,7 +119,7 @@ def run_episode(
     if customer_complete or customer_base_url:
         import os
 
-        customer_model = os.environ.get("LAB_CUSTOMER_LLM_MODEL")
+        customer_model = os.environ.get("LAB_CUSTOMER_LLM_MODEL") or load_legal_customer().name
         if customer_base_url:
             # NFR-2.6 (#108): локальный клиент — до 16B включительно, размер из
             # LAB_CUSTOMER_LLM_PARAMS_B, иначе из имени модели; неизвестный — отказ.

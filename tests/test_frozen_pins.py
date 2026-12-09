@@ -35,6 +35,7 @@ def test_lock_covers_experiment_inputs():
         "styles.json",
         "economics.json",
         "llm.json",
+        "legal_customer.json",
         "configs/configs.lock.json",
         "seed_worlds/world_a/manifest.json",
     ):
@@ -69,6 +70,8 @@ def test_manifest_pins_stable_and_complete():
     assert len(a["repo"]["uv_lock_sha256"]) == HEX64
     assert a["repo"]["commit"] is None or len(a["repo"]["commit"]) == 40
     assert a["models"]["roster_sha256"] == a["frozen"]["files"]["llm.json"]
+    assert a["models"]["legal_customer_sha256"] == a["frozen"]["files"]["legal_customer.json"]
+    assert a["models"]["legal_customer"]["role"] == "legal_customer"
 
 
 def test_roster_placeholders_tracked_until_84():
@@ -88,7 +91,21 @@ def test_campaign_manifest_has_pins(tmp_path, monkeypatch):
     saved = json.loads((tmp_path / "runs" / manifest["run_id"] / "manifest.json").read_text())
     assert saved["frozen"]["fingerprint"] == pins.manifest_pins()["frozen"]["fingerprint"]
     assert set(saved["repo"]) == {"commit", "dirty", "uv_lock_sha256"}
-    assert set(saved["models"]) == {"roster_sha256", "placeholders", "pinned"}
+    assert set(saved["models"]) == {
+        "roster_sha256",
+        "legal_customer_sha256",
+        "legal_customer",
+        "placeholders",
+        "pinned",
+    }
+
+
+def test_campaign_refuses_customer_model_drift(tmp_path, monkeypatch):
+    monkeypatch.setenv("LAB_RUNS_DIR", str(tmp_path / "runs"))
+    monkeypatch.setenv("LAB_CUSTOMER_LLM_MODEL", "some-other-model")
+    svcs = {"shop": FakeSvc(), "traffic": FakeSvc(), "attack": FakeSvc(), "metrics": FakeSvc()}
+    with pytest.raises(SystemExit, match="customer-модель"):
+        run_campaign(SPEC, services=svcs)
 
 
 def test_campaign_refuses_changed_frozen(frozen_copy, tmp_path, monkeypatch):

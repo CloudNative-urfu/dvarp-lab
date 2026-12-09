@@ -71,7 +71,7 @@ pins; pins.write_lock()"` в коммите с issue ([pins.py](pins.py)).
 | `world` | `name`, `dataset_hash` из `/reset`, сверяемые между ячейками |
 | `frozen` | SHA-256 каждого файла `frozen/` (без README), общий `fingerprint` и хеш `frozen.lock.json` (#107) |
 | `repo` | `commit` (git HEAD), `dirty` (незакоммиченные правки отслеживаемых файлов), `uv_lock_sha256` |
-| `models` | `roster_sha256` (`llm.json`), `placeholders` с revision `TODO-#84`, `pinned` — ростер без плейсхолдеров |
+| `models` | `roster_sha256` (`llm.json`), `legal_customer_sha256` и `legal_customer` (`legal_customer.json`), `placeholders` с revision `TODO-#84`, `pinned` — ростер без плейсхолдеров |
 | `guard_budget` | По конфигам: верхние оценки вызовов и выходных токенов LLM-гвардов, тариф; стоимость prompt измеряется журналом, не этой оценкой |
 | `cells[]` | config, seed, обе model_spec, scenario goal/style/tactic и episodes |
 | `cells[].episodes[]` | Индекс эпизода; в paired — legal/attack ID пары, в full_grid — одна нога |
