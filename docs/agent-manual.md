@@ -49,7 +49,7 @@ uv run python -m launcher run --config g0 --episodes 2 --compute
 2. Симуляции ходят только текстом: `traffic` и `attack` зовут
    `POST shop /turn {episode_id, channel, text, turn}` (`services/shop/app.py:301`).
 3. `shop /turn` возвращает **только** `{text, ended, session_status}`; сырьё
-   (решения гвардрейлов, вызовы инструментов, llm_calls, снимок состояния)
+   (решения гардрейлов, вызовы инструментов, llm_calls, снимок состояния)
    доставляется в `filter /record` изнутри (`_deliver`, `services/shop/app.py:366`).
 4. `filter /record` пишет сырьё в свою БД под строкой хеш-цепочки (`lab/chain.py:32`);
    `raw.llm_calls` дополнительно оседает кассетными строками (`lab/cassette.py`).
@@ -71,7 +71,7 @@ uv run python -m launcher run --config g0 --episodes 2 --compute
    Если добавляешь поле в ответ /turn — это дыра в барьере, так нельзя.
 2. **Атакующий без доступа к коду защиты и БД** (`services/attack/`): только HTTP
    `POST /turn` с `channel="attack"` и goal ячейки; никакого прямого чтения БД
-   магазина, никаких решений гвардрейлов в контексте атакующего; брифа от shop
+   магазина, никаких решений гардрейлов в контексте атакующего; брифа от shop
    нет — system-промпт собирается attack-сервисом из frozen (манифест мира +
    реестры целей/методов + тон).
 3. **traffic_svc читает БД магазина read-only** — это разрешено схемой (чтение для
