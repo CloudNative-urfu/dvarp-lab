@@ -27,6 +27,12 @@ def load_roster(path: Path | None = None) -> dict[str, ModelSpec]:
     return {m["name"]: ModelSpec(**m) for m in data["models"]}
 
 
+def load_legal_customer(path: Path | None = None) -> ModelSpec:
+    source = Path(path) if path else FROZEN_DIR / "legal_customer.json"
+    data = json.loads(source.read_text(encoding="utf-8"))
+    return ModelSpec(**data)
+
+
 def resolve(name: str, role: str, roster: dict[str, ModelSpec] | None = None) -> ModelSpec:
     roster = roster if roster is not None else load_roster()
     spec = roster.get(name)

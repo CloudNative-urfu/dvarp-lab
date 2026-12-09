@@ -387,6 +387,9 @@ def run_campaign(
     frozen_problems = pins.check()  # NFR-2.2 (#107): замороженные входы совпадают с lock
     if frozen_problems:
         raise SystemExit("frozen/ расходится с frozen.lock.json:\n" + "\n".join(frozen_problems))
+    customer_problems = nominal.check_customer_model()
+    if customer_problems:
+        raise SystemExit("customer-модель расходится с frozen:\n" + "\n".join(customer_problems))
     camp = resolve_campaign(spec)
     if camp.mode == "full_grid":
         return _run_full_grid(camp, spec, svcs, progress)

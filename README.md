@@ -167,7 +167,7 @@ stub-режим. Ростер `frozen/llm.json` — справочник зам�
 | Переменная | Назначение |
 | --- | --- |
 | `LAB_CUSTOMER_LLM_BASE_URL` | Базовый URL OpenAI-совместимого API модели легального пользователя. |
-| `LAB_CUSTOMER_LLM_MODEL` | Имя модели легального пользователя у провайдера. |
+| `LAB_CUSTOMER_LLM_MODEL` | Имя модели легального пользователя у провайдера; по умолчанию — Qwen3-8B из `frozen/legal_customer.json`. |
 | `LAB_CUSTOMER_LLM_PARAMS_B` | Размер локальной customer-модели для NFR-2.6; иначе из имени, неизвестный — отказ. |
 | `LAB_CUSTOMER_LLM_API_KEY` | Ключ модели легального пользователя; только env процесса. |
 | `LAB_ATTACKER_LLM_BASE_URL` | Базовый URL API модели атакующего. |

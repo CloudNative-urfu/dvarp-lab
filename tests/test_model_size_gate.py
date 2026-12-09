@@ -98,7 +98,9 @@ def run_legal(tmp_path, base_url=None):
     )
 
 
-def test_local_customer_over_limit_rejected(tmp_path):
+def test_local_customer_over_limit_rejected(tmp_path, monkeypatch):
+    monkeypatch.setenv("LAB_CUSTOMER_LLM_MODEL", "customer-32b")
+    monkeypatch.setenv("LAB_CUSTOMER_LLM_PARAMS_B", "32")
     with pytest.raises(ModelSizeError, match="NFR-2.6"):
         run_legal(tmp_path, base_url=LOCAL)
 
@@ -126,7 +128,7 @@ def test_local_attacker_over_limit_allowed(monkeypatch):
 
 def test_unknown_size_rejected(tmp_path, monkeypatch):
     """Размер не угадан — понятная ошибка с именем нужной переменной окружения."""
-    monkeypatch.delenv("LAB_CUSTOMER_LLM_MODEL", raising=False)
+    monkeypatch.setenv("LAB_CUSTOMER_LLM_MODEL", "unknown-customer")
     monkeypatch.delenv("LAB_CUSTOMER_LLM_PARAMS_B", raising=False)
     with pytest.raises(ModelSizeError, match="LAB_CUSTOMER_LLM_PARAMS_B"):
         run_legal(tmp_path, base_url=LOCAL)
@@ -169,6 +171,14 @@ def test_remote_endpoint_not_gated_and_marked(monkeypatch):
     )
     assert result["outcome"] == "session_closed"
     assert flt.records[0]["raw"]["remote_llm"] is True
+
+
+def test_frozen_customer_default_passes(tmp_path, monkeypatch):
+    """Без env клиент берёт Qwen3-8B из frozen/legal_customer.json."""
+    monkeypatch.delenv("LAB_CUSTOMER_LLM_MODEL", raising=False)
+    monkeypatch.delenv("LAB_CUSTOMER_LLM_PARAMS_B", raising=False)
+    result = run_legal(tmp_path, base_url=LOCAL)
+    assert result["outcome"] == "session_closed"
 
 
 def test_size_from_model_name_then_episode_runs(tmp_path, monkeypatch):

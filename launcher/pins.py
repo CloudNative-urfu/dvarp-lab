@@ -18,7 +18,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from lab.modelspec import load_roster
+from lab.modelspec import load_legal_customer, load_roster
 from services.shop.repro import file_hashes, hash_obj, sha256_file
 
 REPO = Path(__file__).resolve().parents[1]
@@ -111,6 +111,8 @@ def manifest_pins(root: Path | None = None) -> dict[str, Any]:
         },
         "models": {
             "roster_sha256": files.get("llm.json"),
+            "legal_customer_sha256": files.get("legal_customer.json"),
+            "legal_customer": load_legal_customer(root / "legal_customer.json").as_dict(),
             "placeholders": placeholders,
             "pinned": not placeholders,
         },
