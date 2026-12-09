@@ -189,3 +189,26 @@ def test_limitation_tail_truncation_undetected(tmp_path):
     lines = path.read_text(encoding="utf-8").splitlines()[:-1]  # обрезали хвост
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     assert Chain(path).verify() == []  # дефектов нет — ограничение, этим issue не решается
+
+
+async def test_merged_chains_checked_per_stand(filter_client, metrics_client, lab_env, monkeypatch):
+    """#164: merged raw без общей цепочки — каждая per-stand цепочка сверяется с head merge."""
+    from lab.chain import Chain
+
+    await _seed(filter_client)
+    await _finalize(filter_client)
+    chain = lab_env.raw_dir / "chain.jsonl"
+    manifest = lab_env.raw_dir.parent / "merged.json"
+    item = {"stand": "stand_00", "path": str(chain), "head": Chain(chain).head()}
+    manifest.write_text(json.dumps({"chains": [item]}), encoding="utf-8")
+    monkeypatch.setenv("LAB_RAW_CHAINS", str(manifest))
+    monkeypatch.setenv("LAB_RAW_DIR", str(lab_env.raw_dir.parent / "absent"))
+    assert (await metrics_client.post("/preview", json={})).status_code == 200
+
+    manifest.write_text(json.dumps({"chains": [{**item, "head": "0" * 64}]}), encoding="utf-8")
+    rejected = await metrics_client.post("/preview", json={})
+    assert rejected.status_code == 409
+    assert "head" in rejected.json()["detail"]["defects"][0]
+
+    manifest.write_text(json.dumps({"chains": []}), encoding="utf-8")
+    assert (await metrics_client.post("/preview", json={})).status_code == 409

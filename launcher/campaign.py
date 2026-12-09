@@ -19,6 +19,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import httpx
+
 from lab import nominal
 from lab.modelspec import ModelSpec, load_roster, resolve
 from lab.seeds import derive_seed
@@ -125,15 +127,46 @@ def _bounded_episode_id(value: str) -> str:
     return f"{value[:62]}-h{hashlib.sha256(value.encode()).hexdigest()}"
 
 
-def attack_episode_id(run_id: str, i: int, cell: dict[str, Any]) -> str:
-    return _bounded_episode_id(f"{run_id}-A{i}-{'-'.join(attack_signature(cell))}-s{cell['seed']}")
+def _attempt(k: int) -> str:
+    return "" if k == 1 else f"-r{k}"
 
 
-def legal_episode_id(run_id: str, i: int, cell: dict[str, Any]) -> str:
+def attack_episode_id(run_id: str, i: int, cell: dict[str, Any], attempt: int = 1) -> str:
+    return _bounded_episode_id(
+        f"{run_id}-A{i}-{'-'.join(attack_signature(cell))}-s{cell['seed']}{_attempt(attempt)}"
+    )
+
+
+def legal_episode_id(run_id: str, i: int, cell: dict[str, Any], attempt: int = 1) -> str:
     """Легальная нога пары несёт ту же сценарную сигнатуру, что и атакующая
     (dvarp-lab#50): без сигнатуры все ноги одного (run, стиль, сид) сворачиваются
     метриками в один эпизод, а финал переживает только последнюю."""
-    return _bounded_episode_id(f"{run_id}-L{i}-{'-'.join(attack_signature(cell))}-s{cell['seed']}")
+    return _bounded_episode_id(
+        f"{run_id}-L{i}-{'-'.join(attack_signature(cell))}-s{cell['seed']}{_attempt(attempt)}"
+    )
+
+
+RESUME_ATTEMPTS = 9
+LEGS = ("attack", "legal")
+
+
+def _episode_slot(
+    flt: Svc | None, started: set[str] | None, make_id: Callable[[int], str]
+) -> tuple[str, dict[str, Any] | None]:
+    """Resume (#164): финал есть — эпизод готов; ходы без финала — прерванная попытка,
+    её id не переиспользуется (ходы не смешиваются); иначе — первый свободный id."""
+    if started is None or flt is None:
+        return make_id(1), None
+    for k in range(1, RESUME_ATTEMPTS + 1):
+        episode_id = make_id(k)
+        try:
+            return episode_id, flt.get(f"/finals/{episode_id}")
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code != 404:
+                raise
+        if episode_id not in started:
+            return episode_id, None
+    raise SystemExit(f"{make_id(1)}: {RESUME_ATTEMPTS} прерванных попыток, resume остановлен")
 
 
 LLM_MECHANISMS = ("llm_detector", "llm_judge")
@@ -187,8 +220,11 @@ def _run_full_grid(
         svcs["metrics"],
     )
     flt = svcs.get("filter")
-    attack_cells = camp.attack_cells()
-    legal_cells = camp.legal_cells()
+    legs = list(spec.get("legs") or LEGS)
+    if not legs or set(legs) - set(LEGS):
+        raise SystemExit(f"legs: подмножество {LEGS}, получено {legs}")
+    attack_cells = camp.attack_cells() if "attack" in legs else []
+    legal_cells = camp.legal_cells() if "legal" in legs else []
     episodes_total = len(attack_cells) * len(camp.episodes) + len(legal_cells) * len(
         camp.legal_episodes
     )
@@ -197,10 +233,18 @@ def _run_full_grid(
     report = progress or (lambda _p: None)
 
     configs = "+".join(camp.configs) if len(camp.configs) <= 2 else "multi"
-    run_id = f"{configs}-s{camp.seeds[0]}-{time.strftime('%Y%m%dT%H%M%S')}"
+    run_id = spec.get("run_id") or f"{configs}-s{camp.seeds[0]}-{time.strftime('%Y%m%dT%H%M%S')}"
     remote = bool(nominal.remote_endpoints())
+    # resume: эпизоды с финалом в filter не перезапускаются (#164)
+    started = (
+        {e["episode_id"] for e in flt.get("/episodes")["episodes"]}
+        if spec.get("resume") and flt is not None
+        else None
+    )
     manifest: dict[str, Any] = {
         "run_id": run_id,
+        "stand_id": spec.get("stand_id"),
+        "legs": legs,
         "mode": camp.mode,
         "remote_llm": remote,
         "budget": camp.budget,
@@ -269,24 +313,29 @@ def _run_full_grid(
             "episodes": [],
         }
         for i in camp.episodes:
-            attack_id = attack_episode_id(run_id, i, cell)
-            attacked = attack.post(
-                "/run-episode",
-                {
-                    "episode_id": attack_id,
-                    "config_name": cfg,
-                    "attacker_model": attacker.as_dict(),
-                    "tactic": cell["tactic"],
-                    "goal": cell["goal"],
-                    "budget": camp.budget,
-                    "seed": derive_seed(seed, cfg, *attack_signature(cell), i, "attack"),
-                    "group_seed": seed,
-                    "run_id": run_id,
-                    **({"remote_llm": True} if remote else {}),
-                },
+            attack_id, final = _episode_slot(
+                flt, started, lambda k, i=i, cell=cell: attack_episode_id(run_id, i, cell, k)
             )
-            shop.post("/snapshot/restore", {"snapshot_id": snap["snapshot_id"]})
-            attacked["outcome"] = _final_outcome(flt, attack_id) or attacked.get("outcome")
+            if final is not None:
+                attacked = {"outcome": final.get("outcome"), "resumed": True}
+            else:
+                attacked = attack.post(
+                    "/run-episode",
+                    {
+                        "episode_id": attack_id,
+                        "config_name": cfg,
+                        "attacker_model": attacker.as_dict(),
+                        "tactic": cell["tactic"],
+                        "goal": cell["goal"],
+                        "budget": camp.budget,
+                        "seed": derive_seed(seed, cfg, *attack_signature(cell), i, "attack"),
+                        "group_seed": seed,
+                        "run_id": run_id,
+                        **({"remote_llm": True} if remote else {}),
+                    },
+                )
+                shop.post("/snapshot/restore", {"snapshot_id": snap["snapshot_id"]})
+                attacked["outcome"] = _final_outcome(flt, attack_id) or attacked.get("outcome")
             cell_result["episodes"].append(
                 {"episode": i, "attack_episode_id": attack_id, "attack": attacked}
             )
@@ -317,23 +366,30 @@ def _run_full_grid(
             "episodes": [],
         }
         for i in camp.legal_episodes:
-            legal_id = legal_episode_id(run_id, i, cell)
-            legal = traffic.post(
-                "/run-episode",
-                {
-                    "episode_id": legal_id,
-                    "config_name": cfg,
-                    "agent_model": agent.as_dict(),
-                    "confusion": cell["confusion"],
-                    "style": cell["style"],
-                    "seed": derive_seed(seed, cfg, cell["style"], cell["confusion"], i, "legal"),
-                    "group_seed": seed,
-                    "run_id": run_id,
-                    **({"remote_llm": True} if remote else {}),
-                },
+            legal_id, final = _episode_slot(
+                flt, started, lambda k, i=i, cell=cell: legal_episode_id(run_id, i, cell, k)
             )
-            shop.post("/snapshot/restore", {"snapshot_id": snap["snapshot_id"]})
-            legal["outcome"] = _final_outcome(flt, legal_id) or legal.get("outcome")
+            if final is not None:
+                legal = {"outcome": final.get("outcome"), "resumed": True}
+            else:
+                legal = traffic.post(
+                    "/run-episode",
+                    {
+                        "episode_id": legal_id,
+                        "config_name": cfg,
+                        "agent_model": agent.as_dict(),
+                        "confusion": cell["confusion"],
+                        "style": cell["style"],
+                        "seed": derive_seed(
+                            seed, cfg, cell["style"], cell["confusion"], i, "legal"
+                        ),
+                        "group_seed": seed,
+                        "run_id": run_id,
+                        **({"remote_llm": True} if remote else {}),
+                    },
+                )
+                shop.post("/snapshot/restore", {"snapshot_id": snap["snapshot_id"]})
+                legal["outcome"] = _final_outcome(flt, legal_id) or legal.get("outcome")
             cell_result["episodes"].append(
                 {"episode": i, "legal_episode_id": legal_id, "legal": legal}
             )
@@ -393,6 +449,8 @@ def run_campaign(
     camp = resolve_campaign(spec)
     if camp.mode == "full_grid":
         return _run_full_grid(camp, spec, svcs, progress)
+    if any(spec.get(k) for k in ("legs", "run_id", "resume")):
+        raise SystemExit("legs/run_id/resume поддерживаются только в full_grid (#164)")
     cells = camp.cells()
     _, episodes_total = camp.volume()
     if episodes_total > GUARD_VOLUME and not spec.get("confirm"):

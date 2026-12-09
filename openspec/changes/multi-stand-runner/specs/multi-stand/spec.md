@@ -1,0 +1,39 @@
+## ADDED Requirements
+
+### Requirement: Isolated stands SHALL start and stop with one command
+`scripts/stands.py --stands N` SHALL start N stands of five services without UI, each
+with its own ports, shop DB, raw storage, raw directory and runs directory, and SHALL
+stop all of them on Ctrl-C or SIGTERM. A preflight SHALL refuse to start on a frozen
+or customer mismatch, a non-loopback LLM endpoint, a busy port, or insufficient RAM,
+open files, disk or Postgres connections.
+
+#### Scenario: Ctrl-C
+- **WHEN** the operator presses Ctrl-C during a campaign
+- **THEN** every stand service and launcher stops and no port stays bound
+
+### Requirement: Campaign SHALL be sharded without gaps or duplicates
+A full_grid spec SHALL be split into units `model × config × seed × leg` pinned to
+stands in `plan.json`; the units SHALL cover the spec volume exactly once.
+
+#### Scenario: Pre-registration volume
+- **WHEN** the pre-registration spec is planned for 64 stands
+- **THEN** the units sum to 102 870 episodes with unique run_ids
+
+### Requirement: Failed units SHALL be retried on their stand
+A failed unit SHALL be retried a bounded number of times with resume; an unhealthy
+stand SHALL be restarted alone. A rerun of the command SHALL continue the campaign.
+
+#### Scenario: Stand service killed
+- **WHEN** a stand service dies mid-unit
+- **THEN** only that stand restarts, finished episodes are kept and the interrupted
+  episode reruns under a new id
+
+### Requirement: Merge SHALL produce one raw and one metrics computation
+After all units finish, stand raws SHALL be merged into one raw (SQLite or Postgres
+`public`) with checks for completeness, duplicate episode and record ids, equal pins
+and `remote_llm=false`; chains SHALL stay per stand and be listed with their heads in
+the merge manifest; metrics SHALL be computed once on the merged raw.
+
+#### Scenario: Unfinished campaign
+- **WHEN** a unit has no manifest
+- **THEN** merge refuses and writes nothing
