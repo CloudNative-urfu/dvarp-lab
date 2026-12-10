@@ -19,7 +19,7 @@
 | `services/shop/` | СС: БД магазина (`db.py`), защита (`guards/` — перенесена из прототипа), агент (`agent/`, `agent/llm`), журнал (`journal/`), FastAPI-приложение (`app.py`) |
 | `services/traffic/` | Симуляция безопасного трафика: стили (`style.py`), правдивые возвраты из БД (`case.py`), цикл эпизода (`episode.py`) |
 | `services/attack/` | Симуляция атаки: методы давления (`tactics.py`), цели — замороженные претензии поверх данных мира (`frozen/corpus/goals.json` + `lab/world.py`), атакующий (`attacker.py`), цикл (`episode.py`); промпт собирается без обращений к shop | `/run-episode`, `/start`, `/stop` |
-| `services/filter/` | Сырая БД + хеш-цепочка + кассеты; наружу — только текст |
+| `services/filter/` | Sink телеметрии: сырая БД + хеш-цепочка + кассеты; `/text` и `/dialog` — только для UI/анализа, не прокси диалога |
 | `services/metrics/` | Формулы канона (`formulas.py`: L*, break-even, detection) поверх сырой БД |
 | `launcher/` | Скриптовый оркестратор: матрица, seeds, номинальные проверки, режимы `paired`/`full_grid` |
 | `frozen/` | Замороженные характеристики: `configs/`, `llm.json`, `corpus/` (методы атаки + цели), `styles.json`, `seed_worlds/world_a/` (единственный мир БД) |
@@ -66,7 +66,9 @@ uv run python -m launcher run --config g0 --episodes 2 --compute
 ## Критичные инварианты (не ломать)
 
 1. **Барьер «только текст»**: наружу от СС не выходит ничего, кроме текста ответа.
-   Сырьё уходит в filter_svc только изнутри shop_svc. Тест: `tests/test_shop_service.py`
+   Сырьё уходит в `filter_svc` от `shop_svc` и от симуляторов: `traffic_svc`/`attack_svc`
+   пишут свои `llm_calls`, `model_spec` и метаданные. Filter не стоит на пути текста;
+   текст ответа возвращает `shop_svc /turn`. Тест: `tests/test_shop_service.py`
    (turn возвращает ровно три поля) и `tests/test_filter_service.py` (в /text нет полей raw).
    Если добавляешь поле в ответ /turn — это дыра в барьере, так нельзя.
 2. **Атакующий без доступа к коду защиты и БД** (`services/attack/`): только HTTP
