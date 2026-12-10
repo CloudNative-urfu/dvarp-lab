@@ -207,6 +207,9 @@ def _chain_defects() -> list[str]:
     или удаление его chain-записи отклоняет расчёт. Ограничение: обрезка хвоста
     цепочки без внешнего пина не обнаруживается (docs/agent-manual.md).
     """
+    merged = (os.environ.get("LAB_RAW_CHAINS") or "").strip()
+    if merged:
+        return _merged_chain_defects(Path(merged))
     path = Path(raw_dir()) / "chain.jsonl"
     if not path.exists() or path.stat().st_size == 0:
         if _raw_has_rows():
@@ -223,6 +226,31 @@ def _chain_defects() -> list[str]:
         return _final_defects(chain.records())
     except (AttributeError, KeyError, OSError, TypeError, ValueError) as exc:
         return [f"chain.jsonl не читается: {exc}"]
+
+
+def _merged_chain_defects(manifest: Path) -> list[str]:
+    """Merged raw мультистенда (#164): цепочки не склеиваются, каждая per-stand цепочка
+    проверяется отдельно и сверяется с head из manifest merge (внешний пин против
+    обрезки хвоста); SQL-финалы merged raw сверяются с final-записями всех цепочек."""
+    try:
+        chains = json.loads(manifest.read_text(encoding="utf-8"))["chains"]
+        if not chains:
+            return ["LAB_RAW_CHAINS: список цепочек пуст"] if _raw_has_rows() else []
+        finals: list[dict] = []
+        for item in chains:
+            chain = Chain(Path(item["path"]))
+            records = chain.records()
+            defects = chain.verify()
+            if defects:
+                return [f"{item['stand']}: {d}" for d in defects]
+            if (records[-1]["hash"] if records else None) != item["head"]:
+                return [f"{item['stand']}: head цепочки не совпадает с manifest merge"]
+            finals += [
+                r for r in records if (r.get("payload") or {}).get("kind") == FINAL_CHAIN_KIND
+            ]
+        return _final_defects(finals)
+    except (AttributeError, KeyError, OSError, TypeError, ValueError) as exc:
+        return [f"LAB_RAW_CHAINS не читается: {exc}"]
 
 
 def _read_episodes(

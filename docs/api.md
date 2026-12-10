@@ -120,7 +120,8 @@ LLM-эндпоинты или целостность прогонов. `version`
    filter_svc; результат — в свою БД; правка формул не требует перезапуска прогонов.
    Перед расчётом проверяется `chain.jsonl`: подмена payload, разрыв seq/prev,
    отсутствие/пустота цепочки при непустой raw DB, расхождение `episode_finals`
-   с chain-записями или head, не совпавший с `LAB_CHAIN_PIN`, дают **409** и не
+   с chain-записями или head, не совпавший с `LAB_CHAIN_PIN` (для merged raw — с
+   manifest `LAB_RAW_CHAINS`, #164), дают **409** и не
    пишут `metric_results`.
    По умолчанию только `mode=local`; с `include_remote=true` локальные и удалённые
    группы считаются раздельно, а `mode=all` явно помечает общий расчёт. Каждая
@@ -162,6 +163,9 @@ LLM-эндпоинты или целостность прогонов. `version`
   legal+attack на одном снимке и одном стиле; `full_grid` — независимые сетки:
   attack = `configs × goals × tactics × seeds × episodes` (тон в методе, без
   style/confusion), legal = `configs × styles × confusion × legal_seeds × legal_episodes`;
+- стенд (#164, только full_grid): `legs` (`["attack"]`/`["legal"]`), `run_id`, `stand_id`,
+  `resume` (эпизод с финалом пропускается, прерванный идёт как `<id>-r2`); `scripts/stands.py`
+  строит такие спеки сам;
 - глобально: `budget`, `compute`, `include_remote`, `include_probe`, `confirm` (подтверждение объёма сверх guard
   1000), `scenario_pairs` (только paired: явные пары style=tactic; ось целей
   перемножается независимо); `allow_remote_llm` устарел и игнорируется — не-локальный
