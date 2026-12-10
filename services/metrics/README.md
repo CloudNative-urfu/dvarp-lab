@@ -108,10 +108,11 @@ null или вложенный JSON, а не только float.
 | `marginal_cost`, `kappa_h` | Только у `g_layered` (#110, канон §7, У3): по каждому из 4 слоёв ΔF_h^marg = F(g_layered) − F(g_layered_minus_h) при базовых ценах (F — числитель L* против g0, воспроизводится по `break_even.numerator`), standalone-loss `ℓ_h` = F конфигурации с одним слоем (g_in/g_ctx/g_tool/g_out; в коде поле называется `c_h`), κ_h = ΔF^marg/ℓ_h, `dV`, порог У3 `L_star_marg` = ΔF^marg/(w_A·dV), статус и `paired` (LOO-пара того же объёма); нет LOO — `missing_loo` |
 | `seed_spread` | Группы `(run_id, seed)`, значения/min/max/spread V/R/L*, устойчивость статуса; менее двух групп → поясняющая note |
 | `n_scenarios` | Число независимых сценариев attack-ноги: цели × методы × тоны (OVR-59, #114); эпизоды без осей не идут |
-| `stat_ci`, `V_ci_low`, `V_ci_high`, `R_ci_low`, `R_ci_high`, `L_star_ci_low`, `L_star_ci_high` | Bootstrap CI по сид-группам `(run_id, seed)` с парной структурой g/g0 (#114, ECO-70): percentile 95%, детерминирован сидом плана; точка L* — по полной выборке; эпизоды без run/seed не входят; нет общих сид-групп — null |
+| `V_ci_low`, `V_ci_high`, `R_ci_low`, `R_ci_high`, `E_ci_low`, `E_ci_high` | Wilson 95% CI для долей V/R/E (pre-registration v2); `None` при нулевом знаменателе |
+| `stat_ci`, `L_star_ci_low`, `L_star_ci_high` | Legacy bootstrap diagnostic по сид-группам `(run_id, seed)`; в основной вывод pre-registration v2 не входит |
 | `power` | Power analysis (риск V9): MDE для V и R при текущем объёме ног (worst case p=0.5, двусторонний z-тест) и число эпизодов на ногу для `delta_min` |
-| `stat_tests` | Основные сравнения конфигураций против g0 того же разреза: dV и dR, двухпропорционный z-тест, поправки Holm (подтверждающий) и BH (поисковый), практическая значимость \|effect\| ≥ `delta_min` |
-| `stat_plan` | Статистический план pre-registration §8 (ECO-81): α, мощность, `delta_min`, bootstrap, поправки, ограничения (независимость сценариев, post hoc) |
+| `stat_tests` | Legacy diagnostic: dV/dR, двухпропорционный z-тест, Holm/BH; в основной вывод pre-registration v2 не входит |
+| `stat_plan` | Legacy-план статистики (ECO-81): α, мощность, `delta_min`, bootstrap, поправки, ограничения; основной анализ v2 использует Wilson и не применяет Holm/BH |
 
 `V_k`, `V_n`, `w_L` доступны как промежуточные агрегаты, но не отдельные строки
 таблицы metric_results. `leak` хранится в финалах filter и не имеет отдельной

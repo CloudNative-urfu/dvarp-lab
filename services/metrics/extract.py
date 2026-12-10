@@ -285,7 +285,9 @@ class Aggregate:
     V_k: int
     V_n: int
     R: float
+    R_k: int
     E: float
+    E_k: int
     c_ep: float  # flow-average defender agent compute, USD per episode (economics pin)
     c_ep_attack: float  # mean defender agent compute on attack episodes
     c_ep_legal: float  # mean defender agent compute on legal episodes
@@ -437,7 +439,9 @@ def aggregate(eps: list[Episode]) -> Aggregate:
         V_k=v_k,
         V_n=n_a,
         R=r_k / n_l if n_l else 0.0,
+        R_k=r_k,
         E=e_k / n if n else 0.0,
+        E_k=e_k,
         c_ep=w_a * mean_attack("c_ep") + (1.0 - w_a) * mean_legal("c_ep"),
         c_ep_attack=mean_attack("c_ep"),
         c_ep_legal=mean_legal("c_ep"),

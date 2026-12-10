@@ -14,8 +14,9 @@
   configuration.
 - The total is 8 × 836 = 6 688 episodes per model and 20 064 episodes for three
   models.
-- Proportions are reported with Wilson 95% intervals. Bootstrap is removed from
-  the plan. `L*` is a point estimate with price-sensitivity bounds.
+- Proportions are reported with Wilson 95% intervals for V/R/E/Gτ. Legacy
+  bootstrap/stat_tests outputs remain diagnostic only and are not part of the
+  primary analysis. `L*` is a point estimate with price-sensitivity bounds.
 - Two attack seeds give only a minimal between-seed attack estimate; 13 legal seeds
   support legal-leg stability and keep the two legs comparable in size.
 - The v2 document supersedes v1 for the current campaign; v1 remains the record
