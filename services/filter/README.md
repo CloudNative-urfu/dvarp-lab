@@ -27,6 +27,12 @@ JSON. Миграция не переписывает turns, цепочку ил�
 Настройки: `LAB_RAW_DB_URL` (по умолчанию `sqlite:///./runs/raw.db`) и
 `LAB_RAW_DIR` (`./runs/raw`) — [store.py:22](store.py#L22).
 
+PostgreSQL (#152): синхронный `postgresql+psycopg://`, выбранная заранее созданная
+схема через `?options=-csearch_path%3Dstand_00`. [store.engine](store.py) использует
+общую [фабрику](../../lab/db.py) с одним соединением без overflow; кеширование
+engine защищено от конкурентного создания. Chain/кассеты остаются в отдельном
+`LAB_RAW_DIR` стенда. [Бюджет и приёмка](../../lab/README.md#postgresql-run-data-152).
+
 | Объект | Поля и ключи | Источник |
 | --- | --- | --- |
 | `turns` | `id` PK, уникальный `record_id`; `episode_id`, `config_name`, `channel`, `turn`, `text`; JSON `model_spec`, `raw`, nullable `snapshot`; `created_at` | [models.py:19](models.py#L19) |

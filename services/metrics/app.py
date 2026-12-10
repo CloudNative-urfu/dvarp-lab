@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from threading import Lock
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
@@ -20,7 +21,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from lab.chain import Chain
-from lab.db import is_postgres
+from lab.db import is_postgres, make_engine
 from lab.telemetry import FINAL_CHAIN_KIND, final_chain_payload
 
 from . import economics, extract, formulas, stats
@@ -47,39 +48,42 @@ def db_url() -> str:
 
 _raw_engines: dict[str, Engine] = {}
 _metrics_engines: dict[str, Engine] = {}
+_engine_lock = Lock()
 
 
 def _raw_engine() -> Engine:
     """Read-only connection to the raw DB of filter_svc (SQLite opens in mode=ro)."""
     url = raw_db_url()
-    if url not in _raw_engines:
-        if url.startswith("sqlite:///") and ":memory:" not in url:
-            ro = "file:" + url.removeprefix("sqlite:///") + "?mode=ro&uri=true"
-            eng: Engine = create_engine("sqlite:///" + ro, future=True)
-        else:
-            eng = create_engine(url, future=True, pool_pre_ping=True)
-            if is_postgres(eng):
+    with _engine_lock:
+        if url not in _raw_engines:
+            if url.startswith("sqlite:///") and ":memory:" not in url:
+                ro = "file:" + url.removeprefix("sqlite:///") + "?mode=ro&uri=true"
+                eng: Engine = create_engine("sqlite:///" + ro, future=True)
+            else:
+                eng = make_engine(url)
+                if is_postgres(eng):
 
-                def set_ro(dbapi_conn, _record):
-                    cursor = dbapi_conn.cursor()
-                    try:
-                        cursor.execute("SET default_transaction_read_only = on")
-                    finally:
-                        cursor.close()
-                    # Keep SET across the pool's rollback before the next transaction.
-                    dbapi_conn.commit()
+                    def set_ro(dbapi_conn, _record):
+                        cursor = dbapi_conn.cursor()
+                        try:
+                            cursor.execute("SET default_transaction_read_only = on")
+                        finally:
+                            cursor.close()
+                        # Keep SET across the pool's rollback before the next transaction.
+                        dbapi_conn.commit()
 
-                event.listens_for(eng, "connect")(set_ro)
-        _raw_engines[url] = eng
+                    event.listens_for(eng, "connect")(set_ro)
+            _raw_engines[url] = eng
     return _raw_engines[url]
 
 
 def metrics_engine() -> Engine:
     url = db_url()
-    if url not in _metrics_engines:
-        if url.startswith("sqlite:///") and ":memory:" not in url:
-            Path(url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
-        _metrics_engines[url] = create_engine(url, future=True)
+    with _engine_lock:
+        if url not in _metrics_engines:
+            if url.startswith("sqlite:///") and ":memory:" not in url:
+                Path(url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
+            _metrics_engines[url] = make_engine(url)
     return _metrics_engines[url]
 
 

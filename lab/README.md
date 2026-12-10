@@ -71,6 +71,33 @@ ModelSpec — пин **описания** модели, а не копия ве�
 
 ## Как проверить
 
+### PostgreSQL run data (#152)
+
+Синхронный драйвер — `psycopg[binary]` из зависимостей проекта. `make_engine`
+задаёт `pool_size=1`, `max_overflow=0`, `pool_pre_ping=True` ([db.py](db.py)).
+Filter writer, metrics raw reader и metrics writer имеют отдельные пулы:
+`PG_CONNECTIONS_PER_STAND=3`. Для 32 стендов потолок 96, для 64 — 192.
+Добавьте резерв для администрирования, merged compute, dump и сторонних клиентов;
+например, 128 соединений достаточно для 32 стендов при резерве 32.
+Это расчёт для одного worker каждого сервиса и постоянного URL; при нескольких
+worker бюджет умножается. Смена URL требует перезапуска процессов.
+
+Raw и metrics URL используют `postgresql+psycopg://` и существующую схему через
+`?options=-csearch_path%3Dstand_00`. Общий `public` в search_path не добавляется.
+Это изоляция данных, а не разграничение прав одного пользователя PostgreSQL.
+SQLite-магазин, raw-каталоги и манифесты остаются отдельными на стенд.
+
+На отдельной тестовой БД (права CREATE/DROP схем, без реальных данных):
+
+```sh
+LAB_TEST_POSTGRES_URL='postgresql+psycopg://localhost/dvarp_test' \
+  uv run pytest -q tests/test_postgres_run_data.py tests/test_metrics_read_only.py
+```
+
+Без переменной живые проверки пропускаются. Тесты создают и удаляют собственные
+схемы с уникальным префиксом `test_stand_`; проверяют пулы, raw/final/metrics,
+chain, идемпотентность и разделение local/remote.
+
 Из корня, без реальных моделей:
 
 ```sh

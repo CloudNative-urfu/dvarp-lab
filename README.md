@@ -155,7 +155,13 @@ paired: число attack и legal равно числу пар, `w_A ≈ 0.5`. 
 
 Консоль UI при dev-запуске доступна на `http://127.0.0.1:9410`; отдельной переменной URL для неё
 в шаблоне нет. Для SQLite используется форма `sqlite:///<путь>/<файл>.db`, для PostgreSQL —
-`postgresql+asyncpg://<user>:<pass>@127.0.0.1:5432/<db>`.
+`postgresql+psycopg://<user>:<pass>@127.0.0.1:5432/<db>`.
+Для run data стенда создайте схему `stand_00` и задайте её **в обоих** URL
+`LAB_RAW_DB_URL` и `LAB_METRICS_DB_URL` через `?options=-csearch_path%3Dstand_00`.
+Shop остаётся SQLite; `LAB_RAW_DIR` и `LAB_RUNS_DIR` отдельные у каждого стенда.
+Пулы raw-write/raw-read/metrics-write ограничены одним соединением каждый:
+32 стенда — до 96 соединений плюс резерв на обслуживание и объединение.
+Подробности и проверка — [lab/db](lab/README.md#postgresql-run-data-152).
 
 В секции Live-LLM шаблона настройки закомментированы. Без настройки живой модели используется
 stub-режим. Ростер `frozen/llm.json` — справочник заморозки для статьи, а не гейт: имена моделей

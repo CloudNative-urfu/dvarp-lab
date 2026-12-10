@@ -88,7 +88,7 @@ def _finals(session: Session) -> dict[str, Any]:
 
     from services.filter.models import EpisodeFinal
 
-    inspector = inspect(session.get_bind())
+    inspector = inspect(session.connection())
     if not inspector.has_table(EpisodeFinal.__tablename__):
         return {}
     query = session.query(EpisodeFinal)

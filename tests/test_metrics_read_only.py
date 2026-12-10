@@ -18,7 +18,7 @@ def test_postgres_connect_uses_and_closes_dbapi_cursor(monkeypatch, fails):
     engine = object()
     monkeypatch.setenv("LAB_RAW_DB_URL", "postgresql://test-hook")
     monkeypatch.setattr(metrics_app, "_raw_engines", {})
-    monkeypatch.setattr(metrics_app, "create_engine", lambda *a, **kw: engine)
+    monkeypatch.setattr(metrics_app, "make_engine", lambda *a, **kw: engine)
     monkeypatch.setattr(metrics_app, "is_postgres", lambda e: e is engine)
 
     def listen(target, event):

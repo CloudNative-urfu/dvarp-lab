@@ -14,6 +14,13 @@
 
 ## Хранилища и схема
 
+PostgreSQL (#152): `LAB_RAW_DB_URL` и `LAB_METRICS_DB_URL` используют синхронный
+`postgresql+psycopg://` и схему стенда (`?options=-csearch_path%3Dstand_00`).
+Каждый из двух engine ограничен одним соединением без overflow; raw reader
+остаётся read-only. Инспекция финалов использует соединение текущей сессии,
+не занимая дополнительный слот ([app.py](app.py), [extract._finals](extract.py)).
+[Бюджет и приёмка](../../lab/README.md#postgresql-run-data-152).
+
 | Хранилище | Формат и доступ | Источник |
 | --- | --- | --- |
 | `LAB_RAW_DB_URL` → `runs/raw.db` | SQL-чтение `turns` и, если есть таблица, `episode_finals`; SQLite открывается с `mode=ro` | [app.py:33](app.py#L33), [app.py:45](app.py#L45) |
