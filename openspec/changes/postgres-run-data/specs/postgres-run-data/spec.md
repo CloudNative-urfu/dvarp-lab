@@ -39,6 +39,11 @@ renaming stand schemas, and SHALL preserve merged public tables.
 - **WHEN** a per-run manifest listed by plan units is absent
 - **THEN** backup SHALL fail before archiving any stand schema
 
+#### Scenario: Schema archiving fails
+- **WHEN** any schema rename or the archiving transaction commit fails
+- **THEN** the report SHALL retain verified=false
+- **AND** verified=true SHALL only be written after a successful archiving commit
+
 #### Scenario: Password supplied in URL query
 - **WHEN** a PostgreSQL utility URL contains a password query parameter
 - **THEN** backup SHALL reject it before starting the utility

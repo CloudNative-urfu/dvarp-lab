@@ -8,7 +8,7 @@ from uuid import uuid4
 
 import pytest
 from sqlalchemy import create_engine, inspect, text
-from sqlalchemy.engine import make_url
+from sqlalchemy.engine import Connection, make_url
 
 from lab.chain import Chain
 from scripts import backup_run
@@ -84,7 +84,7 @@ def test_pg_tools_reject_query_password_before_start(monkeypatch, command):
     assert calls == []
 
 
-@pytest.mark.parametrize("failure", [None, "restore", "corruption", "manifest", "runs"])
+@pytest.mark.parametrize("failure", [None, "restore", "corruption", "manifest", "runs", "rename"])
 def test_real_dump_restore_archives_only_verified_data(
     backup_databases, tmp_path, monkeypatch, failure
 ):
@@ -127,6 +127,37 @@ def test_real_dump_restore_archives_only_verified_data(
         "episodes": {"total": 1},
         "chains": [{"stand": "stand_00", "path": str(chain.path), "head": chain.head()}],
     }
+    renamed = []
+    if failure == "rename":
+        with source.begin() as conn:
+            conn.exec_driver_sql("CREATE SCHEMA stand_01")
+            for table in ("turns", "episode_finals", "metric_results"):
+                conn.exec_driver_sql(f"CREATE TABLE stand_01.{table} AS TABLE stand_00.{table}")
+        shutil.copytree(root / "stand_00", root / "stand_01")
+        manifest["chains"].append(
+            {
+                "stand": "stand_01",
+                "path": str(root / "stand_01/raw/chain.jsonl"),
+                "head": chain.head(),
+            }
+        )
+        (root / "plan.json").write_text(
+            json.dumps(
+                {"stands": 2, "units": [{"stand": i, "run_id": "fixture"} for i in range(2)]}
+            )
+        )
+        original_sql = Connection.exec_driver_sql
+
+        def exec_sql(conn, statement, *args, **kwargs):
+            if statement.startswith("ALTER SCHEMA"):
+                if renamed:
+                    raise RuntimeError("injected second rename failure")
+                result = original_sql(conn, statement, *args, **kwargs)
+                renamed.append(statement)
+                return result
+            return original_sql(conn, statement, *args, **kwargs)
+
+        monkeypatch.setattr(Connection, "exec_driver_sql", exec_sql)
     (root / "merged" / "manifest.json").write_text(json.dumps(manifest))
     original_pg = backup_run._pg
 
@@ -144,6 +175,11 @@ def test_real_dump_restore_archives_only_verified_data(
         with pytest.raises((ValueError, RuntimeError), match="failure|расходится|manifest"):
             backup(root, destination, url, restore_url)
         assert "stand_00" in inspect(source).get_schema_names()
+        if failure == "rename":
+            schemas = inspect(source).get_schema_names()
+            assert len(renamed) == 1
+            assert "stand_01" in schemas
+            assert not any(name.startswith("archive_") for name in schemas)
         if (destination / "backup.json").exists():
             assert not json.loads((destination / "backup.json").read_text())["verified"]
         else:

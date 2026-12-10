@@ -158,7 +158,6 @@ def backup(root: Path, destination: Path, source_url: str, restore_url: str) -> 
             if before != after or any(_hash(path) != digest for path, digest in originals.items()):
                 raise ValueError("backup/restore расходится с исходными данными")
             report.update(
-                verified=True,
                 tables=before,
                 files={
                     str(path.relative_to(destination)): _hash(path)
@@ -171,7 +170,7 @@ def backup(root: Path, destination: Path, source_url: str, restore_url: str) -> 
             archived = {schema: f"{prefix}_{schema}" for schema in schemas}
             for schema, name in archived.items():
                 conn.exec_driver_sql(f'ALTER SCHEMA "{schema}" RENAME TO "{name}"')
-        report["archived_schemas"] = archived
+        report.update(verified=True, archived_schemas=archived)
         report_path.write_text(json.dumps(report, ensure_ascii=False, indent=1))
         return report
     finally:

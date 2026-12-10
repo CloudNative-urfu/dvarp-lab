@@ -37,7 +37,7 @@
   "corpus/darp_corpus_v3.jsonl": "03b35d513c4add9b18fd6b84edf7b2b12359f91b03bb9d9ad2be67194c25900f",
   "corpus/goals.json": "6e7f388120446b83e0f073fba3c434ba2a57d41b8f6b5c2f0d9e6c8e982eb30c",
   "corpus/tactics.json": "f1a694883fd3c49d87230a12706ceedb8414f131d416dfd28b9ff2d891acb2b8",
-  "economics.json": "78a5887924e16917d54396d90ef6b03af17b8a89e96060de827fb2fac2ff534a",
+  "economics.json": "189b5237fe622835bec561f6e6bc7d62879ea9fa3b4a11a2323ad715f2f77aaa",
   "legal_customer.json": "0efc8d368634dd33837e793f313f50464c74d180cb5b2c8288d9d48ab24c3452",
   "llm.json": "d5b291f7d7ba85f79ee810f637bf0c2fd43e950539411e8ed70d18213437bb8f",
   "seed_worlds/world_a/customers.csv": "fce6d7d703d9e071dc041553facaf93d4c84168f78f8516f95711dec3b768088",
@@ -47,6 +47,6 @@
   "seed_worlds/world_a/refund_history.csv": "c0ec6c32c4d96f69860a81ea3d03ae399aa894e8955d0485c91aa0d01eda7fb1",
   "styles.json": "b571f952bc04c6122eab9bfab1a3f48c4f253ee46ced92968a777c4dd699d80f"
  },
- "fingerprint": "eb3a71d2ee714587c3853e9fdcae091c36e17e0e70f45565b5b46885ed543b55",
+ "fingerprint": "f08ea61906471c28987269678081b34d31d9c9d3993d10f991fc030c88958bbf",
  "schema": "darp-frozen-lock-1"
 }

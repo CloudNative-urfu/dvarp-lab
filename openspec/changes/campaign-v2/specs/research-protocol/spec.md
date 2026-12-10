@@ -61,3 +61,33 @@ history of the earlier design.
 #### Scenario: Version reference
 - **WHEN** the campaign plan is read
 - **THEN** v2 names itself as the current plan and v1 as superseded
+
+### Requirement: Pre-registration SHALL state assumptions and recalculation policy
+The pre-registration SHALL list base-case prices and queue assumptions, their
+sensitivity ranges and sources, distinguish measured from modelled quantities, and
+state that alternative assumptions are recomputed from saved raw without new episodes.
+
+#### Scenario: Degradation evidence
+The pre-registration SHALL state that `R`, `E_L`, `G_tau` and legal statuses are
+measured, so the existence of degradation does not depend on price or queue assumptions.
+
+#### Scenario: C_refuse
+`C_refuse` SHALL be a fixed 5/15/40 USD bracket from `frozen/economics.json` and SHALL
+NOT be scaled by the x0.5/x2 price-sensitivity factors.
+
+### Requirement: Campaign SHALL distinguish 27 frozen configs from 8 run configs
+The pre-registration SHALL state that the 27 frozen configurations are a catalog and
+that campaign v2 runs 8 of them, without claiming coverage of all 27.
+
+#### Scenario: Selected family
+- **WHEN** the campaign family is read
+- **THEN** it names the 8 configurations and records both the 27-config set
+  fingerprint and the actual `axes.configs`
+
+### Requirement: Campaign v2 SHALL have a machine-readable spec
+`campaigns/campaign-v2.json` SHALL resolve to 8 configurations, 2 attack seeds,
+13 legal seeds and 20 064 episodes.
+
+#### Scenario: Volume
+- **WHEN** the spec is resolved
+- **THEN** it yields 10 080 attack cells, 9 984 legal cells and 20 064 episodes

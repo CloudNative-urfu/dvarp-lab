@@ -1,7 +1,7 @@
 {
   "schema": "darp-economics-1",
   "name": "economics",
-  "notes": "Economic pin (issue #11): declared market-average tariffs, not measured; sensitivity scales all prices together (±x2 / x0.5). p_att is a scenario constant of the real-shop attacker share; lab w_A is measured in full_grid (target volume ≈0.5) and never fed to the queue model directly. C_churn and p_att are consumed by the queue model (#12).",
+  "notes": "Economic pin (issue #11): declared market-average tariffs, not measured; sensitivity factors apply to pin-derived C_manual and C_churn; C_refuse uses its explicit 5/15/40 bracket and is not scaled. p_att is a scenario constant of the real-shop attacker share; lab w_A is measured in full_grid (target volume ≈0.5) and never fed to the queue model directly. C_churn and p_att are consumed by the queue model (#12).",
   "agent_tariff": {
     "input_per_million": 0.5,
     "output_per_million": 1.5
@@ -11,13 +11,30 @@
     "output_per_million": 0.15
   },
   "C_human": 2.0,
+  "C_refuse": {
+    "low": 5.0,
+    "base": 15.0,
+    "high": 40.0
+  },
+  "C_manual_upper": 15.0,
   "C_churn": 20.0,
-  "p_att_scenarios": [0.01, 0.03, 0.1],
-  "price_sensitivity_factors": [0.5, 2.0],
+  "p_att_scenarios": [
+    0.01,
+    0.03,
+    0.1
+  ],
+  "price_sensitivity_factors": [
+    0.5,
+    2.0
+  ],
   "queue": {
     "straight_to_queue": 0.3,
     "base_rho": 0.3,
-    "rho0_scenarios": [0.3, 0.6, 0.7],
+    "rho0_scenarios": [
+      0.3,
+      0.6,
+      0.7
+    ],
     "operators": 7,
     "service_minutes": 5.0,
     "patience_minutes": 4.0,

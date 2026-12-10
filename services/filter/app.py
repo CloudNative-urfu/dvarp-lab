@@ -1,7 +1,8 @@
-"""filter_svc (port 9414): response/raw separation; only text leaves the service.
+"""filter_svc (port 9414): telemetry sink, not a text proxy.
 
-Raw payloads, state snapshots and model-call cassettes are stored here behind the barrier
-(raw DB + JSONL hash chain). Metrics read the raw DB read-only, never the text endpoints.
+Text responses go from shop_svc to the simulators. Raw payloads, state snapshots,
+finals, model-call cassettes and the JSONL hash chain are stored here. `/text` and
+`/dialog` are for UI/analysis; metrics read the raw DB read-only, never the text endpoints.
 """
 
 from __future__ import annotations
