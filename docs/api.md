@@ -2,8 +2,9 @@
 
 Все сервисы — FastAPI, обмен JSON по HTTP на локальных портах. Поля `model_spec`
 везде — `lab.modelspec.ModelSpec.as_dict()` (name, role, params_b, revision).
-Внешний барьер: наружу от СС выходит **только текст**; сырьё уходит напрямую в
-`filter_svc` (изнутри shop_svc, не через ответ /turn).
+Внешний барьер: наружу от СС выходит **только текст**. Сырьё уходит в `filter_svc`
+от `shop_svc` и от симуляторов (`traffic_svc`/`attack_svc` — свои `llm_calls` и
+метаданные). `filter_svc` не проксирует текст: ответ возвращает `shop_svc /turn`.
 
 ## Проверка доступности сервисов
 
@@ -89,6 +90,9 @@ LLM-эндпоинты или целостность прогонов. `version`
   [обработчики](../services/attack/app.py#L44).
 
 ## filter_svc (порт 9414)
+
+`filter_svc` — sink телеметрии, а не прокси диалога. `/text` и `/dialog` используются
+UI/анализом, не симуляторами.
 
 - `POST /record` `{episode_id, channel, turn, text, model_spec, raw: {...}, snapshot: {...},
   record_id?}` → `{record_id}` — сырьё и снимок в свою БД (хеш-цепочка lab.chain), кассетная
