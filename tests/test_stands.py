@@ -218,6 +218,40 @@ def test_preflight_requires_campaign_disk_reserve(tmp_path, monkeypatch, free_by
     assert any("на диске" in problem for problem in problems) is blocked
 
 
+@pytest.mark.parametrize(
+    "available_mib,disk_short", [(14399, False), (14400, False), (14399, True)]
+)
+def test_ram_estimate_warns_without_waiving_other_checks(
+    tmp_path, monkeypatch, capsys, available_mib, disk_short
+):
+    original_read = stands.Path.read_text
+
+    def read_text(path, *args, **kwargs):
+        if str(path) == "/proc/meminfo":
+            return f"MemAvailable: {available_mib * 1024} kB\n"
+        return original_read(path, *args, **kwargs)
+
+    monkeypatch.setattr(stands.Path, "read_text", read_text)
+    monkeypatch.setattr(stands.pins, "check", list)
+    monkeypatch.setattr(stands.nominal, "check_customer_model", list)
+    monkeypatch.setattr(stands.nominal, "remote_endpoints", list)
+    monkeypatch.setattr(stands.socket, "socket", MagicMock())
+    monkeypatch.setattr(stands.resource, "getrlimit", lambda limit: (65536, 65536))
+    monkeypatch.setattr(
+        stands.shutil, "disk_usage", lambda root: Mock(free=30 * 2**30 - int(disk_short))
+    )
+    monkeypatch.delenv(stands.RAW_PG_ENV, raising=False)
+    problems = stands.preflight(
+        [stands.Stand(i, tmp_path, 9500, None) for i in range(32)], tmp_path
+    )
+    assert not any(problem.startswith("RAM:") for problem in problems)
+    assert bool(problems) is disk_short
+    warning = capsys.readouterr().err
+    assert ("WARNING RAM:" in warning) is (available_mib < 14400)
+    if available_mib < 14400:
+        assert "14399 МиБ" in warning and "14400 МиБ" in warning
+
+
 @pytest.fixture
 def merge_campaign(tmp_path, monkeypatch):
     for key in (stands.RAW_PG_ENV, stands.METRICS_DB_ENV, "LAB_RAW_CHAINS", "LAB_CHAIN_PIN"):

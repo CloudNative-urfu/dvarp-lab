@@ -48,7 +48,7 @@ from launcher.axes import resolve_campaign
 from services.filter.models import Base, EpisodeFinal, Turn
 
 SERVICES = ("shop", "traffic", "attack", "filter", "metrics")
-# RAM стенда — замер без нагрузки (5 uvicorn ≈ 360 МБ) с запасом.
+# Консервативная оценка для предупреждения, не измеренный расход RAM.
 STAND_RAM_MB = 450
 PG_MAINTENANCE_CONNECTIONS = 10
 FREE_DISK_GB = 30
@@ -245,7 +245,7 @@ def postgres_capacity(base: str, n: int) -> list[str]:
 
 
 def preflight(stands: list[Stand], root: Path) -> list[str]:
-    """Гейты до старта: frozen, customer, локальность LLM, порты, RAM, ulimit, диск, Postgres."""
+    """Проверки до старта; нехватка RAM по оценке только предупреждает."""
     n = len(stands)
     problems = pins.check() + nominal.check_customer_model()
     problems += [
@@ -265,7 +265,11 @@ def preflight(stands: list[Stand], root: Path) -> list[str]:
     found = re.search(r"MemAvailable:\s+(\d+)", meminfo)
     available_mb = int(found.group(1)) // 1024 if found else 0
     if available_mb < n * STAND_RAM_MB:
-        problems.append(f"RAM: доступно {available_mb} МБ, нужно ~{n * STAND_RAM_MB} МБ")
+        print(
+            f"WARNING RAM: доступно {available_mb} МиБ, оценка {n * STAND_RAM_MB} МиБ "
+            f"({n} × {STAND_RAM_MB}); запуск продолжится, возможны swap/OOM",
+            file=sys.stderr,
+        )
     nofile = resource.getrlimit(resource.RLIMIT_NOFILE)[0]
     if nofile < n * 64 + 256:
         problems.append(f"ulimit -n {nofile} < {n * 64 + 256}")
@@ -275,7 +279,7 @@ def preflight(stands: list[Stand], root: Path) -> list[str]:
     base = os.environ.get(RAW_PG_ENV)
     if base:
         problems += postgres_capacity(base, n)
-    print(f"preflight: {n} стендов, CPU {os.cpu_count()}, RAM доступно {available_mb} МБ")
+    print(f"preflight: {n} стендов, CPU {os.cpu_count()}, RAM доступно {available_mb} МиБ")
     return problems
 
 

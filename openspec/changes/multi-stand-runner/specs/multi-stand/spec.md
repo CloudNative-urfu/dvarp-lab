@@ -4,8 +4,9 @@
 `scripts/stands.py --stands N` SHALL start N stands of five services without UI, each
 with its own ports, shop DB, raw storage, raw directory and runs directory, and SHALL
 stop all of them on Ctrl-C or SIGTERM. A preflight SHALL refuse to start on a frozen
-or customer mismatch, a non-loopback LLM endpoint, a busy port, or insufficient RAM,
-open files, disk or Postgres connections.
+or customer mismatch, a non-loopback LLM endpoint, a busy port, or insufficient
+open files, disk or Postgres connections. Insufficient RAM relative to the
+per-stand estimate SHALL produce a stderr warning without blocking startup.
 
 #### Scenario: Ctrl-C
 - **WHEN** the operator presses Ctrl-C during a campaign
@@ -14,6 +15,11 @@ open files, disk or Postgres connections.
 #### Scenario: Insufficient campaign disk reserve
 - **WHEN** the filesystem containing the campaign directory has less than 30 GiB free
 - **THEN** preflight SHALL refuse to start
+
+#### Scenario: Available RAM is below the estimate
+- **WHEN** MemAvailable is below 450 MiB multiplied by the number of stands
+- **THEN** preflight SHALL warn on stderr with available and estimated memory
+- **AND** RAM alone SHALL NOT block startup or bypass any other preflight failure
 
 ### Requirement: Campaign SHALL be sharded without gaps or duplicates
 A full_grid spec SHALL be split into units `model × config × seed × leg` pinned to
