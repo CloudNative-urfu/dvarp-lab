@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import uuid
 from pathlib import Path
+from threading import Lock
 
 from sqlalchemy import inspect, text
 from sqlalchemy.engine import Engine
@@ -41,14 +42,16 @@ class Settings:
 
 settings = Settings()
 _engines: dict[str, Engine] = {}
+_engine_lock = Lock()
 
 
 def engine(url: str | None = None) -> Engine:
     url = url or settings.db_url
-    if url not in _engines:
-        if url.startswith("sqlite:///") and ":memory:" not in url:
-            Path(url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
-        _engines[url] = make_engine(url)
+    with _engine_lock:
+        if url not in _engines:
+            if url.startswith("sqlite:///") and ":memory:" not in url:
+                Path(url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
+            _engines[url] = make_engine(url)
     return _engines[url]
 
 

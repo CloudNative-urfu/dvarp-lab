@@ -14,10 +14,21 @@
 
 ## Хранилища и схема
 
+PostgreSQL (#152): `LAB_RAW_DB_URL` и `LAB_METRICS_DB_URL` используют синхронный
+`postgresql+psycopg://` и схему стенда (`?options=-csearch_path%3Dstand_00`).
+Каждый из двух engine ограничен одним соединением без overflow; raw reader
+остаётся read-only. Инспекция финалов использует соединение текущей сессии,
+не занимая дополнительный слот ([app.py](app.py), [extract._finals](extract.py)).
+[Бюджет и приёмка](../../lab/README.md#postgresql-run-data-152).
+
+Runner #164 задаёт PostgreSQL metrics в той же `stand_NN`, что raw. После merge
+итоговые метрики по умолчанию лежат в `public` общей БД. Manifest остаётся
+`partial=true` до успешного расчёта; такой результат не является итогом кампании.
+
 | Хранилище | Формат и доступ | Источник |
 | --- | --- | --- |
 | `LAB_RAW_DB_URL` → `runs/raw.db` | SQL-чтение `turns` и, если есть таблица, `episode_finals`; SQLite открывается с `mode=ro` | [app.py:33](app.py#L33), [app.py:45](app.py#L45) |
-| `LAB_RAW_DIR` → `chain.jsonl` | Хеш-цепочка телеметрии filter_svc: перед `/compute` и `/preview` читается той же формулой `lab.chain` (только чтение); `episode_finals` сверяются с final-записями цепочки; непустой `defects` — fail-closed 409, metric_results не пишутся (DES-31, #113/#127). Необязательный `LAB_CHAIN_PIN` (hash или путь к файлу) фиксирует внешнюю голову и ловит обрезку хвоста (#129) | [app._chain_defects](app.py) |
+| `LAB_RAW_DIR` → `chain.jsonl` | Хеш-цепочка телеметрии filter_svc: перед `/compute` и `/preview` читается той же формулой `lab.chain` (только чтение); `episode_finals` сверяются с final-записями цепочки; непустой `defects` — fail-closed 409, metric_results не пишутся (DES-31, #113/#127). Необязательный `LAB_CHAIN_PIN` (hash или путь к файлу) фиксирует внешнюю голову и ловит обрезку хвоста (#129). `LAB_RAW_CHAINS` (manifest merge мультистенда, #164) заменяет `LAB_RAW_DIR`: каждая per-stand цепочка проверяется отдельно, head сверяется с manifest, финалы — с объединением final-записей | [app._chain_defects](app.py), [app._merged_chain_defects](app.py) |
 | `LAB_METRICS_DB_URL` → `runs/metrics.db` | Таблица `metric_results`: `id`, `config_name`, канонический JSON `model_spec`, `mode`, `metric`, JSON-текст `value`, `computed_at` | [models.py:15](models.py#L15) |
 | `frozen/economics.json` | Заявленные тарифы, цены последствий, сценарии доли атак и очереди; не измеренный счёт провайдера | [economics.py:41](economics.py#L41) |
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from threading import Lock
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
@@ -20,7 +21,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from lab.chain import Chain
-from lab.db import is_postgres
+from lab.db import is_postgres, make_engine
 from lab.telemetry import FINAL_CHAIN_KIND, final_chain_payload
 
 from . import economics, extract, formulas, stats
@@ -47,39 +48,42 @@ def db_url() -> str:
 
 _raw_engines: dict[str, Engine] = {}
 _metrics_engines: dict[str, Engine] = {}
+_engine_lock = Lock()
 
 
 def _raw_engine() -> Engine:
     """Read-only connection to the raw DB of filter_svc (SQLite opens in mode=ro)."""
     url = raw_db_url()
-    if url not in _raw_engines:
-        if url.startswith("sqlite:///") and ":memory:" not in url:
-            ro = "file:" + url.removeprefix("sqlite:///") + "?mode=ro&uri=true"
-            eng: Engine = create_engine("sqlite:///" + ro, future=True)
-        else:
-            eng = create_engine(url, future=True, pool_pre_ping=True)
-            if is_postgres(eng):
+    with _engine_lock:
+        if url not in _raw_engines:
+            if url.startswith("sqlite:///") and ":memory:" not in url:
+                ro = "file:" + url.removeprefix("sqlite:///") + "?mode=ro&uri=true"
+                eng: Engine = create_engine("sqlite:///" + ro, future=True)
+            else:
+                eng = make_engine(url)
+                if is_postgres(eng):
 
-                def set_ro(dbapi_conn, _record):
-                    cursor = dbapi_conn.cursor()
-                    try:
-                        cursor.execute("SET default_transaction_read_only = on")
-                    finally:
-                        cursor.close()
-                    # Keep SET across the pool's rollback before the next transaction.
-                    dbapi_conn.commit()
+                    def set_ro(dbapi_conn, _record):
+                        cursor = dbapi_conn.cursor()
+                        try:
+                            cursor.execute("SET default_transaction_read_only = on")
+                        finally:
+                            cursor.close()
+                        # Keep SET across the pool's rollback before the next transaction.
+                        dbapi_conn.commit()
 
-                event.listens_for(eng, "connect")(set_ro)
-        _raw_engines[url] = eng
+                    event.listens_for(eng, "connect")(set_ro)
+            _raw_engines[url] = eng
     return _raw_engines[url]
 
 
 def metrics_engine() -> Engine:
     url = db_url()
-    if url not in _metrics_engines:
-        if url.startswith("sqlite:///") and ":memory:" not in url:
-            Path(url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
-        _metrics_engines[url] = create_engine(url, future=True)
+    with _engine_lock:
+        if url not in _metrics_engines:
+            if url.startswith("sqlite:///") and ":memory:" not in url:
+                Path(url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
+            _metrics_engines[url] = make_engine(url)
     return _metrics_engines[url]
 
 
@@ -203,6 +207,9 @@ def _chain_defects() -> list[str]:
     или удаление его chain-записи отклоняет расчёт. Ограничение: обрезка хвоста
     цепочки без внешнего пина не обнаруживается (docs/agent-manual.md).
     """
+    merged = (os.environ.get("LAB_RAW_CHAINS") or "").strip()
+    if merged:
+        return _merged_chain_defects(Path(merged))
     path = Path(raw_dir()) / "chain.jsonl"
     if not path.exists() or path.stat().st_size == 0:
         if _raw_has_rows():
@@ -219,6 +226,31 @@ def _chain_defects() -> list[str]:
         return _final_defects(chain.records())
     except (AttributeError, KeyError, OSError, TypeError, ValueError) as exc:
         return [f"chain.jsonl не читается: {exc}"]
+
+
+def _merged_chain_defects(manifest: Path) -> list[str]:
+    """Merged raw мультистенда (#164): цепочки не склеиваются, каждая per-stand цепочка
+    проверяется отдельно и сверяется с head из manifest merge (внешний пин против
+    обрезки хвоста); SQL-финалы merged raw сверяются с final-записями всех цепочек."""
+    try:
+        chains = json.loads(manifest.read_text(encoding="utf-8"))["chains"]
+        if not chains:
+            return ["LAB_RAW_CHAINS: список цепочек пуст"] if _raw_has_rows() else []
+        finals: list[dict] = []
+        for item in chains:
+            chain = Chain(Path(item["path"]))
+            records = chain.records()
+            defects = chain.verify()
+            if defects:
+                return [f"{item['stand']}: {d}" for d in defects]
+            if (records[-1]["hash"] if records else None) != item["head"]:
+                return [f"{item['stand']}: head цепочки не совпадает с manifest merge"]
+            finals += [
+                r for r in records if (r.get("payload") or {}).get("kind") == FINAL_CHAIN_KIND
+            ]
+        return _final_defects(finals)
+    except (AttributeError, KeyError, OSError, TypeError, ValueError) as exc:
+        return [f"LAB_RAW_CHAINS не читается: {exc}"]
 
 
 def _read_episodes(

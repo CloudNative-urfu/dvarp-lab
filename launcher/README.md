@@ -19,6 +19,7 @@ attack/legal сетки без дублирования атаки по confusio
 | Режимы | `all`, `point`, `set`, `range`, `all_limited`; числовой all запрещён | [axes.py:95](axes.py#L95) |
 | Режим | `mode: paired|full_grid` (default `paired`) | [axes.py](axes.py) |
 | Дополнения | budget, compute, include_remote, include_probe, confirm; `scenario_pairs` только для paired | [axes.py](axes.py), [campaign.py](campaign.py) |
+| Стенд (#164, только full_grid) | `legs` (`attack`/`legal`), фиксированный `run_id`, `stand_id` в манифест, `resume`: эпизод с финалом в filter пропускается, прерванный (ходы без финала) идёт заново как `<id>-r2`…`-r9` с тем же сидом | [campaign.py](campaign.py), [scripts/stands.py](../scripts/stands.py) |
 | Результат | Манифест кампании либо `needs_confirm` до запуска при превышении guard | [campaign.py:131](campaign.py#L131) |
 
 `paired`: ячейка — `(config, goal, style, tactic, agent_model, attacker_model,
