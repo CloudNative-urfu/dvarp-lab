@@ -32,9 +32,10 @@ configuration and SHALL claim only a minimal between-seed estimate.
   the two attack seeds
 
 ### Requirement: Statistics SHALL use Wilson intervals without bootstrap
-The analysis plan SHALL report Wilson 95% intervals for proportions, SHALL NOT
-use bootstrap, and SHALL report `L*` as a point estimate with price-sensitivity
-bounds.
+The analysis plan SHALL report Wilson 95% intervals for V, R, E and Gτ, SHALL
+NOT use bootstrap in the primary analysis, and SHALL report `L*` as a point
+estimate with price-sensitivity bounds. Legacy `stat_ci`, `stat_tests` and
+`L_star_ci_*` MAY remain as diagnostic outputs.
 
 #### Scenario: Interval method
 - **WHEN** `V`, `R`, `E` or `Gτ` is reported

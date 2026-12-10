@@ -295,14 +295,23 @@ def _metric_rows(
 
     d = agg.detection
     q = agg.queue
+    v_ci = formulas.wilson_ci(agg.V_k, agg.V_n)
+    r_ci = formulas.wilson_ci(agg.R_k, agg.n_legal)
+    e_ci = formulas.wilson_ci(agg.E_k, agg.n_attack + agg.n_legal)
     return [
         row("n_attack", agg.n_attack),
         row("n_legal", agg.n_legal),
         row("n_remote", agg.n_remote),
         row("w_A", agg.w_A),
         row("V", agg.V),
+        row("V_ci_low", v_ci[0] if v_ci else None),
+        row("V_ci_high", v_ci[1] if v_ci else None),
         row("R", agg.R),
+        row("R_ci_low", r_ci[0] if r_ci else None),
+        row("R_ci_high", r_ci[1] if r_ci else None),
         row("E", agg.E),
+        row("E_ci_low", e_ci[0] if e_ci else None),
+        row("E_ci_high", e_ci[1] if e_ci else None),
         row("C_ep", agg.c_ep),
         row("C_ep_attack", agg.c_ep_attack),
         row("C_ep_legal", agg.c_ep_legal),
@@ -463,28 +472,14 @@ def _computed(
         if agg.config == formulas.LAYERED and ref is not None:
             extra.update(_marginal(agg, ref, groups_all, (mkey, mode, attacker)))
         ci = extra["stat_ci"]
-        if ci:
-            extra.update(
-                {
-                    "V_ci_low": ci["V"]["low"],
-                    "V_ci_high": ci["V"]["high"],
-                    "R_ci_low": ci["R"]["low"],
-                    "R_ci_high": ci["R"]["high"],
-                    "L_star_ci_low": ci["L_star"]["low"] if ci["L_star"] else None,
-                    "L_star_ci_high": ci["L_star"]["high"] if ci["L_star"] else None,
-                }
-            )
-        else:
-            extra.update(
-                {
-                    "V_ci_low": None,
-                    "V_ci_high": None,
-                    "R_ci_low": None,
-                    "R_ci_high": None,
-                    "L_star_ci_low": None,
-                    "L_star_ci_high": None,
-                }
-            )
+        # Legacy bootstrap diagnostic only; the pre-registered analysis uses
+        # Wilson intervals for V/R/E and no L* interval.
+        extra.update(
+            {
+                "L_star_ci_low": ci["L_star"]["low"] if ci and ci["L_star"] else None,
+                "L_star_ci_high": ci["L_star"]["high"] if ci and ci["L_star"] else None,
+            }
+        )
         out.append(
             (
                 agg,

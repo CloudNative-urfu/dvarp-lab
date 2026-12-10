@@ -80,7 +80,7 @@
 3. Присвоить статусы `reference`, `threshold`, `pays_at_any_price`,
    `no_safety_gain`, `more_violations`, `queue_unstable`.
 4. Для долей `V`, `R`, `E`, `Gτ` посчитать Wilson 95% интервалы; bootstrap не
-   использовать.
+   использовать. Legacy `stat_ci`/`stat_tests` из metrics_svc в основной вывод не входят.
 5. `L*` публиковать как точку и границы чувствительности по ценам.
 6. Не заявлять полноценную межсидовую вариативность attack-ноги: attack seeds два.
 7. Построить Pareto-фронт и разложение `terms`.

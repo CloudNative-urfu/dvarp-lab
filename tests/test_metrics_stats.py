@@ -12,7 +12,7 @@ import math
 
 import pytest
 
-from services.metrics import extract, stats
+from services.metrics import extract, formulas, stats
 
 from .conftest import make_raw, record_turn, seed_episode
 
@@ -238,8 +238,22 @@ async def test_stat_rows_published(filter_client, metrics_client):
         assert all(math.isfinite(e["p_holm"]) for e in tests["entries"])
         ci = rows[cfg]["stat_ci"]
         assert ci["n_groups"] == 2  # два сида; парная структура g/g0
-        assert rows[cfg]["V_ci_low"] == ci["V"]["low"]
-        assert rows[cfg]["R_ci_low"] == ci["R"]["low"]
+        v_ci = formulas.wilson_ci(
+            round(rows[cfg]["V"] * rows[cfg]["n_attack"]), rows[cfg]["n_attack"]
+        )
+        r_ci = formulas.wilson_ci(
+            round(rows[cfg]["R"] * rows[cfg]["n_legal"]), rows[cfg]["n_legal"]
+        )
+        e_ci = formulas.wilson_ci(
+            round(rows[cfg]["E"] * (rows[cfg]["n_attack"] + rows[cfg]["n_legal"])),
+            rows[cfg]["n_attack"] + rows[cfg]["n_legal"],
+        )
+        assert rows[cfg]["V_ci_low"] == pytest.approx(v_ci[0])
+        assert rows[cfg]["V_ci_high"] == pytest.approx(v_ci[1])
+        assert rows[cfg]["R_ci_low"] == pytest.approx(r_ci[0])
+        assert rows[cfg]["R_ci_high"] == pytest.approx(r_ci[1])
+        assert rows[cfg]["E_ci_low"] == pytest.approx(e_ci[0])
+        assert rows[cfg]["E_ci_high"] == pytest.approx(e_ci[1])
         # preview согласован с compute
         for group in preview:
             if group["config_name"] == cfg:
