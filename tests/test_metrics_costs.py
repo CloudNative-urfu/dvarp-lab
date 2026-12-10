@@ -9,6 +9,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from services.metrics import economics, extract, formulas
@@ -21,6 +23,8 @@ def test_pin_values_match_issue_11():
     assert pin["agent_tariff"] == (0.5, 1.5)
     assert pin["guard_tariff"] == (0.15, 0.15)
     assert pin["C_human"] == 2.0
+    assert pin["C_refuse"] == {"low": 5.0, "base": 15.0, "high": 40.0}
+    assert pin["C_manual_upper"] == 15.0
     assert pin["C_churn"] == 20.0
     assert pin["p_att_scenarios"] == [0.01, 0.03, 0.1]
     assert pin["price_sensitivity_factors"] == [0.5, 2.0]
@@ -30,6 +34,15 @@ def test_pin_rejects_broken_values(tmp_path):
     bad = tmp_path / "economics.json"
     bad.write_text('{"schema": "darp-economics-1", "agent_tariff": {"input_per_million": -1}}')
     with pytest.raises(ValueError):
+        economics.load_economics(bad)
+
+
+def test_pin_rejects_bad_refuse_bracket(tmp_path):
+    bad = tmp_path / "economics.json"
+    data = json.loads(economics.ECONOMICS_PATH.read_text(encoding="utf-8"))
+    data["C_refuse"] = {"low": 5.0, "base": 50.0, "high": 40.0}
+    bad.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="C_refuse"):
         economics.load_economics(bad)
 
 

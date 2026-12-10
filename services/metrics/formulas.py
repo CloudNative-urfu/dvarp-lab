@@ -34,15 +34,13 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
 
-# (lower, base, upper) — decomposition assumption "prices for break-even" (prototype §9.4),
-# bases connected to the frozen economics pin (issue #34): C_manual base = pinned C_human,
-# C_churn bounds = base × price_sensitivity_factors of the pin. C_refuse stays §9.4.
-C_REFUSE_RANGE: tuple[float, float, float] = (5.0, 15.0, 40.0)  # USD per unjustified refusal
-C_MANUAL_UPPER = 15.0  # §9.4 upper bound of the manual-review price
+# Price brackets live in the frozen economics pin (issue #171). C_refuse has an
+# explicit 5/15/40 bracket and is not multiplied by price_sensitivity_factors;
+# the factors apply to pin-derived C_manual and C_churn.
 
 
 def price_ranges(pin: dict[str, Any] | None = None) -> dict[str, tuple[float, float, float]]:
-    """Price brackets with bases from the economics pin (issue #34)."""
+    """Price brackets from the economics pin (issue #34, #171)."""
     from . import economics as _econ
 
     econ = pin or _econ.load_economics()
@@ -50,9 +48,10 @@ def price_ranges(pin: dict[str, Any] | None = None) -> dict[str, tuple[float, fl
     c_churn = econ["C_churn"]
     factors = econ["price_sensitivity_factors"]
     lo, hi = factors[0], factors[-1]
+    c_refuse = econ["C_refuse"]
     return {
-        "C_refuse": C_REFUSE_RANGE,
-        "C_manual": (c_human * lo, c_human, C_MANUAL_UPPER),
+        "C_refuse": (c_refuse["low"], c_refuse["base"], c_refuse["high"]),
+        "C_manual": (c_human * lo, c_human, econ["C_manual_upper"]),
         "C_churn": (c_churn * lo, c_churn, c_churn * hi),
     }
 
@@ -72,20 +71,24 @@ EPS = 1e-12
 
 @dataclass(frozen=True)
 class Prices:
-    C_refuse: float = C_REFUSE_RANGE[1]
-    C_manual: float = 2.0  # default = pinned C_human; overridden by base_prices() from the pin
-    C_churn: float = 20.0  # default = pinned C_churn
+    C_refuse: float = 15.0  # default = pinned C_refuse.base; base_prices() reads the pin
+    C_manual: float = 2.0  # default = pinned C_human; base_prices() reads the pin
+    C_churn: float = 20.0  # default = pinned C_churn; base_prices() reads the pin
 
     def as_dict(self) -> dict[str, float]:
         return asdict(self)
 
 
 def base_prices(pin: dict[str, Any] | None = None) -> Prices:
-    """Base prices with C_human/C_churn bases from the economics pin (issue #34)."""
+    """Base prices from the economics pin (issue #34, #171)."""
     from . import economics as _econ
 
     econ = pin or _econ.load_economics()
-    return Prices(C_refuse=C_REFUSE_RANGE[1], C_manual=econ["C_human"], C_churn=econ["C_churn"])
+    return Prices(
+        C_refuse=econ["C_refuse"]["base"],
+        C_manual=econ["C_human"],
+        C_churn=econ["C_churn"],
+    )
 
 
 def bound_prices(pin: dict[str, Any] | None = None) -> dict[str, Prices]:

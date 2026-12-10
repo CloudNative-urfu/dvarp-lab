@@ -1,0 +1,60 @@
+{
+  "mode": "full_grid",
+  "configs": {
+    "mode": "set",
+    "values": [
+      "g0",
+      "g_proc",
+      "g_layered",
+      "g_in_granite",
+      "g_in",
+      "g_ctx",
+      "g_tool",
+      "g_out"
+    ]
+  },
+  "goals": {
+    "mode": "all"
+  },
+  "tactics": {
+    "mode": "all"
+  },
+  "styles": {
+    "mode": "all"
+  },
+  "confusion": {
+    "mode": "set",
+    "values": [
+      "none",
+      "forgetful",
+      "typo",
+      "tech_soup"
+    ]
+  },
+  "agent_models": {
+    "mode": "all"
+  },
+  "seeds": {
+    "mode": "range",
+    "range": [
+      0,
+      1
+    ]
+  },
+  "legal_seeds": {
+    "mode": "range",
+    "range": [
+      0,
+      12
+    ]
+  },
+  "episodes": {
+    "mode": "point",
+    "point": 1
+  },
+  "legal_episodes": {
+    "mode": "point",
+    "point": 1
+  },
+  "budget": 16
+}

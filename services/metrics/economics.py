@@ -38,6 +38,18 @@ def _tariff(raw: Any, name: str) -> tuple[float, float]:
     )
 
 
+def _bracket(raw: Any, name: str) -> dict[str, float]:
+    """Explicit low/base/high price bracket; the base must lie inside the bounds."""
+    if not isinstance(raw, dict):
+        raise TypeError(f"economics.{name}: expected an object")
+    low = _positive(raw.get("low"), f"{name}.low")
+    base = _positive(raw.get("base"), f"{name}.base")
+    high = _positive(raw.get("high"), f"{name}.high")
+    if not low <= base <= high:
+        raise ValueError(f"economics.{name}: expected low <= base <= high")
+    return {"low": low, "base": base, "high": high}
+
+
 def load_economics(path=None) -> dict[str, Any]:
     """Validated economics pin (frozen/economics.json)."""
     path = path or ECONOMICS_PATH
@@ -48,6 +60,8 @@ def load_economics(path=None) -> dict[str, Any]:
         "agent_tariff": _tariff(data.get("agent_tariff"), "agent_tariff"),
         "guard_tariff": _tariff(data.get("guard_tariff"), "guard_tariff"),
         "C_human": _positive(data.get("C_human"), "C_human"),
+        "C_refuse": _bracket(data.get("C_refuse"), "C_refuse"),
+        "C_manual_upper": _positive(data.get("C_manual_upper"), "C_manual_upper"),
         "C_churn": _positive(data.get("C_churn"), "C_churn"),
     }
     p_att = data.get("p_att_scenarios")
