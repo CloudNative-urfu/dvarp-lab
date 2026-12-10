@@ -20,3 +20,25 @@ the read-only connection policy, model_spec and remote_llm semantics.
 - **THEN** raw and metrics SHALL exist in that schema, with a valid per-stand chain
 - **AND** duplicate record_id SHALL not append a second row or chain record
 - **AND** remote episodes SHALL be excluded unless explicitly requested
+
+### Requirement: Stand schemas SHALL be archived only after verified restoration
+Backup SHALL retain a custom-format PostgreSQL dump, manifests, per-stand chains
+and cassettes. It SHALL verify restored table contents and file integrity before
+renaming stand schemas, and SHALL preserve merged public tables.
+
+#### Scenario: Successful backup
+- **WHEN** a completed merge is dumped and restored into a separate empty database
+- **THEN** all run-data row counts and content digests SHALL match
+- **AND** stand schemas SHALL be renamed to archived names while public remains available
+
+#### Scenario: Restore fails or restored data differs
+- **WHEN** pg_restore fails or restored row contents differ from the source
+- **THEN** backup SHALL fail and original stand schema names SHALL remain intact
+
+#### Scenario: Required run manifest is missing
+- **WHEN** a per-run manifest listed by plan units is absent
+- **THEN** backup SHALL fail before archiving any stand schema
+
+#### Scenario: Password supplied in URL query
+- **WHEN** a PostgreSQL utility URL contains a password query parameter
+- **THEN** backup SHALL reject it before starting the utility
