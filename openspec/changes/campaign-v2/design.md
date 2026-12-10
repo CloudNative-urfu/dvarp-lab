@@ -7,16 +7,16 @@
 - Six main configurations (`g_layered`, `g_in_granite`, `g_in`, `g_ctx`,
   `g_tool`, `g_out`) are compared with `g0` per model. `g_proc` is a secondary
   cheap alternative.
-- The attack leg keeps the full 7 goals × 70 methods cross but uses one seed:
-  490 episodes per configuration.
+- The attack leg keeps the full 7 goals × 30 methods cross and uses two seeds:
+  420 episodes per configuration.
 - The legal leg uses all eight frozen styles, four confusion modes (`none`,
-  `forgetful`, `typo`, `tech_soup`) and 15 legal seeds: 480 episodes per
+  `forgetful`, `typo`, `tech_soup`) and 13 legal seeds: 416 episodes per
   configuration.
-- The total is 8 × 970 = 7 760 episodes per model and 23 280 episodes for three
+- The total is 8 × 836 = 6 688 episodes per model and 20 064 episodes for three
   models.
 - Proportions are reported with Wilson 95% intervals. Bootstrap is removed from
   the plan. `L*` is a point estimate with price-sensitivity bounds.
-- One attack seed means no between-seed attack variance; 15 legal seeds support
-  legal-leg stability only.
+- Two attack seeds give only a minimal between-seed attack estimate; 13 legal seeds
+  support legal-leg stability and keep the two legs comparable in size.
 - The v2 document supersedes v1 for the current campaign; v1 remains the record
   of the earlier design.

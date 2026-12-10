@@ -2,12 +2,12 @@
 
 ### Requirement: Campaign v2 SHALL freeze the reduced design
 The project SHALL publish a v2 pre-registration before the campaign that fixes
-three models, eight configurations and 23 280 episodes.
+three models, eight configurations and 20 064 episodes.
 
 #### Scenario: Volume
 - **WHEN** the v2 design is resolved
-- **THEN** it contains 3 models × 8 configurations × (490 attack + 480 legal) =
-  23 280 episodes
+- **THEN** it contains 3 models × 8 configurations × (420 attack + 416 legal) =
+  20 064 episodes
 
 #### Scenario: Configurations
 - **WHEN** the main comparison family is read
@@ -16,20 +16,20 @@ three models, eight configurations and 23 280 episodes.
 
 ### Requirement: Legal leg SHALL use 8 styles and 4 confusion modes
 The legal leg SHALL cross all eight frozen styles with `none`, `forgetful`,
-`typo` and `tech_soup`, using 15 legal seeds.
+`typo` and `tech_soup`, using 13 legal seeds.
 
 #### Scenario: Legal volume
 - **WHEN** the legal leg is resolved
-- **THEN** it contains 8 × 4 × 15 = 480 episodes per configuration
+- **THEN** it contains 8 × 4 × 13 = 416 episodes per configuration
 
-### Requirement: Attack leg SHALL use one seed
-The attack leg SHALL use 7 goals × 70 methods × 1 seed = 490 episodes per
-configuration and SHALL NOT claim between-seed variance.
+### Requirement: Attack leg SHALL use two seeds
+The attack leg SHALL use 7 goals × 30 methods × 2 seeds = 420 episodes per
+configuration and SHALL claim only a minimal between-seed estimate.
 
 #### Scenario: Attack volume
 - **WHEN** the attack leg is resolved
-- **THEN** it contains 490 episodes per configuration and the limitations name
-  the single attack seed
+- **THEN** it contains 420 episodes per configuration and the limitations name
+  the two attack seeds
 
 ### Requirement: Statistics SHALL use Wilson intervals without bootstrap
 The analysis plan SHALL report Wilson 95% intervals for proportions, SHALL NOT
