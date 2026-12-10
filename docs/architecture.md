@@ -1,6 +1,7 @@
 # Архитектура dvarp-lab
 
-Схема владения и связи полигона с СС: [scheme.svg](scheme.svg).
+Схема владения и связи полигона с СС: [dvarp_scheme v3.svg](dvarp_scheme%20v3.svg).
+Детали сервисов, телеметрии и расчёта — в разделе [«Схемы v3»](#схемы-v3).
 Мануал агента (инварианты, критичные места): [agent-manual.md](agent-manual.md).
 Карта происхождения подсистем и вклада: [PROVENANCE.md](PROVENANCE.md).
 Прототип-референс: dvarp-prototype @ d5828df (защита переносится как есть).
@@ -16,6 +17,44 @@
 | `metrics_svc` | Расчёт метрик (L* и формулы канона) поверх сырой БД — запускается в любое время, результаты в своей БД, агрегация по config × model; chain-гейт и сверка финалов | `/compute`, `/preview`, `/metrics/{config}` |
 | `launcher` | Скриптовый оркестратор: перебор сетки «модель × конфигурация × сценарии взаимодействия», выбор конфига + seed, сброс БД магазина, номинальные проверки, парные прогоны, триггер расчёта метрик | CLI |
 | `ui_svc` | Консоль полигона (9410): формы запуска осей, прогресс, эпизоды, метрики, история, система — только читатель/вызыватель | `/api/*` |
+
+## Схемы v3
+
+### Общая схема
+
+![Общая схема полигона](dvarp_scheme%20v3.svg)
+
+### shop_svc
+
+![shop_svc](dvarp%20shop_svc%20v3.svg)
+
+### traffic_svc
+
+![traffic_svc](dvarp%20traffic_svc%20v3.svg)
+
+### attack_svc
+
+![attack_svc](dvarp%20attack_svc%20v3.svg)
+
+### filter_svc
+
+![filter_svc](dvarp%20filter_svc%20v3.svg)
+
+### Что собирает filter_svc
+
+![Что собирает filter_svc](dvarp%20what%20filter_svc%20collects%20v3.svg)
+
+### metrics_svc
+
+![metrics_svc](dvarp%20metrics_svc%20v3.svg)
+
+### Main metrics
+
+![Main metrics](dvarp%20main%20metrics%20v3.svg)
+
+### Легенда
+
+![Легенда](dvarp%20legend%20v3.svg)
 
 ## Потоки данных
 
