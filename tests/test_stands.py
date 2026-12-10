@@ -206,6 +206,18 @@ def test_postgres_budget_includes_reserved_and_existing_clients(monkeypatch, occ
     engine.dispose.assert_called_once()
 
 
+@pytest.mark.parametrize("free_bytes,blocked", [(30 * 2**30 - 1, True), (30 * 2**30, False)])
+def test_preflight_requires_campaign_disk_reserve(tmp_path, monkeypatch, free_bytes, blocked):
+    monkeypatch.setattr(stands.pins, "check", list)
+    monkeypatch.setattr(stands.nominal, "check_customer_model", list)
+    monkeypatch.setattr(stands.nominal, "remote_endpoints", list)
+    monkeypatch.setattr(stands.socket, "socket", MagicMock())
+    monkeypatch.setattr(stands.shutil, "disk_usage", lambda root: Mock(free=free_bytes))
+    monkeypatch.delenv(stands.RAW_PG_ENV, raising=False)
+    problems = stands.preflight([stands.Stand(0, tmp_path, 9500, None)], tmp_path)
+    assert any("на диске" in problem for problem in problems) is blocked
+
+
 @pytest.fixture
 def merge_campaign(tmp_path, monkeypatch):
     for key in (stands.RAW_PG_ENV, stands.METRICS_DB_ENV, "LAB_RAW_CHAINS", "LAB_CHAIN_PIN"):

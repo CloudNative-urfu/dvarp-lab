@@ -11,6 +11,10 @@ open files, disk or Postgres connections.
 - **WHEN** the operator presses Ctrl-C during a campaign
 - **THEN** every stand service and launcher stops and no port stays bound
 
+#### Scenario: Insufficient campaign disk reserve
+- **WHEN** the filesystem containing the campaign directory has less than 30 GiB free
+- **THEN** preflight SHALL refuse to start
+
 ### Requirement: Campaign SHALL be sharded without gaps or duplicates
 A full_grid spec SHALL be split into units `model × config × seed × leg` pinned to
 stands in `plan.json`; the units SHALL cover the spec volume exactly once.

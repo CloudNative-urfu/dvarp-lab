@@ -51,7 +51,7 @@ SERVICES = ("shop", "traffic", "attack", "filter", "metrics")
 # RAM стенда — замер без нагрузки (5 uvicorn ≈ 360 МБ) с запасом.
 STAND_RAM_MB = 450
 PG_MAINTENANCE_CONNECTIONS = 10
-FREE_DISK_GB = 5
+FREE_DISK_GB = 30
 RAW_PG_ENV = "LAB_STANDS_RAW_DB_URL"
 METRICS_DB_ENV = "LAB_STANDS_METRICS_DB_URL"
 
