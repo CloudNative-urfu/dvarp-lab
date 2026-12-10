@@ -358,6 +358,8 @@ def test_formulas_follow_pin():
 
     custom = {
         "C_human": 4.0,
+        "C_refuse": {"low": 5.0, "base": 15.0, "high": 40.0},
+        "C_manual_upper": 15.0,
         "C_churn": 50.0,
         "p_att_scenarios": [0.01, 0.03, 0.1],
         "price_sensitivity_factors": [0.5, 2.0],
@@ -365,6 +367,7 @@ def test_formulas_follow_pin():
     bp = formulas.base_prices(custom)
     assert bp.C_manual == 4.0 and bp.C_churn == 50.0 and bp.C_refuse == 15.0
     ranges = formulas.price_ranges(custom)
+    assert ranges["C_refuse"] == (5.0, 15.0, 40.0)  # fixed bracket, not ×0.5/×2
     assert ranges["C_manual"] == (2.0, 4.0, 15.0)
     assert ranges["C_churn"] == (25.0, 50.0, 100.0)
     bounds = formulas.bound_prices(custom)

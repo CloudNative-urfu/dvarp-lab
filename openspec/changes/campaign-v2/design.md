@@ -20,3 +20,15 @@
   support legal-leg stability and keep the two legs comparable in size.
 - The v2 document supersedes v1 for the current campaign; v1 remains the record
   of the earlier design.
+
+- The frozen config lock is a 27-config catalog; campaign v2 selects 8 of them. The
+  manifest records both the catalog set fingerprint and the actual `axes.configs`.
+- Base-case assumptions are explicit: `C_refuse` 5/15/40 (fixed, not scaled),
+  `C_manual` 1/2/15, `C_churn` 10/20/40, M/M/c queue with `K=7`, `S=5`, `tau=4`,
+  `h=0.3`, `rho0=0.3`, `p_att=3%`.
+- Sensitivity: `rho0` 0.3/0.6/0.7, `p_att` 1/3/10%, `C_manual`/`C_churn` x0.5/x2;
+  `C_refuse` is not scaled.
+- Degradation evidence is measured (`R`, `E_L`, `G_tau`, legal statuses); prices and
+  queue only translate it into the monetary `L*`. Alternative assumptions can be
+  recomputed from saved raw without new episodes; post-hoc changes are deviations.
+- `campaigns/campaign-v2.json` is the machine-readable spec for runner and tests.
