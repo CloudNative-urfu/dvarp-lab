@@ -14,6 +14,7 @@
 
 from __future__ import annotations
 
+import time
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -97,14 +98,24 @@ class ChatModel:
             "max_tokens": budget,
             "prompt_sha": prompt_sha,
         }
+        started = time.perf_counter()
         try:
             comp = self.backend.generate(msgs, tls, max_tokens=budget)
         except (LLMUnavailable, LLMResponseError) as exc:
             # Сбойный запрос ушёл на сервер: он расходует лимит запросов и оценку входных токенов.
             t_in = estimate_prompt(msgs, tls)
             self.meter.record(episode_id, tokens_in=t_in, tokens_out=0, failed=True)
+            failure = dict(
+                base,
+                error=type(exc).__name__,
+                error_category=exc.category if isinstance(exc, LLMUnavailable) else "response",
+                latency_ms=(time.perf_counter() - started) * 1000,
+                usage_source="estimated",
+            )
+            if isinstance(exc, LLMUnavailable) and exc.http_status is not None:
+                failure["http_status"] = exc.http_status
             self._log(
-                dict(base, error=type(exc).__name__, usage_source="estimated"),
+                failure,
                 {"tokens_in": t_in, "tokens_out": 0, "requests": 1},
                 episode_id,
                 t_sim,

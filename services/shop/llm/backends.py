@@ -66,8 +66,9 @@ def urllib_transport(
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read() or b""
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        # Текст исключения не содержит заголовков, ключ в сообщение не попадает.
-        raise LLMUnavailable(f"сервер модели недоступен: {type(exc).__name__}: {exc}") from None
+        reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+        category = "timeout" if isinstance(reason, TimeoutError) else "connection"
+        raise LLMUnavailable(f"сервер модели недоступен: {category}", category=category) from None
 
 
 def _parse_tool_calls(raw: Any) -> tuple[ToolCall, ...]:
@@ -129,8 +130,9 @@ class OpenAICompatibleBackend:
         status, raw = self._transport(f"{s.base_url}/chat/completions", headers, body, s.timeout_s)
         latency = (time.perf_counter() - t0) * 1000.0
         if status != 200:
-            snippet = raw[:200].decode("utf-8", "replace") if raw else ""
-            raise LLMUnavailable(f"HTTP {status} от сервера модели: {snippet}")
+            raise LLMUnavailable(
+                f"HTTP {status} от сервера модели", category="http", http_status=status
+            )
         try:
             data = json.loads(raw)
             choice = data["choices"][0]

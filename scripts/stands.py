@@ -75,6 +75,20 @@ def stand_raw_url(base: str | None, stand_dir: Path, schema: str) -> str:
 
 def plan_units(spec: dict[str, Any], stands: int, campaign: str) -> list[dict[str, Any]]:
     """Единицы model × config × seed × leg, закреплённые за стендами (LPT по эпизодам)."""
+    if "unit_specs" in spec:
+        parts = spec["unit_specs"]
+        if (
+            not isinstance(parts, list)
+            or not parts
+            or any(not isinstance(part, dict) or "unit_specs" in part for part in parts)
+        ):
+            raise SystemExit("unit_specs: нужен непустой список невложенных full_grid-спек")
+        units = [
+            unit
+            for index, part in enumerate(parts)
+            for unit in plan_units(part, 1, f"{campaign}-b{index:03d}")
+        ]
+        return _balance_units(units, stands)
     camp = resolve_campaign(spec)
     if camp.mode != "full_grid":
         raise SystemExit("мультистенд гоняет только mode=full_grid")
@@ -82,6 +96,8 @@ def plan_units(spec: dict[str, Any], stands: int, campaign: str) -> list[dict[st
     for mi, model in enumerate(camp.agent_models):
         for cfg in camp.configs:
             for leg, seeds in (("attack", camp.seeds), ("legal", camp.legal_seeds)):
+                if leg not in spec.get("legs", ["attack", "legal"]):
+                    continue
                 for seed in seeds:
                     run_id = f"{campaign}-m{mi}-{cfg}-{leg[0].upper()}{seed}"
                     unit_spec = {
@@ -114,6 +130,10 @@ def plan_units(spec: dict[str, Any], stands: int, campaign: str) -> list[dict[st
                                 "spec": unit_spec,
                             }
                         )
+    return _balance_units(units, stands)
+
+
+def _balance_units(units: list[dict], stands: int) -> list[dict]:
     load = [0] * stands
     for unit in sorted(units, key=lambda u: (-u["episodes"], u["run_id"])):
         k = min(range(stands), key=lambda s: (load[s], s))
@@ -244,8 +264,8 @@ def postgres_capacity(base: str, n: int) -> list[str]:
         engine.dispose()
 
 
-def preflight(stands: list[Stand], root: Path) -> list[str]:
-    """Проверки до старта; нехватка RAM по оценке только предупреждает."""
+def preflight(stands: list[Stand], root: Path, require_memory: bool = False) -> list[str]:
+    """Проверки до старта; строгий режим RAM оставляет 1 GiB резерва."""
     n = len(stands)
     problems = pins.check() + nominal.check_customer_model()
     problems += [
@@ -264,7 +284,11 @@ def preflight(stands: list[Stand], root: Path) -> list[str]:
     meminfo = Path("/proc/meminfo").read_text()
     found = re.search(r"MemAvailable:\s+(\d+)", meminfo)
     available_mb = int(found.group(1)) // 1024 if found else 0
-    if available_mb < n * STAND_RAM_MB:
+    if require_memory and available_mb < n * STAND_RAM_MB + 1024:
+        problems.append(
+            f"RAM: доступно {available_mb} МиБ, нужно {n * STAND_RAM_MB + 1024} МиБ с резервом"
+        )
+    if not require_memory and available_mb < n * STAND_RAM_MB:
         print(
             f"WARNING RAM: доступно {available_mb} МиБ, оценка {n * STAND_RAM_MB} МиБ "
             f"({n} × {STAND_RAM_MB}); запуск продолжится, возможны swap/OOM",
@@ -596,6 +620,49 @@ def _interrupt(*_: object) -> None:
     raise KeyboardInterrupt
 
 
+def model_failure(stands: list[Stand], offsets: dict[Path, int]) -> dict | None:
+    """Читает только новые полные строки raw-цепочек, не изменяя их."""
+    for stand in stands:
+        path = stand.dir / "raw" / "chain.jsonl"
+        if not path.exists():
+            continue
+        with path.open("rb") as stream:
+            stream.seek(offsets.get(path, 0))
+            while line := stream.readline():
+                if not line.endswith(b"\n"):
+                    break
+                payload = json.loads(line)["payload"]
+                offsets[path] = stream.tell()
+                for event in payload.get("raw", {}).get("events", []):
+                    data = event.get("data") or {}
+                    kind = event.get("kind")
+                    if (
+                        (kind == "llm_call" and data.get("error"))
+                        or (kind == "note" and data.get("what") == "model_error")
+                        or (kind == "guard_signal" and data.get("signal") == "error")
+                    ):
+                        return {
+                            "stand": stand.name,
+                            "episode_id": payload["episode_id"],
+                            "kind": kind,
+                        }
+    return None
+
+
+def _check_model_failure(stands: list[Stand], offsets: dict[Path, int], root: Path) -> None:
+    failure = model_failure(stands, offsets)
+    if failure:
+        with (root / "model-failures.jsonl").open("a") as stream:
+            stream.write(json.dumps({"unix_s": time.time(), **failure}) + "\n")
+        raise SystemExit(f"model error: {failure}; данные сохранены, merge запрещён")
+
+
+def _stage(root: Path, name: str) -> None:
+    root.mkdir(parents=True, exist_ok=True)
+    with (root / "timing.jsonl").open("a") as stream:
+        stream.write(json.dumps({"stage": name, "unix_s": time.time(), "pid": os.getpid()}) + "\n")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="stands", description=__doc__.splitlines()[0])
     p.add_argument("--stands", type=int, default=2)
@@ -605,9 +672,20 @@ def main() -> None:
     p.add_argument("--retries", type=int, default=3, help="повторы единицы после сбоя")
     p.add_argument("--no-ui", action="store_true", help="UI на стендах не поднимается никогда")
     p.add_argument("--merge-only", action="store_true")
+    p.add_argument(
+        "--require-memory", action="store_true", help="отказ при нехватке RAM по оценке + 1 GiB"
+    )
+    p.add_argument(
+        "--stop-on-model-error", action="store_true", help="остановить сбор при ошибке модели в raw"
+    )
     args = p.parse_args()
     root = Path(args.dir).resolve()
     if args.merge_only:
+        if args.stop_on_model_error:
+            plan = load_plan(root, None, args.stands)
+            _check_model_failure(
+                [Stand(i, root, args.port_base, None) for i in range(plan["stands"])], {}, root
+            )
         print(json.dumps(merge(root), ensure_ascii=False, indent=1))
         return
 
@@ -615,10 +693,14 @@ def main() -> None:
     stands = [
         Stand(i, root, args.port_base, os.environ.get(RAW_PG_ENV)) for i in range(args.stands)
     ]
-    problems = preflight(stands, root)
+    problems = preflight(stands, root, args.require_memory)
     if problems:
         raise SystemExit("preflight:\n" + "\n".join(problems))
     stop = threading.Event()
+    offsets: dict[Path, int] = {}
+    if args.stop_on_model_error:
+        _check_model_failure(stands, offsets, root)
+    _stage(root, "startup_begin")
     signal.signal(signal.SIGTERM, _interrupt)
     try:
         create_schemas(stands)
@@ -627,9 +709,12 @@ def main() -> None:
         for stand in stands:
             stand.wait_healthy()
         print(f"стенды подняты: {args.stands} · {root} · Ctrl-C для остановки", flush=True)
+        _stage(root, "execution_begin")
         if plan is None:
             while True:
-                time.sleep(3600)
+                time.sleep(1 if args.stop_on_model_error else 3600)
+                if args.stop_on_model_error:
+                    _check_model_failure(stands, offsets, root)
         threads = [
             threading.Thread(
                 target=run_stand,
@@ -642,22 +727,30 @@ def main() -> None:
             t.start()
         while any(t.is_alive() for t in threads):
             for t in threads:
-                t.join(timeout=30 / len(threads))
+                t.join(timeout=(1 if args.stop_on_model_error else 30) / len(threads))
+            if args.stop_on_model_error:
+                _check_model_failure(stands, offsets, root)
             done = sum(u.get("status") == "done" for u in plan["units"])
             print(f"единиц готово {done}/{len(plan['units'])}", flush=True)
+        if args.stop_on_model_error:
+            _check_model_failure(stands, offsets, root)
     except KeyboardInterrupt:
         print("остановка стендов…", file=sys.stderr, flush=True)
         raise SystemExit(130) from None
     finally:
+        _stage(root, "cleanup_begin")
         stop.set()
         for stand in stands:
             stand.stop()
+        _stage(root, "cleanup_end")
     failed = [u["run_id"] for u in plan["units"] if u.get("status") != "done"]
     if failed:
         raise SystemExit(
             f"не завершены {len(failed)} единиц (повторный запуск продолжит): {failed[:10]}"
         )
+    _stage(root, "merge_begin")
     print(json.dumps(merge(root), ensure_ascii=False, indent=1))
+    _stage(root, "merge_end")
 
 
 if __name__ == "__main__":

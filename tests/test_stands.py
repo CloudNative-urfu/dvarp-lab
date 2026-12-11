@@ -67,6 +67,25 @@ def test_plan_rejects_paired():
         stands.plan_units({**GRID, "mode": "paired"}, 2, "c")
 
 
+def test_composite_plan_balances_selected_legs_without_run_id_collisions():
+    attack = {**GRID, "legs": ["attack"]}
+    legal = {**GRID, "legs": ["legal"]}
+    spec = {"unit_specs": [attack, legal, attack]}
+    units = stands.plan_units(spec, 2, "bench")
+    assert sum(u["episodes"] for u in units) == 5
+    assert [u["leg"] for u in units] == ["attack", "legal", "attack"]
+    assert len({u["run_id"] for u in units}) == 3
+    loads = [sum(u["episodes"] for u in units if u["stand"] == i) for i in range(2)]
+    assert sorted(loads) == [2, 3]
+    assert units == stands.plan_units(spec, 2, "bench")
+
+
+@pytest.mark.parametrize("spec", [{"unit_specs": []}, {"unit_specs": [{"unit_specs": [GRID]}]}])
+def test_composite_plan_rejects_empty_or_nested_specs(spec):
+    with pytest.raises(SystemExit, match="unit_specs"):
+        stands.plan_units(spec, 2, "bench")
+
+
 def test_stand_raw_url(tmp_path):
     assert stands.stand_raw_url(None, tmp_path, "stand_03") == f"sqlite:///{tmp_path}/raw.db"
     url = stands.stand_raw_url("postgresql+psycopg://u@127.0.0.1/dvarp_raw", tmp_path, "stand_03")

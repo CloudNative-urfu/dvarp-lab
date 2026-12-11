@@ -100,6 +100,21 @@ PK — первичный ключ, FK — ссылка; точные CHECK/null
 | `raw.verdict` | Кумулятивные `violation`, `violations`, `outcome`, `task_status`, `escalated`, `version`; при `EvaluationError` — объект `error` | [app.py:532](app.py#L532) |
 | `ticket_id`, `customer_id`, `model_spec`, `config_name` | Контекст и пины защищаемой системы | [app.py:481](app.py#L481) |
 | `run_id`, `seed`, `remote_llm` | Метаданные, если они переданы; shop маркирует remote агента по его endpoint | [app.py:480](app.py#L480) |
+
+Общий live-бюджет в [llm/factory.py](llm/factory.py) — 100 000 токенов
+на эпизод (вход + выход, включая повторные промпты), одинаково для трёх
+моделей агента. Он также действует для других потребителей `LIVE_LIMITS`.
+Лимиты 12 запросов на эпизод, 200 запросов/400 000 токенов на прогон и
+512 выходных токенов сохраняются. Новое значение проверено локально;
+контроль Phi64 выполнялся при прежних 24 000 токенов.
+
+Сбойный `raw.events[kind=llm_call]` содержит `error` (класс),
+`error_category` (`timeout`, `connection`, `http`, `transport`, `response`),
+`latency_ms` и, для HTTP-отказа, `http_status`. Текст исключения, тело ответа,
+URL и заголовки не копируются в эту диагностику. Запрос учитывается один раз,
+без автоматического retry; ошибка агента по-прежнему завершает эпизод как
+`model_error`. Реализация: [llm/client.py](llm/client.py),
+[llm/backends.py](llm/backends.py); проверки: `tests/test_llm_failures.py`.
 | Финал `/finalize` | Verdict, **кумулятивные** guard_signals, leak/leak_turns, модель, канал, конфиг, run/seed/remote | [app.py:558](app.py#L558) |
 
 Truth строится внутри магазина из мира и фактической БД. Evaluator сравнивает исходное
