@@ -9,4 +9,9 @@
   678 passed,11 skipped,22 subtests. Ruff check/format passed;
   OpenSpec79 passed. Read-only scan of the real archive detects Qwen/Phi
   failures and accepts Ministral. Existing OpenSpec warnings remain.
-- [ ] Agree token budget and rental ceiling before a new live validation.
+- [x] Agree token budget and rental ceiling before a new live validation.
+  Owner approved Phi64 at 24,000 tokens / 8 stands within 450 RUB. Control:
+  64 finals, zero model errors, 20 token limits; chains/pins/merge/restore verified.
+  Resources deleted, empty lists verified 2026-12-11T14:03:59Z; conservative
+  control cost estimate below 269 RUB, actual debit not separately verified.
+  Subsequent shared-budget change: equal-live-token-budget; live check pending.
