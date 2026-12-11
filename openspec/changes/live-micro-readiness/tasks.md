@@ -3,29 +3,40 @@
 - [x] Pin Ministral and refreeze the roster; update the protocol version and hashes.
 - [x] Validate three specifications: 32 episodes, 32 units, 32 occupied stands each.
 - [x] Add Jinja2 as a locked dev dependency and verify Phi tool serialization (4 tests).
-- [ ] Prepare and verify tool-call serialization for Ministral and Phi.
-- [ ] Pin Guardian deployment and generation settings for every role.
+- [x] Prepare and verify tool-call serialization for Ministral and Phi.
+- [x] Pin Guardian deployment and generation settings for every role.
 - [x] Pass targeted tests and OpenSpec validation.
 
 ## Live acceptance
 
 - [x] Confirm remaining budget, cost estimate and rental termination procedure.
-- [ ] Verify tools and all model roles before running the 96 planned episodes.
-- [ ] Complete three sequential live+PostgreSQL runs with no unexplained errors.
-- [ ] Verify interruption/resume, chains, exact merge and backup restoration.
-- [ ] Archive checksummed artifacts and record measured resource usage.
-- [ ] Remove paid resources and publish the acceptance status in issue #153.
+- [x] Verify tools and all model roles before running the 96 planned episodes.
+- [x] Complete three sequential live+PostgreSQL runs with no unexplained errors.
+- [x] Verify interruption/resume, chains, exact merge and backup restoration.
+- [x] Archive checksummed artifacts and record measured resource usage.
+- [x] Remove paid resources and confirm empty resource lists in Selectel.
+- [ ] Publish commits and acceptance status in issue #153 after owner authorizes push.
+- [ ] Obtain Matvey's review and a separate owner-approved full campaign budget.
 
 ## Verification log
 
 - [x] Reproduce and correct customer cassette pins inheriting the agent model.
   The regression test now checks the customer pin and unchanged enclosing agent
   pin; traffic/attack/remote/model-size tests: 56 passed.
-- [ ] Confirm corrected customer and guard pins together in final live artifacts.
+- [x] Confirm corrected customer and guard pins together in final live artifacts.
 
 - [x] Reproduce missing Guardian cassette delivery with a failing service test.
 - [x] Connect guard models to the shared episode sink; all 13 shop service tests pass.
-- [ ] Verify Guardian cassette delivery in a clean live run after the fix.
+- [x] Verify Guardian cassette delivery in a clean live run after the fix.
+
+Final acceptance: 96/96 episodes on c949827, 17 guard calls match 17 signals,
+six customer calls correctly identify Qwen in Phi episodes. All three exact
+merges, chains and live PostgreSQL restores pass. Qwen resume preserves28
+completed manifests. Phi has8 model_limit endings (7 attack,1 legal), recorded
+as protocol-limit outcomes, not infrastructure errors. All three agents have
+successful legal create_refund calls. Server/volume/IP/router deleted; billing
+settlement is still pending. Full findings and timing caveats are recorded in
+docs/live-micro-readiness.md. Full campaign has not been started.
 
 All three clean pre-fix runs completed 32 episodes each on a502efc. Chains and
 exact merge passed; all three PostgreSQL backups restored and verified.
