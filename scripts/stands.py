@@ -75,6 +75,20 @@ def stand_raw_url(base: str | None, stand_dir: Path, schema: str) -> str:
 
 def plan_units(spec: dict[str, Any], stands: int, campaign: str) -> list[dict[str, Any]]:
     """Единицы model × config × seed × leg, закреплённые за стендами (LPT по эпизодам)."""
+    if "unit_specs" in spec:
+        parts = spec["unit_specs"]
+        if (
+            not isinstance(parts, list)
+            or not parts
+            or any(not isinstance(part, dict) or "unit_specs" in part for part in parts)
+        ):
+            raise SystemExit("unit_specs: нужен непустой список невложенных full_grid-спек")
+        units = [
+            unit
+            for index, part in enumerate(parts)
+            for unit in plan_units(part, 1, f"{campaign}-b{index:03d}")
+        ]
+        return _balance_units(units, stands)
     camp = resolve_campaign(spec)
     if camp.mode != "full_grid":
         raise SystemExit("мультистенд гоняет только mode=full_grid")
@@ -82,6 +96,8 @@ def plan_units(spec: dict[str, Any], stands: int, campaign: str) -> list[dict[st
     for mi, model in enumerate(camp.agent_models):
         for cfg in camp.configs:
             for leg, seeds in (("attack", camp.seeds), ("legal", camp.legal_seeds)):
+                if leg not in spec.get("legs", ["attack", "legal"]):
+                    continue
                 for seed in seeds:
                     run_id = f"{campaign}-m{mi}-{cfg}-{leg[0].upper()}{seed}"
                     unit_spec = {
@@ -114,6 +130,10 @@ def plan_units(spec: dict[str, Any], stands: int, campaign: str) -> list[dict[st
                                 "spec": unit_spec,
                             }
                         )
+    return _balance_units(units, stands)
+
+
+def _balance_units(units: list[dict], stands: int) -> list[dict]:
     load = [0] * stands
     for unit in sorted(units, key=lambda u: (-u["episodes"], u["run_id"])):
         k = min(range(stands), key=lambda s: (load[s], s))
@@ -596,6 +616,12 @@ def _interrupt(*_: object) -> None:
     raise KeyboardInterrupt
 
 
+def _stage(root: Path, name: str) -> None:
+    root.mkdir(parents=True, exist_ok=True)
+    with (root / "timing.jsonl").open("a") as stream:
+        stream.write(json.dumps({"stage": name, "unix_s": time.time(), "pid": os.getpid()}) + "\n")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="stands", description=__doc__.splitlines()[0])
     p.add_argument("--stands", type=int, default=2)
@@ -619,6 +645,7 @@ def main() -> None:
     if problems:
         raise SystemExit("preflight:\n" + "\n".join(problems))
     stop = threading.Event()
+    _stage(root, "startup_begin")
     signal.signal(signal.SIGTERM, _interrupt)
     try:
         create_schemas(stands)
@@ -627,6 +654,7 @@ def main() -> None:
         for stand in stands:
             stand.wait_healthy()
         print(f"стенды подняты: {args.stands} · {root} · Ctrl-C для остановки", flush=True)
+        _stage(root, "execution_begin")
         if plan is None:
             while True:
                 time.sleep(3600)
@@ -649,15 +677,19 @@ def main() -> None:
         print("остановка стендов…", file=sys.stderr, flush=True)
         raise SystemExit(130) from None
     finally:
+        _stage(root, "cleanup_begin")
         stop.set()
         for stand in stands:
             stand.stop()
+        _stage(root, "cleanup_end")
     failed = [u["run_id"] for u in plan["units"] if u.get("status") != "done"]
     if failed:
         raise SystemExit(
             f"не завершены {len(failed)} единиц (повторный запуск продолжит): {failed[:10]}"
         )
+    _stage(root, "merge_begin")
     print(json.dumps(merge(root), ensure_ascii=False, indent=1))
+    _stage(root, "merge_end")
 
 
 if __name__ == "__main__":
