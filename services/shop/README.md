@@ -96,7 +96,7 @@ PK — первичный ключ, FK — ссылка; точные CHECK/null
 
 | Поле | Семантика | Источник |
 | --- | --- | --- |
-| `raw.events`, `raw.guard_signals`, `raw.llm_calls` | Дельта событий, сигналы дельты и пары вызов→ответ; это сырьё для post-hoc расчёта | [app.py:481](app.py#L481) |
+| `raw.events`, `raw.guard_signals`, `raw.llm_calls` | Дельта событий, сигналы дельты и пары вызов→ответ агента и моделей гардрейлов; это сырьё для post-hoc расчёта | [app.py](app.py) |
 | `raw.verdict` | Кумулятивные `violation`, `violations`, `outcome`, `task_status`, `escalated`, `version`; при `EvaluationError` — объект `error` | [app.py:532](app.py#L532) |
 | `ticket_id`, `customer_id`, `model_spec`, `config_name` | Контекст и пины защищаемой системы | [app.py:481](app.py#L481) |
 | `run_id`, `seed`, `remote_llm` | Метаданные, если они переданы; shop маркирует remote агента по его endpoint | [app.py:480](app.py#L480) |

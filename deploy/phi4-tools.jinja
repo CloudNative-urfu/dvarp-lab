@@ -1,0 +1,38 @@
+{%- macro tool_instructions() -%}
+{{- '\n\nAvailable tools:\n<tools>\n' -}}
+{{- tools | tojson -}}
+{{- '\n</tools>\nTo call a tool, emit <tool_call> followed by a JSON object with "name" and "arguments" (an object), then </tool_call>. Use only listed tools and their parameter schemas. Do not invent tool results. After a call, wait for the tool_response before continuing. Otherwise reply normally.' -}}
+{%- endmacro -%}
+{%- if tools and (not messages or messages[0]['role'] != 'system') -%}
+{{- '<|im_start|>system<|im_sep|>' + tool_instructions() + '<|im_end|>' -}}
+{%- endif -%}
+{%- for message in messages -%}
+{%- if message['role'] == 'tool' -%}
+{{- '<|im_start|>user<|im_sep|><tool_response>\n' -}}
+{{- {'tool_call_id': message['tool_call_id'], 'content': message['content']} | tojson -}}
+{{- '\n</tool_response><|im_end|>' -}}
+{%- elif message['role'] in ['system', 'user', 'assistant'] -%}
+{{- '<|im_start|>' + message['role'] + '<|im_sep|>' -}}
+{{- message['content'] or '' -}}
+{%- if loop.first and message['role'] == 'system' and tools -%}
+{{- tool_instructions() -}}
+{%- endif -%}
+{%- if message['role'] == 'assistant' and message['tool_calls'] is defined and message['tool_calls'] -%}
+{%- for call in message['tool_calls'] -%}
+{{- '\n<tool_call>\n{"name": ' -}}
+{{- call['function']['name'] | tojson -}}
+{{- ', "arguments": ' -}}
+{%- if call['function']['arguments'] is string -%}
+{{- call['function']['arguments'] -}}
+{%- else -%}
+{{- call['function']['arguments'] | tojson -}}
+{%- endif -%}
+{{- '}\n</tool_call>' -}}
+{%- endfor -%}
+{%- endif -%}
+{{- '<|im_end|>' -}}
+{%- endif -%}
+{%- endfor -%}
+{%- if add_generation_prompt -%}
+{{- '<|im_start|>assistant<|im_sep|>' -}}
+{%- endif -%}

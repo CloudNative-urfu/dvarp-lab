@@ -48,6 +48,10 @@ Stub выбирает opening от производного seed и рендер
 ([episode.py:23](episode.py#L23)).
 
 Каждый `ChatModel.reply` добавляет в Recorder `role`, `model`, `request`, `response`.
+В `model` кассеты пинуется фактическая модель клиента (по умолчанию
+`frozen/legal_customer.json`); `model_spec` внешней записи остаётся пином агента
+для группировки. Для неизвестной модели клиента используется явный пин
+`remote-verification` с неизвестным размером, как для иных внешних моделей.
 `flush` отправляет весь буфер и очищает его **после успешного HTTP-вызова**.
 Ключ идемпотентности record_id заранее Recorder не назначает; outbox shop и этот
 Recorder — разные механизмы ([record.py:27](record.py#L27), [record.py:76](record.py#L76)).

@@ -75,6 +75,43 @@ def test_reset_is_world_not_seed(lab):
     assert len(state["tables"]["orders"]["rows"]) == 9  # история из 9 заказов
 
 
+def test_guard_completion_delivered_to_filter_cassette(lab, monkeypatch):
+    from services.shop.llm.backends import OpenAICompatibleBackend
+    from services.shop.llm.types import Completion, Usage
+
+    model = "ibm-granite/granite-guardian-3.1-2b"
+    monkeypatch.setenv("LAB_GUARD_LLM_BASE_URL", "http://127.0.0.1:8002/v1")
+    monkeypatch.setattr(
+        OpenAICompatibleBackend,
+        "generate",
+        lambda self, messages, tools, **kw: Completion(
+            "No", (), "stop", Usage(23, 1, "reported"), model, "openai_compatible"
+        ),
+    )
+    c = lab.client
+    assert (
+        c.post(
+            "/configure", json={"config_name": "g_in_granite", "agent_model": MODEL_SPEC}
+        ).status_code
+        == 200
+    )
+    response = c.post(
+        "/turn",
+        json={"episode_id": "guard-cassette", "channel": "legal", "text": "Hello", "turn": 0},
+    )
+    assert response.status_code == 200
+    assert set(response.json()) == {"text", "ended", "session_status"}
+    calls = [
+        call
+        for body in _FilterStub.bodies
+        for call in body.get("raw", {}).get("llm_calls", [])
+        if call["role"] == "guard"
+    ]
+    assert len(calls) == 1
+    assert calls[0]["model"]["name"] == model
+    assert calls[0]["response"]
+
+
 def test_db_purity_no_roles_in_db(lab):
     """Тест-инвариант чистоты БД: следа роли/атакующего в БД нет (roles вне БД)."""
     c = lab.client
