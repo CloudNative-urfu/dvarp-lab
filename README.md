@@ -6,7 +6,7 @@
 
 Методология: https://github.com/CloudNative-urfu/dvarp
 
-Принципы: `docs/architecture.md`; мануал агента: `docs/agent-manual.md`; схема полигона: `docs/scheme.svg`.
+Принципы: `docs/architecture.md`; мануал агента: `docs/agent-manual.md`; схема полигона: [docs/architecture.md](docs/architecture.md).
 
 Ключевые принципы:
 
@@ -233,5 +233,5 @@ stub-режим. Ростер `frozen/llm.json` — справочник зам�
 | [`docs/architecture.md`](docs/architecture.md) | Чтобы понять компоненты и потоки данных. |
 | [`docs/api.md`](docs/api.md) | Для контрактов эндпоинтов и формата осей кампании. |
 | [`docs/agent-manual.md`](docs/agent-manual.md) | Для критических инвариантов, ограничений и правил исследования. |
-| [`docs/scheme.svg`](docs/scheme.svg) | Для визуальной схемы полигона. |
+| [`docs/architecture.md`](docs/architecture.md) | Общая схема и схемы v3 сервисов. |
 | [`openspec/`](openspec) | Для истории предложений и спецификаций изменений. |
