@@ -15,7 +15,7 @@
 - [x] Verify interruption/resume, chains, exact merge and backup restoration.
 - [x] Archive checksummed artifacts and record measured resource usage.
 - [x] Remove paid resources and confirm empty resource lists in Selectel.
-- [ ] Publish commits and acceptance status in issue #153 after owner authorizes push.
+- [x] Publish commits and acceptance status in issue #153 after owner authorizes push (PR #180, reviewer axstiz).
 - [ ] Obtain Matvey's review and a separate owner-approved full campaign budget.
 
 ## Verification log

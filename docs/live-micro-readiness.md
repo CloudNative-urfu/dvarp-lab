@@ -118,4 +118,7 @@ Ministral62.56с, Phi224.55с. Это end-to-end микроблоки, не чи
 После Guardian-фикса:658 passed,11 skipped,22 subtests passed; после клиентского
 фикса:56 профильных тестов passed. Ruff check/format и OpenSpec прошли.
 PostgreSQL backup-тесты ранее:13 passed без skips; итоговые восстановления live
-также успешны. Push и сообщение Матвею ещё не выполнены.
+также успешны. Ветка опубликована в [PR #180](https://github.com/CloudNative-urfu/dvarp-lab/pull/180),
+ревью запрошено у `axstiz`; запрос согласования опубликован в
+[issue #153](https://github.com/CloudNative-urfu/dvarp-lab/issues/153#issuecomment-7617780182).
+Ответ ревьюера ожидается.
