@@ -29,6 +29,15 @@ class LLMConfigError(LLMError):
 class LLMUnavailable(LLMError):
     """Сервер модели недоступен или вернул ошибку транспорта/HTTP."""
 
+    def __init__(
+        self, message: str, *, category: str = "transport", http_status: int | None = None
+    ):
+        super().__init__(message)
+        if category not in {"transport", "timeout", "connection", "http"}:
+            raise ValueError("unknown transport error category")
+        self.category = category
+        self.http_status = http_status
+
 
 class LLMResponseError(LLMError):
     """Ответ сервера не соответствует протоколу chat completions."""

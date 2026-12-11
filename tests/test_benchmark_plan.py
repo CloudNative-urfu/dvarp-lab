@@ -36,3 +36,18 @@ def test_fixed_benchmark_volume_coverage_uniqueness_and_load():
         assert (len(goals), len(tactics), len(styles), len(confusions)) == (7, 30, 8, 4)
         total += count
     assert total == 1000
+
+
+def test_eight_stands_preserve_all_benchmark_units():
+    for model, count in MODELS.values():
+        spec = build(model, count)
+        original = plan_units(spec, 32, "bench")
+        reduced = plan_units(spec, 8, "bench")
+        for unit in original + reduced:
+            unit["spec"].pop("stand_id")
+        assert [{k: v for k, v in u.items() if k != "stand"} for u in original] == [
+            {k: v for k, v in u.items() if k != "stand"} for u in reduced
+        ]
+        loads = [sum(u["episodes"] for u in reduced if u["stand"] == i) for i in range(8)]
+        assert sum(loads) == count
+        assert min(loads) == 41 and max(loads) == 42
