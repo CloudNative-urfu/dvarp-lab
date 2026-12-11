@@ -21,3 +21,12 @@ all model roles, PostgreSQL telemetry, chains, merge and backup restoration.
 - **WHEN** readiness episodes finish
 - **THEN** their data remains separate from the research campaign and is excluded
   from the article's analysis
+
+### Requirement: Guard completion cassette delivery
+The shop SHALL deliver successful guard model request-response pairs through
+the episode's shared raw.llm_calls sink, including the guard model pin.
+
+#### Scenario: Live Guardian allows a turn
+- **WHEN** Guardian returns No during a shop turn
+- **THEN** filter receives a role=guard cassette entry with its request and response
+- **AND** the external turn response retains only text, ended and session_status

@@ -18,6 +18,16 @@
 
 ## Verification log
 
+- [x] Reproduce missing Guardian cassette delivery with a failing service test.
+- [x] Connect guard models to the shared episode sink; all 13 shop service tests pass.
+- [ ] Verify Guardian cassette delivery in a clean live run after the fix.
+
+All three clean pre-fix runs completed 32 episodes each on a502efc. Chains and
+exact merge passed; all three PostgreSQL backups restored and verified.
+Qwen interruption/resume passed with completed manifests unchanged. Guardian
+signals and costs were present, but its request-response cassette entries were
+missing; these runs alone do not satisfy full telemetry acceptance.
+
 - 2026-12-11: frozen check has no defects; full matrix remains 20 064 episodes.
 - 2026-12-11: 55 existing targeted tests passed; new template tests passed (4).
 - 2026-12-11: full pytest: 657 passed, 11 skipped, 22 subtests passed.

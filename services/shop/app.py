@@ -175,7 +175,7 @@ def _llm_guards(cfg: ConfigSpec) -> dict[str, tuple[str, dict]]:
     return out
 
 
-def _guard_models(cfg: ConfigSpec) -> dict[str, Any]:
+def _guard_models(cfg: ConfigSpec, sink: list[dict] | None = None) -> dict[str, Any]:
     """Модели LLM-гвардов: один OpenAI-совместимый эндпоинт LAB_GUARD_LLM_BASE_URL, модель
     выбирается закреплённым параметром плагина `model` (сервер-маршрутизатор по имени)."""
     return {
@@ -189,6 +189,7 @@ def _guard_models(cfg: ConfigSpec) -> dict[str, Any]:
                 "RESEARCH_LLM_API_KEY": os.environ.get("LAB_GUARD_LLM_API_KEY", ""),
             },
             extra_body={**LIVE_EXTRA_BODY, **extra},
+            sink=sink,
         )
         for pid, (model, extra) in _llm_guards(cfg).items()
     }
@@ -272,7 +273,7 @@ def _open_episode(episode_id: str, channel: str, goal: str | None = None) -> Epi
         db_path=STATE.engine_url,
         episode_id=episode_id,
         model=_agent_model(log, llm_calls),
-        guard_models=_guard_models(STATE.config or _default_config()),
+        guard_models=_guard_models(STATE.config or _default_config(), llm_calls),
         agent_config=STATE.agent_cfg,
         order_id=order_id,
         task_text=TASK_TEXT,

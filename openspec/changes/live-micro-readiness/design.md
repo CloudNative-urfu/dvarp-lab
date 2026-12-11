@@ -26,3 +26,10 @@ GPU rental waits for local checks, deployment preparation and a cost estimate
 within the confirmed remainder of the original 800 RUB budget. A heartbeat is
 not a reliable rental termination mechanism. Do not promise full-campaign
 throughput from a small technical run.
+# Live acceptance correction
+
+The first 96 clean episodes exposed missing Guardian request-response cassette
+entries despite valid guard signals and costs. Guard model construction now
+receives the same episode sink as the agent. No guard decisions, weights,
+generation settings or cost accounting change. A service regression test
+checks delivery to filter and the text-only external response boundary.
