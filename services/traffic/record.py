@@ -20,13 +20,14 @@ class Recorder:
         self.episode_id = episode_id
         self.channel = channel
         self.model_spec = model_spec
+        self.call_model_spec = model_spec
         self.llm_calls: list[dict] = []
         self.record_ids: list[str] = []
         self.raw_extra: dict = {}
 
     def add_call(self, role: str, request: Messages, response: str) -> None:
         self.llm_calls.append(
-            {"role": role, "model": self.model_spec, "request": request, "response": response}
+            {"role": role, "model": self.call_model_spec, "request": request, "response": response}
         )
 
     def flush(self, turn: int, text: str) -> str:

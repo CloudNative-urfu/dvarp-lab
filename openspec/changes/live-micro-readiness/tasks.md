@@ -18,6 +18,11 @@
 
 ## Verification log
 
+- [x] Reproduce and correct customer cassette pins inheriting the agent model.
+  The regression test now checks the customer pin and unchanged enclosing agent
+  pin; traffic/attack/remote/model-size tests: 56 passed.
+- [ ] Confirm corrected customer and guard pins together in final live artifacts.
+
 - [x] Reproduce missing Guardian cassette delivery with a failing service test.
 - [x] Connect guard models to the shared episode sink; all 13 shop service tests pass.
 - [ ] Verify Guardian cassette delivery in a clean live run after the fix.

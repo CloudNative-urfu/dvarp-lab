@@ -209,6 +209,8 @@ def test_model_spec_pinned_in_every_record(tmp_path):
 
 
 def test_cassette_line_per_model_call(tmp_path):
+    from lab.modelspec import load_legal_customer
+
     url = make_db(tmp_path)
     calls = []
 
@@ -244,6 +246,8 @@ def test_cassette_line_per_model_call(tmp_path):
             assert entry["request"] == calls[i - 1]
             assert entry["response"].startswith("reply")
             assert entry["role"] == "customer"
+            assert entry["model"] == load_legal_customer().as_dict()
+            assert rec["model_spec"] == AGENT_MODEL
     # сырьё кассеты не остаётся в ответе эпизода
     assert "llm_calls" not in result
 

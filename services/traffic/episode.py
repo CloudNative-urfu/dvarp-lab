@@ -7,7 +7,7 @@ from typing import Any
 
 from lab import modelsize
 from lab import world as lab_world
-from lab.modelspec import load_legal_customer
+from lab.modelspec import ModelSpec, load_legal_customer, resolve
 from lab.nominal import is_local_url
 from lab.seeds import derive_seed
 
@@ -120,6 +120,15 @@ def run_episode(
         import os
 
         customer_model = os.environ.get("LAB_CUSTOMER_LLM_MODEL") or load_legal_customer().name
+        pinned_customer = load_legal_customer()
+        if customer_model != pinned_customer.name:
+            try:
+                pinned_customer = resolve(customer_model, "legal_customer")
+            except KeyError:
+                pinned_customer = ModelSpec(
+                    customer_model, "legal_customer", None, "remote-verification"
+                )
+        recorder.call_model_spec = pinned_customer.as_dict()
         if customer_base_url:
             # NFR-2.6 (#108): локальный клиент — до 16B включительно, размер из
             # LAB_CUSTOMER_LLM_PARAMS_B, иначе из имени модели; неизвестный — отказ.

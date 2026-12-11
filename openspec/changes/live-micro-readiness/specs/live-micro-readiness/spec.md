@@ -30,3 +30,12 @@ the episode's shared raw.llm_calls sink, including the guard model pin.
 - **WHEN** Guardian returns No during a shop turn
 - **THEN** filter receives a role=guard cassette entry with its request and response
 - **AND** the external turn response retains only text, ended and session_status
+
+### Requirement: Customer cassette model identity
+Customer cassette entries SHALL identify the actual configured customer model,
+independently of the agent model used to group the enclosing raw record.
+
+#### Scenario: Phi agent with Qwen customer
+- **WHEN** Qwen generates a legal customer reply in a Phi episode
+- **THEN** the cassette model pin identifies Qwen as legal_customer
+- **AND** the enclosing record retains the Phi agent model_spec
