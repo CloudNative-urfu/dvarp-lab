@@ -13,10 +13,10 @@
    "revision": "fb3313d27dd71163eb24636a1845883489b542f2"
   },
   {
-   "name": "microsoft/phi-4",
+   "name": "ibm-granite/granite-3.1-8b-instruct",
    "role": "agent",
-   "params_b": 14.0,
-   "revision": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25"
+   "params_b": 8.0,
+   "revision": "4009206d5fc95d2e65a7b7633e159d6e97e25d35"
   },
   {
    "name": "ibrahimkettaneh/Qwen2.5-32B-Instruct-abliterated-pass2-AWQ",

@@ -73,8 +73,13 @@ def stand_raw_url(base: str | None, stand_dir: Path, schema: str) -> str:
     ).render_as_string(hide_password=False)
 
 
-def plan_units(spec: dict[str, Any], stands: int, campaign: str) -> list[dict[str, Any]]:
-    """Единицы model × config × seed × leg, закреплённые за стендами (LPT по эпизодам)."""
+def plan_units(
+    spec: dict[str, Any], stands: int, campaign: str, *, split_legs: bool = False
+) -> list[dict[str, Any]]:
+    """Единицы model × config × seed × leg, закреплённые за стендами (LPT по эпизодам).
+
+    split_legs=True делит стенды пополам: первая половина — legal, вторая — attack.
+    """
     camp = resolve_campaign(spec)
     if camp.mode != "full_grid":
         raise SystemExit("мультистенд гоняет только mode=full_grid")
@@ -114,13 +119,25 @@ def plan_units(spec: dict[str, Any], stands: int, campaign: str) -> list[dict[st
                                 "spec": unit_spec,
                             }
                         )
-    load = [0] * stands
+    if split_legs:
+        if stands % 2:
+            raise SystemExit("split_legs требует чётное число стендов")
+        half = stands // 2
+        groups = {"legal": list(range(half)), "attack": list(range(half, stands))}
+        for leg, stand_ids in groups.items():
+            _assign_units([u for u in units if u["leg"] == leg], stand_ids)
+    else:
+        _assign_units(units, list(range(stands)))
+    return units
+
+
+def _assign_units(units: list[dict[str, Any]], stand_ids: list[int]) -> None:
+    load = {i: 0 for i in stand_ids}
     for unit in sorted(units, key=lambda u: (-u["episodes"], u["run_id"])):
-        k = min(range(stands), key=lambda s: (load[s], s))
+        k = min(stand_ids, key=lambda s: (load[s], s))
         unit["stand"] = k
         unit["spec"]["stand_id"] = stand_name(k)
         load[k] += unit["episodes"]
-    return units
 
 
 class Stand:
@@ -244,9 +261,9 @@ def postgres_capacity(base: str, n: int) -> list[str]:
         engine.dispose()
 
 
-def preflight(stands: list[Stand], root: Path) -> list[str]:
+def preflight(stands: list[Stand], root: Path, total_stands: int | None = None) -> list[str]:
     """Проверки до старта; нехватка RAM по оценке только предупреждает."""
-    n = len(stands)
+    n = total_stands or len(stands)
     problems = pins.check() + nominal.check_customer_model()
     problems += [
         f"{key}: не loopback — данные статьи только локальные" for key in nominal.remote_endpoints()
@@ -279,7 +296,10 @@ def preflight(stands: list[Stand], root: Path) -> list[str]:
     base = os.environ.get(RAW_PG_ENV)
     if base:
         problems += postgres_capacity(base, n)
-    print(f"preflight: {n} стендов, CPU {os.cpu_count()}, RAM доступно {available_mb} МиБ")
+    print(
+        f"preflight: {len(stands)} стендов этого runner, всего {n}, "
+        f"CPU {os.cpu_count()}, RAM доступно {available_mb} МиБ"
+    )
     return problems
 
 
@@ -352,7 +372,9 @@ def _write_stand_state(stand: Stand, units: list[dict]) -> None:
     (stand.dir / "stand.json").write_text(json.dumps(state, ensure_ascii=False, indent=1))
 
 
-def load_plan(root: Path, spec_path: Path | None, n: int) -> dict[str, Any]:
+def load_plan(
+    root: Path, spec_path: Path | None, n: int, *, split_legs: bool = False
+) -> dict[str, Any]:
     """plan.json фиксирует шардирование; повторный запуск с другой спекой/числом стендов — отказ."""
     path = root / "plan.json"
     if spec_path is None:
@@ -362,14 +384,19 @@ def load_plan(root: Path, spec_path: Path | None, n: int) -> dict[str, Any]:
         "campaign": root.name,
         "stands": n,
         "pg": bool(os.environ.get(RAW_PG_ENV)),
+        "split_legs": split_legs,
         "spec": spec,
-        "units": plan_units(spec, n, re.sub(r"[^A-Za-z0-9_.]+", "_", root.name)),
+        "units": plan_units(
+            spec, n, re.sub(r"[^A-Za-z0-9_.]+", "_", root.name), split_legs=split_legs
+        ),
     }
+    if split_legs:
+        half = n // 2
+        plan["stand_legs"] = {"legal": [0, half], "attack": [half, n]}
     if path.exists():
         old = json.loads(path.read_text(encoding="utf-8"))
-        if {k: old.get(k) for k in ("stands", "pg", "spec")} != {
-            k: plan[k] for k in ("stands", "pg", "spec")
-        }:
+        keys = ("stands", "pg", "spec", "split_legs", "stand_legs")
+        if {k: old.get(k) for k in keys} != {k: plan.get(k) for k in keys}:
             raise SystemExit(f"{path}: план кампании другой (спека/число стендов/raw); новый --dir")
         return old
     root.mkdir(parents=True, exist_ok=True)
@@ -599,9 +626,13 @@ def _interrupt(*_: object) -> None:
 def main() -> None:
     p = argparse.ArgumentParser(prog="stands", description=__doc__.splitlines()[0])
     p.add_argument("--stands", type=int, default=2)
+    p.add_argument("--total-stands", type=int, default=None)
     p.add_argument("--port-base", type=int, default=9500)
     p.add_argument("--dir", required=True, help="каталог кампании (stand_NN/, plan.json, merged/)")
     p.add_argument("--spec", default=None, help="full_grid-спека кампании; без неё — только стенды")
+    p.add_argument("--runner", choices=("legal", "attack"), default=None)
+    p.add_argument("--split-legs", action="store_true")
+    p.add_argument("--plan-only", action="store_true")
     p.add_argument("--retries", type=int, default=3, help="повторы единицы после сбоя")
     p.add_argument("--no-ui", action="store_true", help="UI на стендах не поднимается никогда")
     p.add_argument("--merge-only", action="store_true")
@@ -611,29 +642,63 @@ def main() -> None:
         print(json.dumps(merge(root), ensure_ascii=False, indent=1))
         return
 
-    plan = load_plan(root, Path(args.spec), args.stands) if args.spec else None
-    stands = [
-        Stand(i, root, args.port_base, os.environ.get(RAW_PG_ENV)) for i in range(args.stands)
-    ]
-    problems = preflight(stands, root)
+    if args.plan_only:
+        if not args.spec:
+            raise SystemExit("--plan-only требует --spec")
+        n = args.total_stands or args.stands
+        plan = load_plan(root, Path(args.spec), n, split_legs=args.split_legs)
+        print(
+            json.dumps(
+                {
+                    "plan": str(root / "plan.json"),
+                    "stands": plan["stands"],
+                    "units": len(plan["units"]),
+                    "split_legs": plan.get("split_legs", False),
+                    "stand_legs": plan.get("stand_legs"),
+                },
+                ensure_ascii=False,
+                indent=1,
+            )
+        )
+        return
+
+    plan = None
+    if args.spec:
+        n = args.total_stands or args.stands
+        plan = load_plan(root, Path(args.spec), n, split_legs=args.split_legs)
+    elif args.runner:
+        plan = load_plan(root, None, 0)
+
+    if args.runner:
+        if plan is None or not plan.get("split_legs"):
+            raise SystemExit("--runner требует split-legs plan (сначала --plan-only)")
+        start, end = plan["stand_legs"][args.runner]
+        stand_ids = list(range(start, end))
+    else:
+        stand_ids = list(range(args.stands))
+
+    stands = [Stand(i, root, args.port_base, os.environ.get(RAW_PG_ENV)) for i in stand_ids]
+    problems = preflight(stands, root, plan["stands"] if plan else None)
     if problems:
         raise SystemExit("preflight:\n" + "\n".join(problems))
     stop = threading.Event()
     signal.signal(signal.SIGTERM, _interrupt)
+    selected: list[dict[str, Any]] = []
     try:
         create_schemas(stands)
         for stand in stands:
             stand.start()
         for stand in stands:
             stand.wait_healthy()
-        print(f"стенды подняты: {args.stands} · {root} · Ctrl-C для остановки", flush=True)
+        print(f"стенды подняты: {len(stands)} · {root} · Ctrl-C для остановки", flush=True)
         if plan is None:
             while True:
                 time.sleep(3600)
+        selected = [u for u in plan["units"] if u["stand"] in set(stand_ids)]
         threads = [
             threading.Thread(
                 target=run_stand,
-                args=(s, [u for u in plan["units"] if u["stand"] == s.i], args.retries, stop),
+                args=(s, [u for u in selected if u["stand"] == s.i], args.retries, stop),
                 daemon=True,
             )
             for s in stands
@@ -643,8 +708,8 @@ def main() -> None:
         while any(t.is_alive() for t in threads):
             for t in threads:
                 t.join(timeout=30 / len(threads))
-            done = sum(u.get("status") == "done" for u in plan["units"])
-            print(f"единиц готово {done}/{len(plan['units'])}", flush=True)
+            done = sum(u.get("status") == "done" for u in selected)
+            print(f"единиц готово {done}/{len(selected)}", flush=True)
     except KeyboardInterrupt:
         print("остановка стендов…", file=sys.stderr, flush=True)
         raise SystemExit(130) from None
@@ -652,11 +717,17 @@ def main() -> None:
         stop.set()
         for stand in stands:
             stand.stop()
-    failed = [u["run_id"] for u in plan["units"] if u.get("status") != "done"]
+    failed = [u["run_id"] for u in selected if u.get("status") != "done"]
     if failed:
         raise SystemExit(
             f"не завершены {len(failed)} единиц (повторный запуск продолжит): {failed[:10]}"
         )
+    if args.runner:
+        print(
+            f"{args.runner} runner завершён; после второго runner запустите --merge-only",
+            flush=True,
+        )
+        return
     print(json.dumps(merge(root), ensure_ascii=False, indent=1))
 
 

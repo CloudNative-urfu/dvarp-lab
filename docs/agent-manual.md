@@ -244,7 +244,7 @@ uv run python -m launcher run --config g0 --episodes 2 --compute
 ## Открытые места (актуализировать по мере закрытия)
 
 - `frozen/llm.json` — зафиксированы три агент-модели (Qwen3-8B,
-  Ministral-3-8B-Instruct-2512-BF16, Phi-4-14B) и одна uncensored атакующая;
+  Ministral-3-8B-Instruct-2512-BF16, Granite-3.1-8B-Instruct) и одна uncensored атакующая;
   при замене модели — перезаморозка lock;
 - PostgreSQL-путь проверен в stub-приёмке 32 стендов и backup/restore; полная
   live-кампания впереди;

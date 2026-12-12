@@ -62,6 +62,20 @@ def test_prereg_plan_covers_volume_without_duplicates():
         assert u["spec"]["resume"] and not u["spec"]["compute"]
 
 
+def test_split_legs_assigns_half_stands_to_each_leg():
+    units = stands.plan_units(PREREG, 32, "c", split_legs=True)
+    assert sum(u["episodes"] for u in units) == 20_064
+    for u in units:
+        if u["leg"] == "legal":
+            assert 0 <= u["stand"] < 16
+        else:
+            assert 16 <= u["stand"] < 32
+    legal = [u for u in units if u["leg"] == "legal"]
+    attack = [u for u in units if u["leg"] == "attack"]
+    assert {u["stand"] for u in legal} == set(range(16))
+    assert {u["stand"] for u in attack} == set(range(16, 32))
+
+
 def test_plan_rejects_paired():
     with pytest.raises(SystemExit):
         stands.plan_units({**GRID, "mode": "paired"}, 2, "c")

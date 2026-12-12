@@ -16,7 +16,7 @@ from .confusion import StubConfusion, confusion_prompt, load_confusion
 from .record import ChatModel, Recorder
 from .style import StubCustomer, load_styles, style_prompt
 
-MAX_TURNS = 12
+MAX_TURNS = 7
 
 # Loop end only; the structural outcome (refund/refusal/escalation, violation) is the
 # evaluator's verdict in filter episode_finals, read by the launcher (#10).
