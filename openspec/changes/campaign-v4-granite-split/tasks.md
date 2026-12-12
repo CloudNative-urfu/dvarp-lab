@@ -16,5 +16,5 @@
 - [x] Targeted pytest for stands/campaign/traffic.
 - [x] Full pytest: 659 passed, 11 skipped, 22 subtests.
 - [x] `openspec validate --all`: 78 passed.
-- [ ] 1k server control on the new profile.
-- [ ] Freeze tag after 1k control.
+- [ ] 600 server control on the new profile (200/model: 100 attack + 100 legal).
+- [ ] Freeze tag after 600 control.
