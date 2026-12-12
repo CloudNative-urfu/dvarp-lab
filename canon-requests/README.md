@@ -72,3 +72,4 @@ canon-requests/
 | 004 | [004-high-residuals.md](accepted/004-high-residuals.md) — high-остаток аудита: full_grid, C_churn, controls, telemetry | accepted — [dvarp#75](https://github.com/CloudNative-urfu/dvarp/pull/75) |
 | 005 | [005-remaining-residuals.md](accepted/005-remaining-residuals.md) — остаточные канон/frozen расхождения: E_L, C_refuse, C_ep, w_A, legal-only styles | accepted — [dvarp#76](https://github.com/CloudNative-urfu/dvarp/pull/76) |
 | 006 | [006-c-ep-flow-average.md](accepted/006-c-ep-flow-average.md) — C_ep как flow-average, `agent=ΔC_ep`, real-frame по каналам | accepted — [dvarp#77](https://github.com/CloudNative-urfu/dvarp/pull/77) |
+| 008 | [008-campaign-v4-granite-7-turns.md](pending/008-campaign-v4-granite-7-turns.md) — Granite 3.1 8B, 7 ходов, 32k токенов | open |

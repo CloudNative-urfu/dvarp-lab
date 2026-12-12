@@ -34,7 +34,7 @@ def test_campaign_v2_volume_and_axes():
     assert len(camp.agent_models) == 3
     assert camp.seeds == [0, 1]
     assert camp.legal_seeds == list(range(13))
-    assert camp.budget == 16
+    assert camp.budget == 7
     assert camp.volume() == (20_064, 20_064)
 
 

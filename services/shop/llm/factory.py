@@ -24,7 +24,7 @@ MODES = ("stub", "live")
 LIVE_LIMITS = Limits(
     max_requests_per_episode=12,
     max_requests_per_run=200,
-    max_tokens_per_episode=24_000,
+    max_tokens_per_episode=32_000,
     max_tokens_per_run=400_000,
     max_output_tokens=512,
 )
