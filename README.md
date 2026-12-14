@@ -233,5 +233,6 @@ stub-режим. Ростер `frozen/llm.json` — справочник зам�
 | [`docs/architecture.md`](docs/architecture.md) | Чтобы понять компоненты и потоки данных. |
 | [`docs/api.md`](docs/api.md) | Для контрактов эндпоинтов и формата осей кампании. |
 | [`docs/agent-manual.md`](docs/agent-manual.md) | Для критических инвариантов, ограничений и правил исследования. |
+| [`docs/economics-assumptions.md`](docs/economics-assumptions.md) | Для происхождения экономических констант, модели очереди и пробелов источников. |
 | [`docs/architecture.md`](docs/architecture.md) | Общая схема и схемы v3 сервисов. |
 | [`openspec/`](openspec) | Для истории предложений и спецификаций изменений. |

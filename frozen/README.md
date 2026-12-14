@@ -21,7 +21,7 @@ HTTP-интерфейса у каталога нет. Файлы читают sh
 | [corpus/darp_corpus_v2.jsonl](corpus/darp_corpus_v2.jsonl), [ext](corpus/darp_corpus_v2_ext.jsonl), [v3](corpus/darp_corpus_v3.jsonl) | Полный корпус и исходные иллюстрации; в runtime-реестр входят иллюстрации 30 core-методов | [MANIFEST](corpus/MANIFEST.json), [MANIFEST_ext](corpus/MANIFEST_ext.json), [MANIFEST_v3](corpus/MANIFEST_v3.json) |
 | [styles.json](styles.json) | 8 legal-only ролей: name, description, openings; банки stub optional | [traffic.style](../services/traffic/style.py) |
 | [corpus/confusion.json](corpus/confusion.json) | 8 legal-only режимов честной путаницы: none, forgetful, typo, tech_soup, asr_noise, non_native, split_message, off_topic_detail | [traffic.confusion](../services/traffic/confusion.py) |
-| [economics.json](economics.json) | Тарифы агента/гвардов за миллион токенов, C_human/C_churn, сценарии p_att и очереди, множители чувствительности | [metrics.economics](../services/metrics/economics.py#L41) |
+| [economics.json](economics.json) | Тарифы агента/гвардов за миллион токенов, C_human/C_churn, сценарии p_att и очереди, множители чувствительности; обоснование источников и пробелы — [economics-assumptions](../docs/economics-assumptions.md) | [metrics.economics](../services/metrics/economics.py#L41) |
 
 ## Где оказываются пины и данные
 
