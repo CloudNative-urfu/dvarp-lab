@@ -217,16 +217,7 @@ def main() -> None:
     parser.add_argument("--no-compute", action="store_true")
     parser.add_argument("--tmp", default=None)
     args = parser.parse_args()
-    tmp = (
-        Path(args.tmp)
-        if args.tmp
-        else Path(
-            tempfile.mkdtemp(
-                prefix="dvarp-lab-smoke-",
-                dir="/tmp/opencode" if Path("/tmp/opencode").is_dir() else None,
-            )
-        )
-    )
+    tmp = Path(args.tmp) if args.tmp else Path(tempfile.mkdtemp(prefix="dvarp-lab-smoke-"))
     atexit.register(_cleanup)
     try:
         tmp.mkdir(parents=True, exist_ok=True)

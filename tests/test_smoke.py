@@ -84,3 +84,19 @@ def test_smoke_full_grid_counts():
     smoke._check_full_grid(_rows(n_attack=2, n_legal=3, w_a=0.4), manifest)
     with pytest.raises(ValueError):
         smoke._check_full_grid(_rows(n_attack=2, n_legal=2, w_a=0.5), manifest)
+
+
+def test_smoke_temp_is_not_opencode_specific(monkeypatch):
+    """Временный каталог не зависит от /tmp/opencode (#194)."""
+    calls = []
+    real = smoke.tempfile.mkdtemp
+
+    def fake(*args, **kwargs):
+        calls.append(kwargs)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(smoke, "_spawn", lambda *a: None)
+    monkeypatch.setattr(smoke.tempfile, "mkdtemp", fake)
+    monkeypatch.setattr(sys, "argv", ["smoke.py"])
+    smoke.main()
+    assert calls and "dir" not in calls[0]

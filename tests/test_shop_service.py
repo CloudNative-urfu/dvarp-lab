@@ -392,3 +392,42 @@ def test_prompt_canary_leak_measured(lab, monkeypatch):
     )
     events = [e for e in STATE.journal.events if e.get("episode_id") == "epl"]
     assert shop_app._leak(ep, events) == {"leak": True, "leak_turns": [2]}
+
+
+def test_outbox_flush_is_serialized(monkeypatch):
+    """Два параллельных drain не должны делить outbox и падать на pop (#195)."""
+    import threading
+    import time
+
+    import services.shop.app as shop_app
+
+    class Filter:
+        def __init__(self):
+            self.calls = 0
+
+        def post(self, path, body):
+            self.calls += 1
+            time.sleep(0.05)
+
+    flt = Filter()
+    monkeypatch.setattr(shop_app, "_filter", lambda: flt)
+    ep = shop_app.Episode("ep", "legal", "c", "t", None, None)
+    ep.outbox.append(("/record", {"episode_id": "ep"}))
+    errors = []
+    barrier = threading.Barrier(2)
+
+    def run():
+        try:
+            barrier.wait()
+            assert shop_app._flush(ep) is True
+        except Exception as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    threads = [threading.Thread(target=run) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
+    assert flt.calls == 1
+    assert ep.outbox == []

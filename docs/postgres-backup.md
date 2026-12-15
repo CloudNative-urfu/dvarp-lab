@@ -54,8 +54,8 @@ backup не входит. Параметр `password` в query URL отклон�
 Приёмка: dump реального двухстендового PostgreSQL-прогона восстановлен в чистую БД;
 все строки совпали, chain defects=[], повторный compute записал 112 метрик.
 В исходнике public сохранил 4 turns и 2 финала, stand_00/01 архивированы.
-Свидетельства: `/tmp/opencode/dvarp-152-backup-2/backup.json`,
-`/tmp/opencode/dvarp-152-restore-2-check.json`.
+Свидетельства: `$TMPDIR/dvarp-152-backup-2/backup.json`,
+`$TMPDIR/dvarp-152-restore-2-check.json`.
 
 Тесты с отдельными временными БД (роль должна иметь CREATEDB):
 

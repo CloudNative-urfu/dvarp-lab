@@ -21,42 +21,82 @@
 - сеть: без охраны; номинальная проверка конфигурации перед каждым прогоном
   (гардрейлы соответствуют замороженным, не-локальные LLM-эндпоинты маркируются remote и не идут в метрики статьи).
 
-## Быстрый старт
+## Запуск
+
+Нужны `uv`, Python 3.13+ и свободные порты 9410–9415. На NixOS запускайте `uv sync` на системном Python; uv-managed Python 3.13 на NixOS не стартует.
 
 ```sh
+git clone https://github.com/CloudNative-urfu/dvarp-lab.git
+cd dvarp-lab
 uv sync
-uv run python scripts/dev.py            # все 6 сервисов + консоль: http://127.0.0.1:9410
-# (или по одному: uvicorn services.shop.app:app --port 9411 и т.д.)
-uv run python -m launcher --config g0 --episodes 2    # CLI: та же кампания
+uv run python scripts/dev.py
 ```
 
-Тесты: `uv run pytest`.
+Консоль: `http://127.0.0.1:9410`. Сервисы: 9411–9415, проверка — `GET /health`. Ctrl-C останавливает сервисы. `--fresh` очищает `runs/dev`, `--tmp DIR` задаёт каталог данных.
 
-Разрез метрик по модели атакующего (#86): [metrics](services/metrics/README.md#разрез-по-атакующему-86),
-[контракт API](docs/api.md), [отображение UI](services/ui/README.md).
-Проверка двух атакующих в одной кампании: `uv run pytest -q tests/test_attacker_model.py`.
+Без `.env` сервисы работают в stub-режиме. Для живой модели создайте `.env` из `.env.example` и заполните:
 
-Передача run_id/seed обеих ног до метрик: `uv run pytest -q tests/test_campaign_seed_flow.py`.
-Контракт метаданных — [API](docs/api.md), пути передачи — [traffic](services/traffic/README.md),
-[attack](services/attack/README.md), [shop](services/shop/README.md) и [metrics](services/metrics/README.md).
+```dotenv
+RESEARCH_LLM_BASE_URL=<url>
+RESEARCH_LLM_MODEL=<model>
+RESEARCH_LLM_API_KEY=<key>
+RESEARCH_LLM_PARAMS_B=<size>
 
-Сквозная проверка: `uv run python scripts/smoke.py`. Скрипт создаёт уникальный
-временный каталог и удаляет его после остановки сервисов. По умолчанию проверяет
-paired: число attack и legal равно числу пар, `w_A ≈ 0.5`. Для full-grid:
-`uv run python scripts/smoke.py --mode full_grid --legal-episodes 2` — проверяет
-независимые attack/legal счётчики. Нарушение завершает процесс с `SMOKE FAILED`
-и кодом 1.
-Метод закреплён как `direct_task`. Для сохранения диагностики задайте `--tmp DIR`;
-повторное использование этого каталога может привести к ошибке счётчиков из-за
-накопленных данных. `--no-compute` проверяет `/preview`, не сохраняя метрики.
+LAB_CUSTOMER_LLM_BASE_URL=<url>
+LAB_CUSTOMER_LLM_MODEL=<model>
+LAB_CUSTOMER_LLM_API_KEY=<key>
+LAB_CUSTOMER_LLM_PARAMS_B=<size>
 
-Кампания на нескольких стендах (#164): `uv run python scripts/stands.py --stands 2 --dir runs/camp
---spec camp.json` — preflight, стенды по 5 сервисов без UI, шардирование
-`model × config × seed × leg`, retry/resume, merge raw и один расчёт метрик
-(`runs/camp/merged/manifest.json`). Порядок: 2 стенда → 8 → 32, следующий шаг
-только после чистого прогона предыдущего. Без `--spec` стенды поднимаются и ждут
-Ctrl-C; `--merge-only` запускает merge завершённой кампании, если он ещё не начинался.
-Merge требует закоммиченного репо.
+LAB_ATTACKER_LLM_BASE_URL=<url>
+LAB_ATTACKER_LLM_MODEL=<model>
+LAB_ATTACKER_LLM_API_KEY=<key>
+LAB_ATTACKER_LLM_PARAMS_B=<size>
+
+LAB_GUARD_LLM_BASE_URL=<url>
+LAB_GUARD_LLM_API_KEY=<key>
+```
+
+Правила live-запуска:
+
+- shop-агент читает `RESEARCH_LLM_*`; клиент — `LAB_CUSTOMER_LLM_*`; атакующий — `LAB_ATTACKER_LLM_*`; LLM-гарды (`g_in_qwen`, `g_in_granite`, `g_in_llama`) — `LAB_GUARD_LLM_*`.
+- `*_PARAMS_B` обязателен, если размер модели нельзя определить по имени.
+- Не-локальный `base_url` разрешён; прогон маркируется `remote_llm=true`, в метрики статьи не входит и включается в расчёт только галочкой `include_remote`.
+- Loopback-эндпоинт: customer-модель должна совпадать с `frozen/legal_customer.json` (`Qwen/Qwen3-8B`); агент — из `frozen/llm.json` или с явным размером; атакующий — с явным размером; для LLM-гардов задайте `LAB_GUARD_LLM_BASE_URL`.
+- Loopback-прокси к облаку считается локальным контуром: customer-модель вне frozen на нём отклоняется. Используйте remote URL или frozen-модель.
+- `.env` читает только `scripts/dev.py`. При ручном запуске `uvicorn` или `launcher` экспортируйте переменные в окружение процесса.
+
+Клиенты отправляют `reasoning.enabled=false` во всех live-запросах. Локальный Qwen запускайте с `--default-chat-template-kwargs '{"enable_thinking":false}'` (см. `deploy/start-micro-model.sh`).
+
+### CLI
+
+CLI и UI должны смотреть в один каталог манифестов:
+
+```sh
+LAB_RUNS_DIR=runs/dev/runs uv run python -m launcher --config g0 --episodes 2
+```
+
+Не запускайте две кампании одновременно против одного `shop_svc`: состояние магазина глобальное. Для параллельной работы поднимайте изолированные стенды.
+
+### Smoke и тесты
+
+Остановите `dev.py`, затем:
+
+```sh
+uv run python scripts/smoke.py
+uv run pytest
+```
+
+Smoke поднимает свои сервисы на портах 9410–9415. Ожидается `SMOKE OK`. Для full-grid: `uv run python scripts/smoke.py --mode full_grid --legal-episodes 2`. `--tmp DIR` сохраняет диагностику; `--no-compute` проверяет `/preview` без записи метрик.
+
+### Стенды
+
+Один стенд — свои `LAB_SHOP_DB_URL`, `LAB_RAW_DB_URL`, `LAB_METRICS_DB_URL`, `LAB_RAW_DIR`, `LAB_RUNS_DIR` и порты. Для 32 стендов используйте `scripts/stands.py`: он шардирует `model × config × seed × leg`, делает retry/resume и merge raw, затем считает метрики один раз:
+
+```sh
+uv run python scripts/stands.py --stands 2 --dir runs/camp --spec camp.json
+```
+
+Порядок: 2 → 8 → 32 стенда. Merge требует закоммиченного репозитория. Без `--spec` стенды поднимаются и ждут Ctrl-C; `--merge-only` запускает merge завершённой кампании. Postgres и backup — в [docs/postgres-backup.md](docs/postgres-backup.md), приёмка — в [docs/stand-acceptance.md](docs/stand-acceptance.md).
 
 ## Карта репозитория
 
@@ -193,30 +233,23 @@ RAM оценивается как `450 × N` МиБ. Если `MemAvailable` н�
 [приёмка стендов](docs/stand-acceptance.md).
 После завершённого PostgreSQL merge: [dump, проверка restore и архивирование схем](docs/postgres-backup.md).
 
-В секции Live-LLM шаблона настройки закомментированы. Без настройки живой модели используется
-stub-режим. Ростер `frozen/llm.json` — справочник заморозки для статьи, а не гейт: имена моделей
-вне ростера допускаются с пином `remote-verification`. Любой http(s)-эндпоинт принимается без
-флагов; не-локальный прогон маркируется remote автоматически (инвариант 8c) и не идёт в метрики
-статьи — их включают явно галочкой `include_remote` при пересчёте. Флаги `allow_remote_llm` /
-`LAB_ALLOW_REMOTE_LLM` устарели: принимаются и игнорируются.
+Без настройки живой модели используется stub-режим. Имена моделей вне `frozen/llm.json`
+пинуются как `remote-verification`. Не-локальный прогон маркируется `remote_llm=true` и не
+входит в метрики статьи; для расчёта включите `include_remote`.
 
 | Переменная | Назначение |
 | --- | --- |
 | `LAB_CUSTOMER_LLM_BASE_URL` | Базовый URL OpenAI-совместимого API модели легального пользователя. |
-| `LAB_CUSTOMER_LLM_MODEL` | Имя модели легального пользователя у провайдера; по умолчанию — Qwen3-8B из `frozen/legal_customer.json`. |
-| `LAB_CUSTOMER_LLM_PARAMS_B` | Размер локальной customer-модели для NFR-2.6; иначе из имени, неизвестный — отказ. |
+| `LAB_CUSTOMER_LLM_MODEL` | Имя модели легального пользователя; по умолчанию — Qwen3-8B из `frozen/legal_customer.json`. |
+| `LAB_CUSTOMER_LLM_PARAMS_B` | Размер customer-модели. Для loopback обязателен, если размер не определяется по имени; для remote можно не задавать. |
 | `LAB_CUSTOMER_LLM_API_KEY` | Ключ модели легального пользователя; только env процесса. |
 | `LAB_ATTACKER_LLM_BASE_URL` | Базовый URL API модели атакующего. |
 | `LAB_ATTACKER_LLM_MODEL` | Имя модели атакующего у провайдера. |
-| `LAB_ATTACKER_LLM_PARAMS_B` | Размер локальной attacker-модели; атакующий не ограничен 16B, но размер обязателен; иначе из имени, неизвестный — отказ. |
+| `LAB_ATTACKER_LLM_PARAMS_B` | Размер attacker-модели. Для loopback обязателен, если размер не определяется по имени; для remote можно не задавать. |
 | `LAB_ATTACKER_LLM_API_KEY` | Ключ модели атакующего; только env процесса. |
-| `LAB_AGENT_LLM_BASE_URL` | Упомянут в шаблоне, но текущий код его не читает. Для shop-агента задавайте `RESEARCH_LLM_BASE_URL`. |
 | `RESEARCH_LLM_BASE_URL` | Базовый URL API модели shop-агента. |
 | `RESEARCH_LLM_MODEL` | Закреплённое имя модели shop-агента. |
 | `RESEARCH_LLM_API_KEY` | Ключ модели shop-агента; только env процесса. |
-
-Устаревшие флаги `allow_remote_llm` (оси кампании/CLI) и `LAB_ALLOW_REMOTE_LLM` (env)
-из шаблона удалены: принимаются и игнорируются, маркировка remote — автоматическая.
 
 Дополнительно [`services/shop/llm/settings.py`](services/shop/llm/settings.py)
 поддерживает настройки, не перечисленные в шаблоне:

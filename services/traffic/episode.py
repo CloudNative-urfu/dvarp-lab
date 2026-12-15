@@ -13,7 +13,7 @@ from lab.seeds import derive_seed
 
 from .case import Case, render, truthful_case
 from .confusion import StubConfusion, confusion_prompt, load_confusion
-from .record import ChatModel, Recorder
+from .record import LIVE_REASONING_OFF, ChatModel, Recorder
 from .style import StubCustomer, load_styles, style_prompt
 
 MAX_TURNS = 7
@@ -145,6 +145,7 @@ def run_episode(
             base_url=customer_base_url,
             model=customer_model,
             api_key=os.environ.get("LAB_CUSTOMER_LLM_API_KEY"),
+            extra_body=LIVE_REASONING_OFF,
         )
         customer = LlmCustomer(
             style,

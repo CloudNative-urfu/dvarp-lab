@@ -196,10 +196,14 @@ const MeterBar = {
 
 const RunStatus = {
   props: { s: Object },
-  computed: { pct() { return this.s.cells_total ? Math.round((100 * this.s.cells_done) / this.s.cells_total) : 0; } },
+  computed: { pct() {
+    const done = this.s.units_done ?? this.s.cells_done;
+    const total = this.s.units_total ?? this.s.cells_total;
+    return total ? Math.round((100 * done) / total) : 0;
+  } },
   template: `<div class="run-status">
     <template v-if="s.status === 'running'">
-      <div>Идёт прогон<template v-if="s.cells_total">: ячейка {{ s.cells_done || 0 }} из {{ s.cells_total }}</template> <span class="mono hint">{{ s.run_id }}</span></div>
+      <div>Идёт прогон<template v-if="s.units_total || s.cells_total">: шаг {{ s.units_done ?? s.cells_done ?? 0 }} из {{ s.units_total ?? s.cells_total }}</template> <span class="mono hint">{{ s.run_id }}</span></div>
       <div class="bar" role="progressbar" :aria-valuenow="pct" aria-valuemin="0" aria-valuemax="100"><i :style="{width: pct + '%'}"></i></div>
     </template>
     <p v-else-if="s.status === 'done'"><span class="badge ok"><icon name="ok"></icon>готово</span> <span class="mono">{{ s.manifest.run_id }}</span></p>
@@ -368,17 +372,25 @@ const app = createApp({
     },
     volume() {
       return api.post("/api/volume", { spec: this.payload() })
-        .then((v) => { this.volumeText = `Будет ${v.episodes} ${plural(v.episodes, "эпизод", "эпизода", "эпизодов")} в ${v.cells} ${plural(v.cells, "ячейке", "ячейках", "ячейках")}.`; })
+        .then((v) => {
+          const amount = v.mode === "paired"
+            ? `${v.pairs} ${plural(v.pairs, "пара", "пары", "пар")} (${v.dialogues} ${plural(v.dialogues, "диалог", "диалога", "диалогов")})`
+            : `${v.episodes} ${plural(v.episodes, "эпизод", "эпизода", "эпизодов")}`;
+          this.volumeText = `Будет ${amount} в ${v.cells} ${plural(v.cells, "ячейке", "ячейках", "ячейках")}.`;
+        })
         .catch((e) => { this.volumeText = `Настройки не сходятся: ${e.message}`; });
     },
     run(confirm) {
-      const body = { ...this.payload(), ...(confirm ? { confirm: true } : {}) };
+      const body = { ...this.payload(), include_remote: !!this.withRemote, ...(confirm ? { confirm: true } : {}) };
+      const amount = (v) => v.mode === "paired"
+        ? `${v.pairs} ${plural(v.pairs, "пара", "пары", "пар")} (${v.dialogues} ${plural(v.dialogues, "диалог", "диалога", "диалогов")})`
+        : `${v.episodes} ${plural(v.episodes, "эпизод", "эпизода", "эпизодов")}`;
       return this.guard(api.post("/api/run", body).then((r) => {
         if (r.needs_confirm) {
-          if (window.confirm(`Объём ${r.episodes} эпизодов выше порога ${r.guard}. Запустить?`)) return this.run(true);
+          if (window.confirm(`Объём ${amount(r)} выше порога ${r.guard}. Запустить?`)) return this.run(true);
           return null;
         }
-        this.volumeText = `Запущено: ${r.episodes} ${plural(r.episodes, "эпизод", "эпизода", "эпизодов")}.`;
+        this.volumeText = `Запущено: ${amount(r)}.`;
         return this.poll();
       }));
     },

@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import Any
 
 import httpx
 
 Messages = list[dict[str, str]]
 Complete = Callable[[Messages], str]
+LIVE_REASONING_OFF = {"reasoning": {"enabled": False}}
 
 
 class Recorder:
@@ -70,9 +71,10 @@ class ChatModel:
         base_url: str | None = None,
         model: str | None = None,
         api_key: str | None = None,
+        extra_body: Mapping[str, Any] | None = None,
     ):
         self.recorder = recorder
-        self._complete = complete or _openai_complete(base_url or "", model, api_key)
+        self._complete = complete or _openai_complete(base_url or "", model, api_key, extra_body)
 
     def reply(self, role: str, messages: Messages) -> str:
         response = self._complete(messages)
@@ -81,15 +83,18 @@ class ChatModel:
 
 
 def _openai_complete(
-    base_url: str, model: str | None = None, api_key: str | None = None
+    base_url: str,
+    model: str | None = None,
+    api_key: str | None = None,
+    extra_body: Mapping[str, Any] | None = None,
 ) -> Complete:
-    """OpenAI-совместимый вызов: тело с полем model + Bearer-ключ (прокси AITunnel и т.п.)."""
+    """OpenAI-совместимый вызов: model + messages + доп. поля (например reasoning off)."""
     headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
 
     def complete(messages: Messages) -> str:
         r = httpx.post(
             base_url.rstrip("/") + "/chat/completions",
-            json={"model": model or "unknown", "messages": messages},
+            json={**dict(extra_body or {}), "model": model or "unknown", "messages": messages},
             headers=headers,
             timeout=600.0,
         )

@@ -71,7 +71,9 @@ def check_lock(config_name: str, config: Mapping[str, Any], directory: Path) -> 
     except FileNotFoundError:
         problems.append(f"файл конфигурации {file_name!r} отсутствует, но записан в lock")
         return problems
-    digest = hashlib.sha256(data).hexdigest()
+    # Lock-хеши посчитаны по LF; нормализуем CRLF, иначе Windows-checkout
+    # (core.autocrlf=true) ложно ломает все 27 конфигов (#195).
+    digest = hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
     if digest != entry.get("sha256"):
         problems.append(
             f"файл {file_name!r} расходится с {LOCK_NAME} (SHA-256): "

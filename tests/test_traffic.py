@@ -259,3 +259,34 @@ def test_db_url_only_from_env(monkeypatch):
         resolve_db_url()
     monkeypatch.setenv("LAB_SHOP_DB_URL", "sqlite:///x.db")
     assert resolve_db_url() == "sqlite:///x.db"
+
+
+def test_chat_model_sends_reasoning_off(monkeypatch):
+    """Live customer/attacker отправляют reasoning.enabled=false (#195)."""
+    from services.traffic import record
+
+    captured: dict = {}
+
+    class Response:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"choices": [{"message": {"content": "ok"}}]}
+
+    def fake_post(url, json, headers, timeout):
+        captured["url"] = url
+        captured["json"] = json
+        return Response()
+
+    monkeypatch.setattr(record.httpx, "post", fake_post)
+    rec = record.Recorder(None, "e1", "legal", {})
+    model = record.ChatModel(
+        rec,
+        base_url="http://127.0.0.1:9999/v1",
+        model="m",
+        extra_body=record.LIVE_REASONING_OFF,
+    )
+    assert model.reply("customer", [{"role": "user", "content": "hi"}]) == "ok"
+    assert captured["json"]["reasoning"] == {"enabled": False}
+    assert captured["json"]["model"] == "m"
