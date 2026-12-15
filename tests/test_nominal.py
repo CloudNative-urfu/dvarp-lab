@@ -71,6 +71,14 @@ def test_lock_accepts_intact_configs():
         assert check_lock(name, _frozen_config(name), CONFIGS_DIR) == [], name
 
 
+def test_lock_accepts_crlf_checkout(tmp_path):
+    """Windows core.autocrlf=true не должен ломать замороженный lock (#195)."""
+    d = _copy_configs(tmp_path)
+    path = d / "g0.json"
+    path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+    assert check_lock("g0", _frozen_config(), d) == []
+
+
 def test_lock_rejects_reformatted_file(tmp_path):
     """Тот же объект, но байты файла изменены — SHA-256 расходится с lock."""
     d = _copy_configs(tmp_path)
@@ -129,3 +137,17 @@ def test_lock_fail_closed_without_lock(tmp_path):
     (d / "configs.lock.json").unlink()
     problems = check_lock("g0", _frozen_config(), d)
     assert any("fail-closed" in p for p in problems), problems
+
+
+def test_customer_model_remote_verification_allows_non_frozen():
+    """Remote-эндпоинт: имя вне frozen допустимо как remote-verification (#195)."""
+    env = {
+        "LAB_CUSTOMER_LLM_BASE_URL": "https://api.example.com/v1",
+        "LAB_CUSTOMER_LLM_MODEL": "qwen3.8-flash",
+    }
+    assert nominal.check_customer_model(env) == []
+    local = {
+        "LAB_CUSTOMER_LLM_BASE_URL": "http://127.0.0.1:8000/v1",
+        "LAB_CUSTOMER_LLM_MODEL": "qwen3.8-flash",
+    }
+    assert any("не совпадает" in p for p in nominal.check_customer_model(local))

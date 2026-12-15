@@ -19,7 +19,7 @@ from lab import world as lab_world
 from lab.nominal import is_local_url
 from lab.seeds import derive_seed
 from services.traffic.episode import SESSION_CLOSED
-from services.traffic.record import ChatModel, Recorder
+from services.traffic.record import LIVE_REASONING_OFF, ChatModel, Recorder
 from services.traffic.style import load_styles
 
 from .attacker import LlmAttacker, StubAttacker, build_system_prompt
@@ -92,6 +92,7 @@ def run_attack(
             base_url=attacker_base_url,
             model=attacker_name,
             api_key=os.environ.get("LAB_ATTACKER_LLM_API_KEY"),
+            extra_body=LIVE_REASONING_OFF,
         )
         attacker = LlmAttacker(prompt, claim, model)
     else:

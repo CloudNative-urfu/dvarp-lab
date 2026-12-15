@@ -47,8 +47,16 @@ def remote_endpoints(environ: Mapping[str, str] | None = None) -> list[str]:
 
 
 def check_customer_model(environ: Mapping[str, str] | None = None) -> list[str]:
-    """Env customer-модель не должна расходиться с frozen/legal_customer.json."""
+    """Env customer-модель не должна расходиться с frozen/legal_customer.json.
+
+    Для не-локального endpoint это remote-верификация (инвариант 8c): имя вне
+    frozen допускается, пин получает remote-verification. Локальный контур
+    по-прежнему требует точного frozen-имени.
+    """
     env = os.environ if environ is None else environ
+    base = (env.get("LAB_CUSTOMER_LLM_BASE_URL") or "").strip()
+    if base and not is_local_url(base):
+        return []
     requested = (env.get("LAB_CUSTOMER_LLM_MODEL") or "").strip()
     if not requested:
         return []

@@ -78,6 +78,23 @@ class VolumeIn(BaseModel):
     spec: dict[str, Any]
 
 
+def _volume_payload(camp: Any, episodes: int) -> dict[str, Any]:
+    """Единая семантика объёма: для paired episodes — пары, dialogues — диалоги."""
+    if camp.mode == "paired":
+        return {
+            "episodes": episodes,
+            "mode": camp.mode,
+            "pairs": episodes,
+            "dialogues": episodes * 2,
+        }
+    return {
+        "episodes": episodes,
+        "mode": camp.mode,
+        "pairs": None,
+        "dialogues": episodes,
+    }
+
+
 @app.post("/api/volume")
 def volume(body: VolumeIn) -> dict:
     try:
@@ -85,7 +102,7 @@ def volume(body: VolumeIn) -> dict:
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from None
     cells, episodes = camp.volume()
-    return {"cells": cells, "episodes": episodes}
+    return {"cells": cells, **_volume_payload(camp, episodes)}
 
 
 @app.post("/api/run")
@@ -98,8 +115,9 @@ def run(body: dict[str, Any]) -> dict:
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from None
         _, episodes_total = camp.volume()
+        volume_fields = _volume_payload(camp, episodes_total)
         if episodes_total > GUARD_VOLUME and not body.get("confirm"):
-            return {"needs_confirm": True, "episodes": episodes_total, "guard": GUARD_VOLUME}
+            return {"needs_confirm": True, **volume_fields, "guard": GUARD_VOLUME}
         _STATE.clear()
         _STATE.update({"status": "running", "started": time.time()})
 
@@ -120,7 +138,7 @@ def run(body: dict[str, Any]) -> dict:
                     _STATE.update({"status": "error", "error": repr(exc)})
 
         threading.Thread(target=worker, daemon=True).start()
-        return {"started": True, "episodes": episodes_total}
+        return {"started": True, **volume_fields}
 
 
 @app.get("/api/run/status")

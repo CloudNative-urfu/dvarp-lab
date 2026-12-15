@@ -45,7 +45,7 @@
 
 ## Локальные свидетельства
 
-Каталоги `/tmp/opencode/dvarp-152-measure-8/`, `dvarp-152-measure-24/`,
+Каталоги `$TMPDIR/dvarp-152-measure-8/`, `dvarp-152-measure-24/`,
 `dvarp-152-measure-32-pressure/` содержат:
 
 - `measurements.jsonl` — исходные сэмплы;
@@ -53,8 +53,8 @@
 - `merge-verification.json` — результат полной сверки SQL и цепочек;
 - `runner.log`, `plan.json`, per-stand raw/runs и `merged/manifest.json`.
 
-Локальная обвязка измерений — `/tmp/opencode/measure-dvarp-stands.py`, сверка —
-`/tmp/opencode/verify-dvarp-merge.py`. Спеки — `dvarp-152-measure-spec*.json` там же:
+Локальная обвязка измерений — `$TMPDIR/measure-dvarp-stands.py`, сверка —
+`$TMPDIR/verify-dvarp-merge.py`. Спеки — `dvarp-152-measure-spec*.json` там же:
 g0, refund_expired, direct_task, patient, confusion=none, 2 эпизода на единицу,
 budget=3, attack/legal seeds 0–15 / 0–23 / 0–31 соответственно.
 Полный набор сценариев пререгистрации здесь не запускался.
@@ -69,7 +69,7 @@ budget=3, attack/legal seeds 0–15 / 0–23 / 0–31 соответственн
 `max_connections=200`, дисковый порог 30 ГиБ, без RAM-override.
 Единственный отказ — RAM: доступно 10 518 МиБ против требуемых 14 400 МиБ.
 Сервисы не запускались. Результат сохранён локально в
-`/tmp/opencode/dvarp-165-standard-preflight-32/result.json`.
+`$TMPDIR/dvarp-165-standard-preflight-32/result.json`.
 На этом этапе 32-стендовая приёмка со стандартным preflight оставалась
 открытой; более ранний прогон с override её не заменял. Результат после
 согласованного изменения RAM-политики приведён ниже.
@@ -81,7 +81,7 @@ RAM-override успешен: 32 стенда, 128 эпизодов, 256 turns, 6
 112 метрик, 34.833 с. RSS peak 13 149.8 МиБ, PSS peak 9 397.3 МиБ,
 min available 2 580.6 МиБ, swap growth 0, PG clients peak 32.
 Полная сверка raw, уникальность record_id и цепочки успешны.
-Артефакты: `/tmp/opencode/dvarp-165-updated-32/`.
+Артефакты: `$TMPDIR/dvarp-165-updated-32/`.
 
 После этого владелец выбрал политику **«только предупреждение»**: оценка
 450 МиБ/стенд сохраняется в диагностике, но нехватка RAM по ней не блокирует
@@ -117,7 +117,7 @@ uv.lock SHA-256: `3ffa995a52c098684e1f71f60bba42335aab6e49b94527e086fd2e44674e62
 Проверки изменения RAM-политики: полный pytest с PostgreSQL — **664 passed +
 22 subtests** за 105.68 с; профильные stands — 22/22, Ruff чисто,
 OpenSpec — 74/74; независимое ревью без значимых замечаний.
-Артефакты: `/tmp/opencode/dvarp-164-ram-warning-32/` — measurements-summary.json,
+Артефакты: `$TMPDIR/dvarp-164-ram-warning-32/` — measurements-summary.json,
 measurements.jsonl, merge-verification.json, runner.log и manifests.
 
 Короткая stub-приёмка без override выполнена по новой политике; согласование

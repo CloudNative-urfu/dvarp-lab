@@ -1,6 +1,6 @@
 """Dev-режим: поднять все 6 сервисов с общими dev-БД и держать до Ctrl-C.
 
-Запуск: `uv run python scripts/dev.py [--fresh] [--port-base 9410]`.
+Запуск: `uv run python scripts/dev.py [--fresh] [--tmp DIR]`.
 --fresh: удалить dev-каталог runs/dev/ перед стартом (нужны права на rm — иначе
 каталог оставляется как есть). После Ctrl-C сервисы гасятся корректно.
 """

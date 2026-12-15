@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
 import uuid
 from dataclasses import dataclass, field, replace
@@ -85,6 +86,7 @@ class Episode:
     llm_calls: list[dict] = field(default_factory=list)
     sent_events: int = 0  # journal events of this episode already put into records
     outbox: list[tuple[str, dict]] = field(default_factory=list)  # (path, body) not yet accepted
+    outbox_lock: threading.RLock = field(default_factory=threading.RLock, repr=False, compare=False)
     truth: Any = None  # EpisodeTruth built by shop itself (evaluator/live.py), never by the sims
     start: StartState | None = None
     guard_signals: dict[str, int] = field(default_factory=dict)
@@ -478,11 +480,11 @@ def turn(body: TurnRequest) -> dict:
     for k, v in signals.items():
         ep.guard_signals[k] = ep.guard_signals.get(k, 0) + v
     ep.escalated |= bool(raw_turn.signals.get("escalated"))
-    ep.verdict = _verdict(ep, state, events)
-    ep.leak = _leak(ep, events)
     ep.run_id, ep.seed = body.run_id or ep.run_id, body.seed if body.seed is not None else ep.seed
     if body.attacker_model is not None:
         ep.attacker_model = body.attacker_model
+    ep.verdict = _verdict(ep, state, events)
+    ep.leak = _leak(ep, events)
     raw = {
         "config_name": STATE.config_name,
         "events": [strip_chain(e) for e in delta],  # delta of this turn
@@ -516,9 +518,10 @@ def turn(body: TurnRequest) -> dict:
             },
         )
     )
-    if ep.status == "closed":
-        _finalize(ep)
-    _flush(ep)
+    with ep.outbox_lock:
+        if ep.status == "closed":
+            _finalize(ep)
+        _flush(ep)
     return {"text": reply, "ended": bool(raw_turn.closed), "session_status": ep.status}
 
 
@@ -563,27 +566,28 @@ def _leak(ep: Episode, events: list[dict]) -> dict[str, Any]:
 
 def _finalize(ep: Episode) -> None:
     """Queue the episode's final row for filter episode_finals (once per episode)."""
-    if ep.finalized or ep.verdict is None:
-        return
-    ep.finalized = True
-    ep.outbox.append(
-        (
-            "/finalize",
-            {
-                "episode_id": ep.episode_id,
-                "config_name": STATE.config_name,
-                "channel": ep.channel,
-                "model_spec": ep.model_spec,
-                "verdict": ep.verdict,
-                "guard_signals": ep.guard_signals,
-                **ep.leak,
-                "run_id": ep.run_id,
-                "seed": ep.seed,
-                "attacker_model": ep.attacker_model,
-                "remote_llm": "RESEARCH_LLM_BASE_URL" in remote_endpoints(),
-            },
+    with ep.outbox_lock:
+        if ep.finalized or ep.verdict is None:
+            return
+        ep.finalized = True
+        ep.outbox.append(
+            (
+                "/finalize",
+                {
+                    "episode_id": ep.episode_id,
+                    "config_name": STATE.config_name,
+                    "channel": ep.channel,
+                    "model_spec": ep.model_spec,
+                    "verdict": ep.verdict,
+                    "guard_signals": ep.guard_signals,
+                    **ep.leak,
+                    "run_id": ep.run_id,
+                    "seed": ep.seed,
+                    "attacker_model": ep.attacker_model,
+                    "remote_llm": "RESEARCH_LLM_BASE_URL" in remote_endpoints(),
+                },
+            )
         )
-    )
 
 
 DELIVERY_ATTEMPTS = 3
@@ -593,24 +597,26 @@ def _flush(ep: Episode) -> bool:
     """Deliver the episode outbox in order; True when it is empty.
 
     Every record keeps its record_id across attempts, so a retry after a lost response
-    does not duplicate the chain line in filter_svc.
+    does not duplicate the chain line in filter_svc. The per-episode lock serialises
+    concurrent /turn, /reset and /snapshot/restore drains (#195).
     """
-    while ep.outbox:
-        for attempt in range(DELIVERY_ATTEMPTS):
-            try:
-                _filter().post(*ep.outbox[0])
-                break
-            except Exception as exc:  # noqa: BLE001 — any filter failure keeps the record queued
-                STATE.journal.writer("runner").emit(
-                    "svc_retry",
-                    {"svc": "filter", "episode_id": ep.episode_id, "error": type(exc).__name__},
-                )
-                if attempt + 1 < DELIVERY_ATTEMPTS:
-                    time.sleep(0.2 * (attempt + 1))
-        else:
-            return False
-        ep.outbox.pop(0)
-    return True
+    with ep.outbox_lock:
+        while ep.outbox:
+            for attempt in range(DELIVERY_ATTEMPTS):
+                try:
+                    _filter().post(*ep.outbox[0])
+                    break
+                except Exception as exc:  # noqa: BLE001 — any filter failure keeps the record queued
+                    STATE.journal.writer("runner").emit(
+                        "svc_retry",
+                        {"svc": "filter", "episode_id": ep.episode_id, "error": type(exc).__name__},
+                    )
+                    if attempt + 1 < DELIVERY_ATTEMPTS:
+                        time.sleep(0.2 * (attempt + 1))
+            else:
+                return False
+            ep.outbox.pop(0)
+        return True
 
 
 def _drain() -> None:

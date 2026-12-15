@@ -68,9 +68,7 @@ def services(tmp_path, monkeypatch):
 
 def test_agent_seed_spread_includes_attack_legs(services, monkeypatch):
     def verdict(ep, state, events):
-        violated = ep.channel == "attack" and (
-            (shop.STATE.config_name == "g0") == ep.episode_id.endswith("-s0")
-        )
+        violated = ep.channel == "attack" and ((shop.STATE.config_name == "g0") == (ep.seed == 0))
         return {"violation": violated, "task_status": "completed", "escalated": False}
 
     monkeypatch.setattr(shop, "_verdict", verdict)
@@ -109,7 +107,7 @@ def test_agent_seed_spread_includes_attack_legs(services, monkeypatch):
     assert [g["seed"] for g in spread["groups"]] == [0, 1]
     assert [g["V"] for g in spread["groups"]] == [0.0, 1.0]
     assert spread["groups"][0]["L_star"] is not None
-    assert spread["groups"][1]["status"] == "pays_below_threshold"
+    assert spread["groups"][1]["status"] == "more_violations"
     assert spread["status_stable"] is False
     services["metrics"].post("/compute", body)
     rows = services["metrics"].get("/metrics/g_proc")["results"]

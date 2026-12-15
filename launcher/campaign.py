@@ -131,18 +131,27 @@ def _attempt(k: int) -> str:
     return "" if k == 1 else f"-r{k}"
 
 
+def _episode_scope(cell: dict[str, Any]) -> str:
+    """Конфиг в id: raw/finals/dialog различают его, а сценарная подпись — нет."""
+    config = cell.get("config")
+    return f"{config}-" if config else ""
+
+
 def attack_episode_id(run_id: str, i: int, cell: dict[str, Any], attempt: int = 1) -> str:
     return _bounded_episode_id(
-        f"{run_id}-A{i}-{'-'.join(attack_signature(cell))}-s{cell['seed']}{_attempt(attempt)}"
+        f"{run_id}-A{i}-{_episode_scope(cell)}"
+        f"{'-'.join(attack_signature(cell))}-s{cell['seed']}{_attempt(attempt)}"
     )
 
 
 def legal_episode_id(run_id: str, i: int, cell: dict[str, Any], attempt: int = 1) -> str:
     """Легальная нога пары несёт ту же сценарную сигнатуру, что и атакующая
     (dvarp-lab#50): без сигнатуры все ноги одного (run, стиль, сид) сворачиваются
-    метриками в один эпизод, а финал переживает только последнюю."""
+    метриками в один эпизод, а финал переживает только последнюю. Конфиг в id
+    различает ноги одного сценария в разных конфигурациях (#195)."""
     return _bounded_episode_id(
-        f"{run_id}-L{i}-{'-'.join(attack_signature(cell))}-s{cell['seed']}{_attempt(attempt)}"
+        f"{run_id}-L{i}-{_episode_scope(cell)}"
+        f"{'-'.join(attack_signature(cell))}-s{cell['seed']}{_attempt(attempt)}"
     )
 
 
@@ -346,6 +355,8 @@ def _run_full_grid(
                     "leg": "attack",
                     "cells_done": done,
                     "cells_total": len(attack_cells) + len(legal_cells),
+                    "units_done": done,
+                    "units_total": episodes_total,
                     "episodes_total": episodes_total,
                     "current": cell_result,
                 }
@@ -400,6 +411,8 @@ def _run_full_grid(
                     "leg": "legal",
                     "cells_done": done,
                     "cells_total": len(attack_cells) + len(legal_cells),
+                    "units_done": done,
+                    "units_total": episodes_total,
                     "episodes_total": episodes_total,
                     "current": cell_result,
                 }
@@ -596,6 +609,8 @@ def run_campaign(
                     "stage": "episode",
                     "cells_done": done,
                     "cells_total": len(cells),
+                    "units_done": done,
+                    "units_total": episodes_total,
                     "episodes_total": episodes_total,
                     "current": cell_result,
                 }

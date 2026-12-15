@@ -177,7 +177,9 @@ def test_attack_id_picks_up_new_axes():
 
     cell = {"config": "g0", "style": "patient", "tactic": "t", "goal": "refund", "seed": 3}
     cell |= {"agent_model": "m", "attacker_model": None}
-    assert attack_episode_id("r", 1, cell) == "r-A1-patient-t-refund-s3"
+    assert attack_episode_id("r", 1, cell) == "r-A1-g0-patient-t-refund-s3"
+    other = {**cell, "config": "g_layered"}
+    assert attack_episode_id("r", 1, cell) != attack_episode_id("r", 1, other)
 
 
 def test_full_grid_runs_attack_and_legal_as_separate_legs(tmp_path, monkeypatch):

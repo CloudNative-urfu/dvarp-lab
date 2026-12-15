@@ -141,7 +141,7 @@ def test_volume_endpoint(client):
             }
         },
     ).json()
-    assert r == {"cells": 2, "episodes": 4}
+    assert r == {"cells": 2, "episodes": 4, "mode": "paired", "pairs": 4, "dialogues": 8}
 
 
 def test_run_lifecycle_with_fake_campaign(client, monkeypatch):
@@ -181,7 +181,13 @@ def test_run_lifecycle_with_fake_campaign(client, monkeypatch):
             "budget": 3,
         },
     )
-    assert r.json() == {"started": True, "episodes": 1}
+    assert r.json() == {
+        "started": True,
+        "episodes": 1,
+        "mode": "paired",
+        "pairs": 1,
+        "dialogues": 2,
+    }
     for _ in range(50):
         s = client.get("/api/run/status").json()
         if s.get("status") in ("done", "error"):
