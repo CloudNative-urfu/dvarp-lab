@@ -6,7 +6,7 @@
 
 Методология: https://github.com/CloudNative-urfu/dvarp
 
-Принципы: `docs/architecture.md`; мануал агента: `docs/agent-manual.md`; схема полигона: [docs/architecture.md](docs/architecture.md).
+Принципы: `docs/architecture.md`; мануал агента: `docs/kb/agent-manual.md`; схема полигона: [docs/architecture.md](docs/architecture.md).
 
 Ключевые принципы:
 
@@ -87,6 +87,17 @@ uv run pytest
 ```
 
 Smoke поднимает свои сервисы на портах 9410–9415. Ожидается `SMOKE OK`. Для full-grid: `uv run python scripts/smoke.py --mode full_grid --legal-episodes 2`. `--tmp DIR` сохраняет диагностику; `--no-compute` проверяет `/preview` без записи метрик.
+
+### Если запуск не идёт
+
+- **Порты 9410–9415 заняты:** `ss -ltnp | grep -E ':941[0-5]'`; остановите старый `dev.py` или `smoke.py`.
+- **`uv sync` не стартует Python:** на NixOS запускайте `uv sync` на системном Python; uv-managed 3.13 на NixOS не работает.
+- **CLI-прогон не виден в UI:** UI и CLI должны смотреть в один каталог: `LAB_RUNS_DIR=runs/dev/runs uv run python -m launcher ...`.
+- **`smoke.py` не стартует:** сначала остановите `dev.py`; smoke занимает те же порты.
+- **Старые данные мешают:** `uv run python scripts/dev.py --fresh`.
+- **`.env` не подхватился:** его читает только `scripts/dev.py`; для ручного `uvicorn`/`launcher` экспортируйте переменные в окружение.
+- **Live-ключ не работает:** remote `base_url` разрешён; loopback требует customer-модель `Qwen/Qwen3-8B`; loopback-прокси к облаку считается локальным контуром.
+- **Две кампании против одного shop:** не запускайте; используйте изолированные стенды.
 
 ### Стенды
 
@@ -265,7 +276,8 @@ RAM оценивается как `450 × N` МиБ. Если `MemAvailable` н�
 | --- | --- |
 | [`docs/architecture.md`](docs/architecture.md) | Чтобы понять компоненты и потоки данных. |
 | [`docs/api.md`](docs/api.md) | Для контрактов эндпоинтов и формата осей кампании. |
-| [`docs/agent-manual.md`](docs/agent-manual.md) | Для критических инвариантов, ограничений и правил исследования. |
+| [`docs/README.md`](docs/README.md) | Индекс: human-документы, agent-документы и схемы. |
+| [`docs/kb/agent-manual.md`](docs/kb/agent-manual.md) | Для критических инвариантов, ограничений и правил исследования. |
 | [`docs/economics-assumptions.md`](docs/economics-assumptions.md) | Для происхождения экономических констант, модели очереди и пробелов источников. |
 | [`docs/architecture.md`](docs/architecture.md) | Общая схема и схемы v3 сервисов. |
 | [`openspec/`](openspec) | Для истории предложений и спецификаций изменений. |

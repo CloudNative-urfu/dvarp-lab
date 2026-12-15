@@ -1,7 +1,7 @@
 # 004. Закрытие high-остатка аудита канона
 
 - **Дата:** 2026-12-08
-- **Источник:** issue dvarp-lab#141, аудит `docs/canon-drift-audit.md`
+- **Источник:** issue dvarp-lab#141, аудит `docs/kb/canon-drift-audit.md`
 - **Статус:** accepted — канон ревизован PR https://github.com/CloudNative-urfu/dvarp/pull/75
 
 ## Что сделано в dvarp-lab
@@ -34,5 +34,5 @@
 ## Влияние
 
 - dvarp: `docs/guardrails_requirements.md`, `docs/kb/guardrails-research-design.md`, `docs/guardrails-as-a-vector-of-attack.md`, `docs/paper/draft.md`;
-- dvarp-lab: `docs/canon-drift-audit.md` — high-остаток отмечен закрытым;
+- dvarp-lab: `docs/kb/canon-drift-audit.md` — high-остаток отмечен закрытым;
 - lab-код, `frozen/` и прогоны не менялись.

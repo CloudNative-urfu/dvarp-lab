@@ -205,7 +205,7 @@ def _chain_defects() -> list[str]:
     быть; если raw DB уже непустая, отсутствие/пустота chain — дефект. Финалы
     `episode_finals` сверяются с последними final-записями цепочки: подмена SQL-финала
     или удаление его chain-записи отклоняет расчёт. Ограничение: обрезка хвоста
-    цепочки без внешнего пина не обнаруживается (docs/agent-manual.md).
+    цепочки без внешнего пина не обнаруживается (docs/kb/agent-manual.md).
     """
     merged = (os.environ.get("LAB_RAW_CHAINS") or "").strip()
     if merged:

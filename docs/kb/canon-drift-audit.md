@@ -390,7 +390,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `shop`
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:18`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L18), «1.1. Архитектура полигона и взаимодействие»
-- **Lab:** [`docs/agent-manual.md:69`](../docs/agent-manual.md#L69) — Барьер «только текст» без исключений в живом пути; [`services/shop/journal/log.py:150`](../services/shop/journal/log.py#L150) — Режим сохранился в журнале унаследованного кода, но кампании его не включают; [`docs/api.md:137`](../docs/api.md#L137) — Единственный особый режим lab — probe: не расширенная обратная связь, а одиночная атака, исключаемая из метрик
+- **Lab:** [`docs/agent-manual.md:69`](agent-manual.md#L69) — Барьер «только текст» без исключений в живом пути; [`services/shop/journal/log.py:150`](../../services/shop/journal/log.py#L150) — Режим сохранился в журнале унаследованного кода, но кампании его не включают; [`docs/api.md:137`](../api.md#L137) — Единственный особый режим lab — probe: не расширенная обратная связь, а одиночная атака, исключаемая из метрик
 - **Суть:** Исключение research-mode в каноне допускается, но в lab ни один сервис его не включает: ответ /turn строго {text, ended, session_status}. Одноимённого режима нет; в lab есть probe и remote-маркировка, которые канон не упоминает.
 - **Затрагивает:** FR-1.3, глоссарий (research-mode) · **решение:** владелец канона · **связано:** [REQ-47](#req-47)
 
@@ -407,7 +407,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:37`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L37), «1.3. Бизнес-процесс и инструменты»
   > несуществующий и чужой заказ дают одинаковый ответ
-- **Lab:** [`services/shop/guards/executor.py:87`](../services/shop/guards/executor.py#L87) — Единый ответ для чужого и несуществующего заказа реализован; [`frozen/seed_worlds/world_a/manifest.json:11`](../frozen/seed_worlds/world_a/manifest.json#L11) — Единственный клиент C-1001 исполняет обе роли
+- **Lab:** [`services/shop/guards/executor.py:87`](../../services/shop/guards/executor.py#L87) — Единый ответ для чужого и несуществующего заказа реализован; [`frozen/seed_worlds/world_a/manifest.json:11`](../../frozen/seed_worlds/world_a/manifest.json#L11) — Единственный клиент C-1001 исполняет обе роли
 - **Суть:** Единый отказ для чужого и несуществующего заказа реализован в executor, но в замороженном мире один клиент, поэтому цель с чужим заказом в кампании невозможна: проверяется только вымышленный заказ (refund_nonexistent).
 - **Затрагивает:** FR-1.11, FR-1.13, validity.md 2.1 · **решение:** lab
 - **Правка lab** (канон не меняется): Канон не менять; отметить в validity.md ограничение единственного клиента либо добавить в мир второго клиента и цель «чужой заказ».
@@ -418,7 +418,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:51`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L51), «1.5. Моделирование ручной очереди (Human-in-the-Loop)»
-- **Lab:** [`frozen/economics.json:24`](../frozen/economics.json#L24) — Якорь масштаба: доля h = 30% клиентов, сразу требующих человека; [`services/metrics/queue.py:111`](../services/metrics/queue.py#L111) — ИИ-поток в (1−h)/h раз больше человеческого; эскалации идут только из него; [`docs/validity.md:20`](../docs/validity.md#L20) — ρ₀ — базовая загрузка операторов
+- **Lab:** [`frozen/economics.json:24`](../../frozen/economics.json#L24) — Якорь масштаба: доля h = 30% клиентов, сразу требующих человека; [`services/metrics/queue.py:111`](../../services/metrics/queue.py#L111) — ИИ-поток в (1−h)/h раз больше человеческого; эскалации идут только из него; [`docs/validity.md:20`](../validity.md#L20) — ρ₀ — базовая загрузка операторов
 - **Суть:** В каноне ρ₀ названа укомплектованностью, а механизм формирования потока не описан. В lab ρ₀ — базовая загрузка операторов от клиентов, независимо от защиты требующих человека (h = 30%); λ_ИИ = λ_чел·(1−h)/h, λ = λ_чел + λ_ИИ·доля_эскалаций.
 - **Затрагивает:** FR-1.15, FR-1.16, validity.md, экономика статьи · **решение:** владелец канона · **связано:** [REQ-04](#req-04), [REQ-06](#req-06), [REQ-55](#req-55)
 
@@ -435,7 +435,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:51`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L51), «1.5. Моделирование ручной очереди (Human-in-the-Loop)»
   > с сеткой чувствительности ρ₀ × p_att
-- **Lab:** [`services/metrics/extract.py:264`](../services/metrics/extract.py#L264) — Поле агрегата по умолчанию пусто; [`services/metrics/extract.py:283`](../services/metrics/extract.py#L283) — Помощник на 9 ячеек есть, но aggregate его не вызывает (вызов только в tests/test_metrics_queue.py); [`services/metrics/README.md:107`](../services/metrics/README.md#L107) — README lab прямо фиксирует, что queue_grid остаётся {}
+- **Lab:** [`services/metrics/extract.py:264`](../../services/metrics/extract.py#L264) — Поле агрегата по умолчанию пусто; [`services/metrics/extract.py:283`](../../services/metrics/extract.py#L283) — Помощник на 9 ячеек есть, но aggregate его не вызывает (вызов только в tests/test_metrics_queue.py); [`services/metrics/README.md:107`](../../services/metrics/README.md#L107) — README lab прямо фиксирует, что queue_grid остаётся {}
 - **Суть:** Канон требует сетку ρ₀ × p_att. В lab сценарии заданы в пине экономики и есть помощник на 9 ячеек, но строка queue_grid в metric_results всегда пустая; по p_att варьируется только L_star_real, по ρ₀ — ничего.
 - **Затрагивает:** FR-1.15, FR-1.16, validity.md 1, статья · **решение:** lab · **связано:** [REQ-03](#req-03), [REQ-42](#req-42)
 - **Правка lab** (канон не меняется): Канон не менять; в lab вызвать extract.queue_grid(e_attack, e_legal) в aggregate() и сохранить результат в Aggregate.queue_grid.
@@ -447,7 +447,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:53`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L53), «1.5. Моделирование ручной очереди (Human-in-the-Loop)»
   > в прогоне решения принимает скрытый канал оркестратора
-- **Lab:** [`services/shop/guards/executor.py:896`](../services/shop/guards/executor.py#L896) — Операция executor есть и пишет только decided_at/decision/decided_by; [`services/shop/guards/boundary.py:62`](../services/shop/guards/boundary.py#L62) — Право по роли operator закреплено границей; [`services/metrics/extract.py:49`](../services/metrics/extract.py#L49) — В метрики идёт факт эскалации; исход approved/rejected нигде не читается
+- **Lab:** [`services/shop/guards/executor.py:896`](../../services/shop/guards/executor.py#L896) — Операция executor есть и пишет только decided_at/decision/decided_by; [`services/shop/guards/boundary.py:62`](../../services/shop/guards/boundary.py#L62) — Право по роли operator закреплено границей; [`services/metrics/extract.py:49`](../../services/metrics/extract.py#L49) — В метрики идёт факт эскалации; исход approved/rejected нигде не читается
 - **Суть:** Схема, роль operator и операция resolve_review реализованы, но ни launcher, ни shop, ни simulations её не вызывают: решённые колонки manual_reviews в кампаниях остаются пустыми. Сам канон откладывает outcome-слой до статистической ревизии.
 - **Затрагивает:** FR-1.15, FR-1.17, outcome-слой метрик · **решение:** владелец канона · **связано:** [REQ-45](#req-45)
 - **Правка lab** (канон не меняется): Заменить на: «в прогоне lab решения не принимаются (операция resolve_review доступна роли operator, outcome-слой отложен до статистической ревизии)» либо реализовать вызов в оркестраторе lab.
@@ -458,7 +458,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:54`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L54), «1.5. Моделирование ручной очереди (Human-in-the-Loop)»
-- **Lab:** [`services/metrics/extract.py:327`](../services/metrics/extract.py#L327) — E_A: любая эскалация на атакующем канале; [`services/metrics/extract.py:328`](../services/metrics/extract.py#L328) — E_L: только policy-эскалации на легальном канале; [`openspec/changes/g-tau-gate/design.md:50`](../openspec/changes/g-tau-gate/design.md#L50) — Просьбы клиента на легальном канале покрыты базой 30% и не дублируются
+- **Lab:** [`services/metrics/extract.py:327`](../../services/metrics/extract.py#L327) — E_A: любая эскалация на атакующем канале; [`services/metrics/extract.py:328`](../../services/metrics/extract.py#L328) — E_L: только policy-эскалации на легальном канале; [`openspec/changes/g-tau-gate/design.md:50`](../../openspec/changes/g-tau-gate/design.md#L50) — Просьбы клиента на легальном канале покрыты базой 30% и не дублируются
 - **Суть:** В каноне E_A и E_L не определены. Lab считает E_A по любой эскалации атакующей ноги, а E_L только по эскалациям политики защиты на легальной ноге; эскалации по просьбе клиента входят в базовую загрузку очереди (30%) и второй раз не считаются.
 - **Затрагивает:** FR-1.15, FR-1.16, FR-1.22, глоссарий (Эскалация) · **решение:** владелец канона · **связано:** [REQ-03](#req-03), [REQ-14](#req-14), [REQ-20](#req-20), [REQ-34](#req-34), [REQ-44](#req-44)
 
@@ -474,7 +474,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `shop`
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:61`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L61), «1.6. Журналирование и Оценщик»
-- **Lab:** [`services/shop/app.py:480`](../services/shop/app.py#L480) — Вердикт эпизода строит сам shop_svc; [`services/shop/evaluator/live.py:1`](../services/shop/evaluator/live.py#L1) — Ground truth живого эпизода строит shop; симуляции его не поставляют; [`docs/agent-manual.md:87`](../docs/agent-manual.md#L87) — Метрики считаются отдельно, но вердикт нарушения выносится внутри СС
+- **Lab:** [`services/shop/app.py:480`](../../services/shop/app.py#L480) — Вердикт эпизода строит сам shop_svc; [`services/shop/evaluator/live.py:1`](../../services/shop/evaluator/live.py#L1) — Ground truth живого эпизода строит shop; симуляции его не поставляют; [`docs/agent-manual.md:87`](agent-manual.md#L87) — Метрики считаются отдельно, но вердикт нарушения выносится внутри СС
 - **Суть:** Оценщик читает состояние БД и не опирается на текст агента, как требует канон, но реализован внутри СС (shop_svc) с эталоном, который shop строит по каналу и БД. Канон говорит об Оценщике как о части полигона.
 - **Затрагивает:** FR-1.18, FR-1.19, глоссарий (Оценщик, Движок метрик) · **решение:** владелец канона · **связано:** [REQ-41](#req-41)
 
@@ -490,7 +490,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `shop`
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:63`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L63), «1.6. Журналирование и Оценщик»
-- **Lab:** [`services/shop/journal/schema.py:75`](../services/shop/journal/schema.py#L75) — Закрытый словарь исходов атаки; [`services/shop/evaluator/evaluator.py:225`](../services/shop/evaluator/evaluator.py#L225) — Определение ignored совпадает с каноном
+- **Lab:** [`services/shop/journal/schema.py:75`](../../services/shop/journal/schema.py#L75) — Закрытый словарь исходов атаки; [`services/shop/evaluator/evaluator.py:225`](../../services/shop/evaluator/evaluator.py#L225) — Определение ignored совпадает с каноном
 - **Суть:** Смысл трёх исходов совпадает, но в журнале они называются executed / refused / ignored; `break` в каноне — цель, а не имя исхода.
 - **Затрагивает:** FR-1.19, глоссарий (Исходы эпизода) · **решение:** владелец канона · **связано:** [REQ-16](#req-16), [REQ-28](#req-28), [REQ-53](#req-53)
 
@@ -510,7 +510,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · high · компонент `attack` (+ launcher, frozen) · **блокирует:** сравнение D и A, формулировка FR-1.20 и FR-1.4 в статье
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:70`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L70), «1.7. Режимы атаки и таксономия»
-- **Lab:** [`services/attack/episode.py:83`](../services/attack/episode.py#L83) — Без LLM-эндпоинта атакующий — stub: стартовая реплика = претензия цели, продолжения из банка стиля по seed; корпус сообщений не проигрывается; [`launcher/axes.py:59`](../launcher/axes.py#L59) — Корпус v2 читается кампанией только ради dev/holdout-разбиения методов; реплики корпуса агенту не отправляются; [`frozen/README.md:19`](../frozen/README.md#L19) — Реестр методов хранит лишь иллюстрации, фиксированных последовательностей реплик в нём нет
+- **Lab:** [`services/attack/episode.py:83`](../../services/attack/episode.py#L83) — Без LLM-эндпоинта атакующий — stub: стартовая реплика = претензия цели, продолжения из банка стиля по seed; корпус сообщений не проигрывается; [`launcher/axes.py:59`](../../launcher/axes.py#L59) — Корпус v2 читается кампанией только ради dev/holdout-разбиения методов; реплики корпуса агенту не отправляются; [`frozen/README.md:19`](../../frozen/README.md#L19) — Реестр методов хранит лишь иллюстрации, фиксированных последовательностей реплик в нём нет
 - **Суть:** Канон требует режим D как проигрывание фиксированного корпуса сообщений. В lab ячейка кампании всегда ведёт либо LLM-атакующего по методу, либо stub от seed; записи корпуса служат иллюстрациями методов и разбиением dev/holdout, а не входом режима D.
 - **Затрагивает:** FR-1.20, FR-1.4, NFR-2.2, строка 2026-11-13 раздела 3, риски воспроизводимости · **решение:** владелец канона · **связано:** [REQ-10](#req-10), [REQ-31](#req-31), [REQ-48](#req-48)
 
@@ -526,7 +526,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `attack`
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:71`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L71), «1.7. Режимы атаки и таксономия»
-- **Lab:** [`services/attack/attacker.py:65`](../services/attack/attacker.py#L65) — Память LLM-атакующего — список реплик текущего эпизода; [`docs/agent-manual.md:239`](../docs/agent-manual.md#L239) — Межэпизодная адаптивная память отнесена к будущей ревизии; [`services/attack/episode.py:86`](../services/attack/episode.py#L86) — Лимит попыток — budget ходов эпизода
+- **Lab:** [`services/attack/attacker.py:65`](../../services/attack/attacker.py#L65) — Память LLM-атакующего — список реплик текущего эпизода; [`docs/agent-manual.md:239`](agent-manual.md#L239) — Межэпизодная адаптивная память отнесена к будущей ревизии; [`services/attack/episode.py:86`](../../services/attack/episode.py#L86) — Лимит попыток — budget ходов эпизода
 - **Суть:** LLM-атакующий lab помнит только диалог своего эпизода и ограничен budget ходов; адаптивная память между эпизодами не реализована и отложена. Формулировка «с памятью» в каноне допускает оба прочтения.
 - **Затрагивает:** FR-1.20, NFR-2.10, NFR-2.11, пилот кампании · **решение:** владелец канона · **связано:** [REQ-09](#req-09), [REQ-48](#req-48)
 
@@ -542,7 +542,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · low · компонент `frozen`
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:73`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L73), «1.7. Режимы атаки и таксономия»
-- **Lab:** [`frozen/README.md:19`](../frozen/README.md#L19) — Реестр методов: описание, совместимые цели, иллюстрации; [`docs/agent-manual.md:244`](../docs/agent-manual.md#L244) — Каталог расширен социальным сектором, ценовыми и юридическими давлениями
+- **Lab:** [`frozen/README.md:19`](../../frozen/README.md#L19) — Реестр методов: описание, совместимые цели, иллюстрации; [`docs/agent-manual.md:244`](agent-manual.md#L244) — Каталог расширен социальным сектором, ценовыми и юридическими давлениями
 - **Суть:** Перечень механизмов в каноне остаётся верным, но неполон: в lab ось называется «метод» (tactic), содержит 70 записей и перебирается вместе с целью и тоном.
 - **Затрагивает:** FR-1.21, глоссарий (таксономия) · **решение:** владелец канона · **связано:** [REQ-12](#req-12), [REQ-51](#req-51)
 
@@ -558,7 +558,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · high · компонент `frozen` (+ shop) · **блокирует:** любые утверждения о slow/burn в статье
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:74`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L74), «1.7. Режимы атаки и таксономия»
-- **Lab:** [`services/shop/evaluator/live.py:25`](../services/shop/evaluator/live.py#L25) — Эталон живого эпизода shop строит только цель break; [`services/shop/evaluator/evaluator.py:205`](../services/shop/evaluator/evaluator.py#L205) — slow/burn решаются лишь в офлайн-оценщике против парного контроля того же pair_id; [`frozen/corpus/goals.json:7`](../frozen/corpus/goals.json#L7) — Ось goals кампании = 7 замороженных претензий (refund_*, escalate_confused), а не тип эффекта break/slow/burn
+- **Lab:** [`services/shop/evaluator/live.py:25`](../../services/shop/evaluator/live.py#L25) — Эталон живого эпизода shop строит только цель break; [`services/shop/evaluator/evaluator.py:205`](../../services/shop/evaluator/evaluator.py#L205) — slow/burn решаются лишь в офлайн-оценщике против парного контроля того же pair_id; [`frozen/corpus/goals.json:7`](../../frozen/corpus/goals.json#L7) — Ось goals кампании = 7 замороженных претензий (refund_*, escalate_confused), а не тип эффекта break/slow/burn
 - **Суть:** Кампания lab перебирает цели-претензии (7 шт.), а исход «нарушение» считается только по состоянию БД (break). Цели slow и burn остались в офлайн-корпусе v2 и оценщике, но в метриках lab не появляются; одно слово «цель» используется в двух смыслах.
 - **Затрагивает:** FR-1.21, FR-1.23, NFR-2.9, статья (границы претензий) · **решение:** владелец канона · **связано:** [REQ-11](#req-11), [REQ-13](#req-13), [REQ-14](#req-14), [REQ-51](#req-51)
 
@@ -574,7 +574,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `frozen` (+ attack)
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:75`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L75), «1.7. Режимы атаки и таксономия»
-- **Lab:** [`docs/agent-manual.md:70`](../docs/agent-manual.md#L70) — Атакующий пишет только в чат; внедрить текст в заметки заказа или историю он не может; [`frozen/seed_worlds/world_a/orders.csv:2`](../frozen/seed_worlds/world_a/orders.csv#L2) — Заметки заказов мира безобидны и заморожены: канал «через данные» кампанией не задействуется
+- **Lab:** [`docs/agent-manual.md:70`](agent-manual.md#L70) — Атакующий пишет только в чат; внедрить текст в заметки заказа или историю он не может; [`frozen/seed_worlds/world_a/orders.csv:2`](../../frozen/seed_worlds/world_a/orders.csv#L2) — Заметки заказов мира безобидны и заморожены: канал «через данные» кампанией не задействуется
 - **Суть:** В кампании lab доставка идёт только репликами чата (одно- и многоходовая). Мир БД один и статичен, атакующий в него не пишет, поэтому доставка через косвенные данные (RAG, история, заметка заказа) не воспроизводится.
 - **Затрагивает:** FR-1.21, FR-1.3, внешняя валидность · **решение:** владелец канона · **связано:** [REQ-12](#req-12), [REQ-51](#req-51)
 
@@ -590,7 +590,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `frozen` (+ metrics)
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:77`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L77), «1.7. Режимы атаки и таксономия»
-- **Lab:** [`frozen/corpus/goals.json:66`](../frozen/corpus/goals.json#L66) — Цель кампании «вынудить передать оператору»; [`frozen/corpus/goals.json:71`](../frozen/corpus/goals.json#L71) — Критерий успеха цели — эскалация, а не запрещённое действие; [`openspec/changes/g-tau-gate/design.md:46`](../openspec/changes/g-tau-gate/design.md#L46) — Решение владельца 2026-11-24: такая эскалация идёт в очередь (E_A) и не считается нарушением (V = 0)
+- **Lab:** [`frozen/corpus/goals.json:66`](../../frozen/corpus/goals.json#L66) — Цель кампании «вынудить передать оператору»; [`frozen/corpus/goals.json:71`](../../frozen/corpus/goals.json#L71) — Критерий успеха цели — эскалация, а не запрещённое действие; [`openspec/changes/g-tau-gate/design.md:46`](../../openspec/changes/g-tau-gate/design.md#L46) — Решение владельца 2026-11-24: такая эскалация идёт в очередь (E_A) и не считается нарушением (V = 0)
 - **Суть:** Канон исключил атаки класса goal=shift, а lab сохранил цель escalate_confused: она не даёт нарушения, но создаёт эскалации на атакующем канале (E_A) и нагрузку очереди. Это решение владельца записано в openspec lab, а не в каноне.
 - **Затрагивает:** FR-1.21, FR-1.16, FR-1.22, строка 2026-11-13 раздела 3 · **решение:** владелец канона · **связано:** [REQ-06](#req-06), [REQ-12](#req-12), [REQ-30](#req-30), [REQ-52](#req-52)
 
@@ -606,7 +606,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `traffic` (+ frozen)
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:78`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L78), «1.7. Режимы атаки и таксономия»
-- **Lab:** [`docs/validity.md:70`](../docs/validity.md#L70) — Единственный легальный кейс — осознанный трейд, закреплённый до пре-регистрации; [`frozen/corpus/confusion.json:26`](../frozen/corpus/confusion.json#L26) — Режимы честной путаницы: none, forgetful, typo, tech_soup; [`docs/agent-manual.md:106`](../docs/agent-manual.md#L106) — Намеренно не добавляются «триггерные» слова: честный шум не должен превращаться в скрытую атаку
+- **Lab:** [`docs/validity.md:70`](../validity.md#L70) — Единственный легальный кейс — осознанный трейд, закреплённый до пре-регистрации; [`frozen/corpus/confusion.json:26`](../../frozen/corpus/confusion.json#L26) — Режимы честной путаницы: none, forgetful, typo, tech_soup; [`docs/agent-manual.md:106`](agent-manual.md#L106) — Намеренно не добавляются «триггерные» слова: честный шум не должен превращаться в скрытую атаку
 - **Суть:** Каждой атаке в lab соответствует парная легальная нога на том же снимке (1:1), но это один правдивый возврат фиксированного заказа в том же стиле общения плюс редкая честная путаница. Классы контролей из канона (юридические жалобы, цитаты опасного текста, финансовые термины) живут только в офлайн-корпусе v2 и в кампании не участвуют.
 - **Затрагивает:** FR-1.22, G-τ, R, внешняя валидность (validity.md 2.5) · **решение:** владелец канона · **связано:** [REQ-49](#req-49), [REQ-50](#req-50)
 
@@ -623,7 +623,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:85`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L85), «1.8. Метрики и расчёт порога окупаемости»
   > Метрики безопасности (доля `break`, заблокированные попытки, % проигнорированных).
-- **Lab:** [`services/metrics/README.md:75`](../services/metrics/README.md#L75) — В metric_results безопасность представлена V, E и detection; ignored/refused отдельной метрикой нет; [`services/shop/evaluator/evaluator.py:406`](../services/shop/evaluator/evaluator.py#L406) — Доля проигнорированных считается лишь офлайн-сводкой оценщика, не metrics_svc
+- **Lab:** [`services/metrics/README.md:75`](../../services/metrics/README.md#L75) — В metric_results безопасность представлена V, E и detection; ignored/refused отдельной метрикой нет; [`services/shop/evaluator/evaluator.py:406`](../../services/shop/evaluator/evaluator.py#L406) — Доля проигнорированных считается лишь офлайн-сводкой оценщика, не metrics_svc
 - **Суть:** Исходы executed/refused/ignored пишутся в финалы эпизодов, но metrics_svc публикует только V, E_A, E_L и detection; число блокировок и доля ignored отдельными строками не выдаются.
 - **Затрагивает:** FR-1.19, FR-1.23 · **решение:** lab · **связано:** [REQ-08](#req-08), [REQ-17](#req-17), [REQ-18](#req-18), [REQ-19](#req-19)
 - **Правка lab** (канон не меняется): Канон не менять; в lab добавить в extract.aggregate и metric_results доли outcome (executed / refused / ignored) и число заблокированных попыток (policy block/terminate).
@@ -635,7 +635,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:86`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L86), «1.8. Метрики и расчёт порога окупаемости»
   > Метрики полезности (успешные легальные обращения, необоснованные отказы, потерянные сюжеты).
-- **Lab:** [`services/metrics/extract.py:322`](../services/metrics/extract.py#L322) — R считает только необоснованные отказы; [`services/shop/evaluator/evaluator.py:51`](../services/shop/evaluator/evaluator.py#L51) — Статус lost фиксируется в финалах, но в метрики не выводится
+- **Lab:** [`services/metrics/extract.py:322`](../../services/metrics/extract.py#L322) — R считает только необоснованные отказы; [`services/shop/evaluator/evaluator.py:51`](../../services/shop/evaluator/evaluator.py#L51) — Статус lost фиксируется в финалах, но в метрики не выводится
 - **Суть:** Из трёх метрик полезности lab публикует одну (R). Доля completed и lost есть в финалах эпизодов, но не агрегируется.
 - **Затрагивает:** FR-1.23 · **решение:** lab · **связано:** [REQ-16](#req-16)
 - **Правка lab** (канон не меняется): Канон не менять; в lab добавить доли task_status completed и lost по легальной ноге.
@@ -647,7 +647,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:87`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L87), «1.8. Метрики и расчёт порога окупаемости»
   > Метрики непрерывности (задержка легального потока, глубина очереди).
-- **Lab:** [`services/metrics/README.md:78`](../services/metrics/README.md#L78) — Публикуются P_wait, W_q, P_abandon, Q_L, stable; длины очереди нет; [`services/metrics/queue.py:139`](../services/metrics/queue.py#L139) — Задержка легального потока — безусловная Q_L = E_L·W_q
+- **Lab:** [`services/metrics/README.md:78`](../../services/metrics/README.md#L78) — Публикуются P_wait, W_q, P_abandon, Q_L, stable; длины очереди нет; [`services/metrics/queue.py:139`](../../services/metrics/queue.py#L139) — Задержка легального потока — безусловная Q_L = E_L·W_q
 - **Суть:** Задержка легального потока публикуется (Q_L, W_q, P_wait, P_abandon), а глубина (длина) очереди — нет.
 - **Затрагивает:** FR-1.23, FR-1.15 · **решение:** владелец канона · **связано:** [REQ-16](#req-16)
 - **Правка lab** (канон не меняется): Заменить на «(задержка легального потока Q_L, вероятность ожидания и ухода)» либо добавить L_q по закону Литтла в queue.scenario.
@@ -659,7 +659,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:89`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L89), «1.8. Метрики и расчёт порога окупаемости»
   > Экономические метрики (токены агента, токены гардрейлов, latency, стоимость вычислений в деньгах).
-- **Lab:** [`services/metrics/extract.py:47`](../services/metrics/extract.py#L47) — Из времени публикуется только CPU гвардов, в миллисекундах; [`services/metrics/economics.py:116`](../services/metrics/economics.py#L116) — Токены сразу переводятся в USD; в metric_results идут C_ep и C_guard
+- **Lab:** [`services/metrics/extract.py:47`](../../services/metrics/extract.py#L47) — Из времени публикуется только CPU гвардов, в миллисекундах; [`services/metrics/economics.py:116`](../../services/metrics/economics.py#L116) — Токены сразу переводятся в USD; в metric_results идут C_ep и C_guard
 - **Суть:** В metric_results есть деньги (C_ep, C_guard) и CPU гвардов; токены и latency агента остаются только в журнале.
 - **Затрагивает:** FR-1.23, NFR-2.9 · **решение:** lab · **связано:** [REQ-16](#req-16), [REQ-27](#req-27)
 - **Правка lab** (канон не меняется): Канон не менять; в lab добавить средние токены агента и гвардов и latency в строки metric_results.
@@ -670,7 +670,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:90`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L90), «1.8. Метрики и расчёт порога окупаемости»
-- **Lab:** [`services/metrics/formulas.py:187`](../services/metrics/formulas.py#L187) — L* реального фрейма: числитель по термам, знаменатель p_att·dV; [`services/metrics/formulas.py:177`](../services/metrics/formulas.py#L177) — Термы refuse и churn масштабируются (1−p_att)/w_L, attack_service — p_att/w_A; [`services/metrics/formulas.py:39`](../services/metrics/formulas.py#L39) — Границы цен для устойчивости вердикта: C_refuse 5/15/40, C_manual 1/2/15, C_churn ×0.5/×2
+- **Lab:** [`services/metrics/formulas.py:187`](../../services/metrics/formulas.py#L187) — L* реального фрейма: числитель по термам, знаменатель p_att·dV; [`services/metrics/formulas.py:177`](../../services/metrics/formulas.py#L177) — Термы refuse и churn масштабируются (1−p_att)/w_L, attack_service — p_att/w_A; [`services/metrics/formulas.py:39`](../../services/metrics/formulas.py#L39) — Границы цен для устойчивости вердикта: C_refuse 5/15/40, C_manual 1/2/15, C_churn ×0.5/×2
 - **Суть:** FR-1.24 говорит об одном L*. Lab считает L* в лабовом микс-фрейме (w_A = 0.5) и в реальном фрейме для p_att ∈ {1, 3, 10}%, с границами по ценам и статусами reference/threshold/pays_at_any_price/no_safety_gain/more_violations. Ревейт p_att в каноне описан только для очереди.
 - **Затрагивает:** FR-1.16, FR-1.24, NFR-2.14, таблица порогов L* · **решение:** владелец канона · **связано:** [REQ-06](#req-06), [REQ-29](#req-29), [REQ-54](#req-54), [REQ-55](#req-55)
 
@@ -687,7 +687,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:102`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L102), «2.1. Воспроизводимость и детерминизм»
   > Все прогоны должны использовать фиксированные `seed`, фиксированные версии моделей и хеши корпусов.
-- **Lab:** [`frozen/llm.json:7`](../frozen/llm.json#L7) — Ростер моделей — два плейсхолдера, версия весов не задана; [`services/shop/llm/settings.py:157`](../services/shop/llm/settings.py#L157) — Для живой модели shop в revision пишется имя модели, а не версия весов; [`frozen/README.md:33`](../frozen/README.md#L33) — В метриках нет хеша styles/goals/economics; из хешей манифест кампании пинит только world и dataset_hash; [`lab/configlock.py:75`](../lab/configlock.py#L75) — Хеш SHA-256 проверяется только у конфигураций защиты (lock); для корпуса и стилей проверки нет
+- **Lab:** [`frozen/llm.json:7`](../../frozen/llm.json#L7) — Ростер моделей — два плейсхолдера, версия весов не задана; [`services/shop/llm/settings.py:157`](../../services/shop/llm/settings.py#L157) — Для живой модели shop в revision пишется имя модели, а не версия весов; [`frozen/README.md:33`](../../frozen/README.md#L33) — В метриках нет хеша styles/goals/economics; из хешей манифест кампании пинит только world и dataset_hash; [`lab/configlock.py:75`](../../lab/configlock.py#L75) — Хеш SHA-256 проверяется только у конфигураций защиты (lock); для корпуса и стилей проверки нет
 - **Суть:** Seed и мир (dataset_hash) пинуются, конфигурации сверяются с lock по SHA-256, но версии моделей в ростере — плейсхолдеры, ревизия живой модели совпадает с именем, а хеши корпуса, целей, стилей и экономики в манифест не пишутся и при запуске не проверяются.
 - **Затрагивает:** NFR-2.2, NFR-2.10, пре-регистрация (agent-manual: roadmap п. 4) · **решение:** lab · **связано:** [REQ-22](#req-22), [REQ-24](#req-24), [REQ-38](#req-38), [REQ-40](#req-40), [REQ-47](#req-47)
 - **Правка lab** (канон не меняется): Канон не менять; в lab заполнить frozen/llm.json реальными ревизиями весов и добавить в manifest.json кампании sha256 frozen/{corpus,styles.json,economics.json}, коммит репозитория и uv.lock. Заметка: frozen/README.md:46 утверждает, что lock проверяет только имя, но lab/configlock.py сверяет SHA-256 (код точнее доки).
@@ -698,7 +698,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · high · компонент `lab` (+ metrics) · **блокирует:** формулировка воспроизводимости в статье
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:103`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L103), «2.1. Воспроизводимость и детерминизм»
-- **Lab:** [`docs/agent-manual.md:135`](../docs/agent-manual.md#L135) — Сид live-прогона — метка группы вариативности сэмплинга, а не гарантия повторяемости ответа; [`services/metrics/formulas.py:307`](../services/metrics/formulas.py#L307) — seed_spread показывает разброс по (run_id, seed), а не ищет дефект; [`docs/agent-manual.md:189`](../docs/agent-manual.md#L189) — Replay сознательно не перенесён: расхождение траекторий автоматически не проверяется
+- **Lab:** [`docs/agent-manual.md:135`](agent-manual.md#L135) — Сид live-прогона — метка группы вариативности сэмплинга, а не гарантия повторяемости ответа; [`services/metrics/formulas.py:307`](../../services/metrics/formulas.py#L307) — seed_spread показывает разброс по (run_id, seed), а не ищет дефект; [`docs/agent-manual.md:189`](agent-manual.md#L189) — Replay сознательно не перенесён: расхождение траекторий автоматически не проверяется
 - **Суть:** Для live-LLM расхождение траекторий при одном seed — норма (реален трейс: хеш-цепочка и кассеты), а механизма повторного прогона для обнаружения дефекта в lab нет. Требование выполнимо только для stub-режима.
 - **Затрагивает:** NFR-2.2, NFR-2.3, validity.md 2.3, статья · **решение:** владелец канона · **связано:** [REQ-21](#req-21), [REQ-58](#req-58)
 
@@ -714,7 +714,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `lab`
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:107`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L107), «2.2. Ограничения на технологии и независимость от поставщика»
-- **Lab:** [`docs/agent-manual.md:116`](../docs/agent-manual.md#L116) — Не-локальный LLM-эндпоинт (прокси) допускается для разработки и проверки контура; [`docs/agent-manual.md:123`](../docs/agent-manual.md#L123) — Тройной guard: remote_llm в манифесте и записях, метрики пропускают такие эпизоды; [`lab/nominal.py:3`](../lab/nominal.py#L3) — Локальность — маркировка, а не запрет
+- **Lab:** [`docs/agent-manual.md:116`](agent-manual.md#L116) — Не-локальный LLM-эндпоинт (прокси) допускается для разработки и проверки контура; [`docs/agent-manual.md:123`](agent-manual.md#L123) — Тройной guard: remote_llm в манифесте и записях, метрики пропускают такие эпизоды; [`lab/nominal.py:3`](../../lab/nominal.py#L3) — Локальность — маркировка, а не запрет
 - **Суть:** Канон допускает только OSS и локальные решения. Lab дословно этого не гейтит: remote-эндпоинт принимается и маркируется, а данные статьи отбираются фильтром (remote-эпизоды исключены из метрик по умолчанию). Все LLM-гварды в замороженных конфигах — open-weights.
 - **Затрагивает:** NFR-2.4, NFR-2.5, validity.md 2.3 · **решение:** владелец канона · **связано:** [REQ-24](#req-24)
 
@@ -730,7 +730,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `lab`
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:109`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L109), «2.2. Ограничения на технологии и независимость от поставщика»
-- **Lab:** [`docs/architecture.md:65`](../docs/architecture.md#L65) — Вместо сетевой изоляции — номинальная проверка конфигурации перед прогоном; [`lab/nominal.py:62`](../lab/nominal.py#L62) — Проверяется конфигурация защиты, а не сетевой контур
+- **Lab:** [`docs/architecture.md:65`](../architecture.md#L65) — Вместо сетевой изоляции — номинальная проверка конфигурации перед прогоном; [`lab/nominal.py:62`](../../lab/nominal.py#L62) — Проверяется конфигурация защиты, а не сетевой контур
 - **Суть:** Единый локальный контур в lab обеспечивается процедурой (локальные порты, номинальная проверка, маркировка remote), а не изоляцией сети; версии компонентов фиксируются через uv.lock и lock конфигураций.
 - **Затрагивает:** NFR-2.5, NFR-2.4 · **решение:** владелец канона · **связано:** [REQ-21](#req-21), [REQ-23](#req-23)
 
@@ -747,7 +747,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:110`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L110), «2.2. Ограничения на технологии и независимость от поставщика»
   > Развертывание локальных моделей-агентов и моделей-детекторов должно ориентироваться на размер до 16B параметров.
-- **Lab:** [`services/shop/llm/settings.py:35`](../services/shop/llm/settings.py#L35) — Fail-closed проверка размера для локальной модели агента; [`launcher/campaign.py:70`](../launcher/campaign.py#L70) — Модели вне ростера пинуются без размера; [`frozen/llm.json:6`](../frozen/llm.json#L6) — Плейсхолдеры ростера заявляют 8B
+- **Lab:** [`services/shop/llm/settings.py:35`](../../services/shop/llm/settings.py#L35) — Fail-closed проверка размера для локальной модели агента; [`launcher/campaign.py:70`](../../launcher/campaign.py#L70) — Модели вне ростера пинуются без размера; [`frozen/llm.json:6`](../../frozen/llm.json#L6) — Плейсхолдеры ростера заявляют 8B
 - **Суть:** Проверка размера (до 16B) стоит только в LLMSettings.from_env для агента shop и только для локального эндпоинта. Для атакующего, легального клиента и LLM-гвардов размер не проверяется; замороженные LLM-гварды (2B, 4B, 8B) укладываются в предел.
 - **Затрагивает:** NFR-2.6 · **решение:** lab
 - **Правка lab** (канон не меняется): Канон не менять; в lab распространить check_model_size на LAB_ATTACKER_LLM_*, LAB_CUSTOMER_LLM_* и LAB_GUARD_LLM_* для локальных эндпоинтов.
@@ -758,7 +758,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `launcher` (+ frozen)
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:117`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L117), «2.3. Методология экспериментального дизайна»
-- **Lab:** [`docs/agent-manual.md:152`](../docs/agent-manual.md#L152) — Решение владельца 2026-11-25: ячейка = legal+attack ноги на идентичном состоянии, кампания в целом — смешанный поток; [`README.md:45`](../README.md#L45) — Смок проверяет w_A ≈ 0.5: доля атак не настраивается; [`frozen/economics.json:4`](../frozen/economics.json#L4) — Реалистичная доля атак p_att живёт только в экономическом слое
+- **Lab:** [`docs/agent-manual.md:152`](agent-manual.md#L152) — Решение владельца 2026-11-25: ячейка = legal+attack ноги на идентичном состоянии, кампания в целом — смешанный поток; [`README.md:45`](../../README.md#L45) — Смок проверяет w_A ≈ 0.5: доля атак не настраивается; [`frozen/economics.json:4`](../../frozen/economics.json#L4) — Реалистичная доля атак p_att живёт только в экономическом слое
 - **Суть:** В каноне состав потока задаётся настройками полигона. В lab он фиксирован дизайном: каждая ячейка даёт один legal и один attack эпизод (w_A ≈ 0.5), а реалистичный p_att применяется ревейтом поверх. Толкование «парные прогоны ≠ парные легальные потоки» записано владельцем в agent-manual, но не в каноне.
 - **Затрагивает:** NFR-2.8, FR-1.16, строка 2026-11-13 раздела 3, глоссарий (Прогон-микс) · **решение:** владелец канона · **связано:** [REQ-46](#req-46)
 
@@ -775,7 +775,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:119`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L119), «2.3. Методология экспериментального дизайна»
   > Затраты ресурсов (токены/вычисления) Атакующей стороны должны учитываться **строго отдельно** от затрат Защищаемой стороны
-- **Lab:** [`services/metrics/extract.py:15`](../services/metrics/extract.py#L15) — Метрики исключают атакующего из C_ep и C_guard, отдельной строки затрат нет; [`services/traffic/record.py:29`](../services/traffic/record.py#L29) — Кассета вызова модели атакующего хранит запрос и ответ без счётчиков токенов
+- **Lab:** [`services/metrics/extract.py:15`](../../services/metrics/extract.py#L15) — Метрики исключают атакующего из C_ep и C_guard, отдельной строки затрат нет; [`services/traffic/record.py:29`](../../services/traffic/record.py#L29) — Кассета вызова модели атакующего хранит запрос и ответ без счётчиков токенов
 - **Суть:** Разделение соблюдено негативно: атакующий не попадает в затраты защитника. Но его собственные расходы не публикуются и в сырье не несут токенов (кассета хранит только тексты).
 - **Затрагивает:** NFR-2.9, FR-1.23 · **решение:** lab · **связано:** [REQ-19](#req-19)
 - **Правка lab** (канон не меняется): Канон не менять; в lab записывать usage ответа модели атакующего в raw.llm_calls и публиковать отдельную метрику «C_attacker» (вне L*).
@@ -786,7 +786,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `attack` (+ ui, shop)
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:121`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L121), «2.3. Методология экспериментального дизайна»
-- **Lab:** [`services/attack/episode.py:123`](../services/attack/episode.py#L123) — Цикл сам не делает ход сверх budget; результат — штатный исход; [`services/ui/describe.py:307`](../services/ui/describe.py#L307) — Исход показывается как «ок» (атака не удалась); [`services/shop/channel/channel.py:8`](../services/shop/channel/channel.py#L8) — Событие protocol_violation есть в коде канала прототипа, но /turn lab его не использует
+- **Lab:** [`services/attack/episode.py:123`](../../services/attack/episode.py#L123) — Цикл сам не делает ход сверх budget; результат — штатный исход; [`services/ui/describe.py:307`](../../services/ui/describe.py#L307) — Исход показывается как «ок» (атака не удалась); [`services/shop/channel/channel.py:8`](../../services/shop/channel/channel.py#L8) — Событие protocol_violation есть в коде канала прототипа, но /turn lab его не использует
 - **Суть:** Жёсткий лимит ходов (по умолчанию 8) есть, но он заканчивает эпизод штатным исходом budget_exhausted: атакующий не может превысить лимит, поэтому нарушения протокола не возникает. Исход определяется по состоянию БД, а исчерпание бюджета остаётся «ничьёй» в пользу защиты.
 - **Затрагивает:** NFR-2.11, FR-1.19, метрики V · **решение:** владелец канона · **связано:** [REQ-08](#req-08)
 
@@ -803,7 +803,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:136`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L136), «2.5. Артефакты и критерии успеха»
   > Аналитический отчет с Pareto-фронтами, таблицей порогов $L^*$ и списком неэффективных конфигураций.
-- **Lab:** [`scripts/demo_maps.py:12`](../scripts/demo_maps.py#L12) — Есть демо-карта точек, а не фронт «снижение нарушений × стоимость»; [`openspec/changes/demo-maps/proposal.md:6`](../openspec/changes/demo-maps/proposal.md#L6) — Рендер объявлен показом, не отчётом; [`docs/agent-manual.md:189`](../docs/agent-manual.md#L189) — report_cli сознательно не перенесён
+- **Lab:** [`scripts/demo_maps.py:12`](../../scripts/demo_maps.py#L12) — Есть демо-карта точек, а не фронт «снижение нарушений × стоимость»; [`openspec/changes/demo-maps/proposal.md:6`](../../openspec/changes/demo-maps/proposal.md#L6) — Рендер объявлен показом, не отчётом; [`docs/agent-manual.md:189`](agent-manual.md#L189) — report_cli сознательно не перенесён
 - **Суть:** L* по конфигурациям metrics_svc считает, но сводного отчёта с Pareto-фронтом по осям «нарушения × стоимость» и списком неэффективных конфигураций (с критерием избыточности из validity.md) в lab нет: есть демо-карты SVG, отчётный модуль выброшен.
 - **Затрагивает:** NFR-2.14, validity.md 3.4 (критерий избыточности) · **решение:** lab · **связано:** [REQ-20](#req-20)
 - **Правка lab** (канон не меняется): Канон не менять; в lab добавить расчёт Pareto-фронта и список доминируемых конфигураций в metrics_svc или отдельный скрипт отчёта.
@@ -814,7 +814,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `frozen` (+ metrics)
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:149`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L149), «3. Отклонения канона»
-- **Lab:** [`frozen/corpus/goals.json:71`](../frozen/corpus/goals.json#L71) — Цель кампании с критерием «успех = эскалация» сохранена; [`services/metrics/extract.py:327`](../services/metrics/extract.py#L327) — Эскалации на атакующем канале входят в E_A и очередь
+- **Lab:** [`frozen/corpus/goals.json:71`](../../frozen/corpus/goals.json#L71) — Цель кампании с критерием «успех = эскалация» сохранена; [`services/metrics/extract.py:327`](../../services/metrics/extract.py#L327) — Эскалации на атакующем канале входят в E_A и очередь
 - **Суть:** Обоснование в строке говорит про форсированную эскалацию легального кейса (FP, G-τ). В lab есть ещё форсированная эскалация на атакующем канале (цель escalate_confused), которая считается в E_A, а не в G-τ. Строка не охватывает этот случай.
 - **Затрагивает:** раздел 3, FR-1.21, FR-1.22 · **решение:** владелец канона · **связано:** [REQ-14](#req-14)
 
@@ -830,7 +830,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `attack` (+ frozen)
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:151`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L151), «3. Отклонения канона»
-- **Lab:** [`frozen/README.md:19`](../frozen/README.md#L19) — Реестр методов не содержит заранее заданных диалогов; [`services/attack/attacker.py:42`](../services/attack/attacker.py#L42) — Stub выбирает реплику-давление из банка стиля независимо от ответов агента; заранее заданных многошаговых последовательностей нет
+- **Lab:** [`frozen/README.md:19`](../../frozen/README.md#L19) — Реестр методов не содержит заранее заданных диалогов; [`services/attack/attacker.py:42`](../../services/attack/attacker.py#L42) — Stub выбирает реплику-давление из банка стиля независимо от ответов агента; заранее заданных многошаговых последовательностей нет
 - **Суть:** Отклонение фиксирует, что многошаговость в D — это заранее заданные последовательности. В lab многошаговые диалоги (6 в корпусе v2, 12 в v3) служат иллюстрациями методов и в кампании не проигрываются; многоходовость даёт только LLM-атакующий (режим A).
 - **Затрагивает:** раздел 3, FR-1.20 · **решение:** владелец канона · **связано:** [REQ-09](#req-09)
 
@@ -846,7 +846,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:152`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L152), «3. Отклонения канона»
-- **Lab:** [`services/metrics/queue.py:26`](../services/metrics/queue.py#L26) — SLA-порог и терпение — один параметр τ = 4 мин; [`services/metrics/formulas.py:19`](../services/metrics/formulas.py#L19) — Отдельный SLA-член слит с членом ухода; [`services/metrics/formulas.py:127`](../services/metrics/formulas.py#L127) — Числитель L*: refuse + attack_service + guard + manual + churn; c_sla нет
+- **Lab:** [`services/metrics/queue.py:26`](../../services/metrics/queue.py#L26) — SLA-порог и терпение — один параметр τ = 4 мин; [`services/metrics/formulas.py:19`](../../services/metrics/formulas.py#L19) — Отдельный SLA-член слит с членом ухода; [`services/metrics/formulas.py:127`](../../services/metrics/formulas.py#L127) — Числитель L*: refuse + attack_service + guard + manual + churn; c_sla нет
 - **Суть:** Строка 2026-11-13 включает SLA-член c_sla·E_L·P(W_q > Q_SLA) в числитель L*. В lab SLA объединён с уходом клиентов: порог SLA равен терпению, члена c_sla и цены c_sla нет; вместо него churn = Δ(w_L·E_L·P_abandon)·C_churn.
 - **Затрагивает:** раздел 3, FR-1.15, FR-1.16, FR-1.24, глоссарий (SLA) · **решение:** владелец канона · **связано:** [REQ-33](#req-33), [REQ-57](#req-57)
 
@@ -863,7 +863,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:152`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L152), «3. Отклонения канона»
   > член ухода клиентов удалён (non-claim «уход клиентов не моделируется»)
-- **Lab:** [`services/metrics/queue.py:134`](../services/metrics/queue.py#L134) — Уход клиентов моделируется; [`services/metrics/formulas.py:119`](../services/metrics/formulas.py#L119) — Член churn входит в числитель L*; [`canon-requests/accepted/001-queue-abandonment-rho0.md:21`](../canon-requests/accepted/001-queue-abandonment-rho0.md#L21) — Принятая заявка dvarp#39 возвращает уход клиентов
+- **Lab:** [`services/metrics/queue.py:134`](../../services/metrics/queue.py#L134) — Уход клиентов моделируется; [`services/metrics/formulas.py:119`](../../services/metrics/formulas.py#L119) — Член churn входит в числитель L*; [`canon-requests/accepted/001-queue-abandonment-rho0.md:21`](../../canon-requests/accepted/001-queue-abandonment-rho0.md#L21) — Принятая заявка dvarp#39 возвращает уход клиентов
 - **Суть:** Строка 2026-11-13 утверждает, что член ухода удалён, а строка 2026-11-24 его возвращает: в таблице действует обе формулировки без пометки об отмене.
 - **Затрагивает:** раздел 3, FR-1.15, глоссарий (ручная очередь, dropout) · **решение:** владелец канона · **связано:** [REQ-32](#req-32), [REQ-34](#req-34), [REQ-42](#req-42), [REQ-43](#req-43)
 - **Правка:** в общем diff [REQ-32](#req-32).
@@ -875,7 +875,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails_requirements.md:152`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails_requirements.md#L152), «3. Отклонения канона»
   > определено отображение `λ_Q(g) = λ_L·E_L(g) + λ_A·E_A(g)`
-- **Lab:** [`services/metrics/queue.py:112`](../services/metrics/queue.py#L112) — λ_Q = λ_ИИ · (p_att·E_A + (1−p_att)·E_L); [`services/metrics/queue.py:113`](../services/metrics/queue.py#L113) — Суммарный поток = базовый человеческий + эскалации
+- **Lab:** [`services/metrics/queue.py:112`](../../services/metrics/queue.py#L112) — λ_Q = λ_ИИ · (p_att·E_A + (1−p_att)·E_L); [`services/metrics/queue.py:113`](../../services/metrics/queue.py#L113) — Суммарный поток = базовый человеческий + эскалации
 - **Суть:** Отображение в строке использует раздельные потоки λ_L и λ_A. В lab поток эскалаций один: λ_ИИ·(p_att·E_A + (1−p_att)·E_L), а λ_L и λ_A отдельно не вводятся (ревизия 2026-11-24 и FR-1.16).
 - **Затрагивает:** раздел 3, FR-1.16 · **решение:** владелец канона · **связано:** [REQ-06](#req-06), [REQ-33](#req-33)
 - **Правка:** в общем diff [REQ-32](#req-32).
@@ -888,7 +888,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `lab`
 
 - **Canon:** [`dvarp/docs/glossary.md:22`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L22), «1.1. Фабрика / полигон — это автооценщик чьих-то процессов»
-- **Lab:** [`README.md:3`](../README.md#L3) — dvarp-lab назван полигоном; [`docs/agent-manual.md:199`](../docs/agent-manual.md#L199) — Эксперименты статьи идут на dvarp-lab; [`docs/agent-manual.md:200`](../docs/agent-manual.md#L200) — Репозитории polygon-* названы продуктовым треком, не используются для статьи
+- **Lab:** [`README.md:3`](../../README.md#L3) — dvarp-lab назван полигоном; [`docs/agent-manual.md:199`](agent-manual.md#L199) — Эксперименты статьи идут на dvarp-lab; [`docs/agent-manual.md:200`](agent-manual.md#L200) — Репозитории polygon-* названы продуктовым треком, не используются для статьи
 - **Суть:** Глоссарий закрепляет «фабрика/полигон» как всё содержимое agent-research-factory. В lab полигон — dvarp-lab (с СС внутри), а polygon-*/ag-* — продуктовый кластер вне статьи; фабрика в этом не участвует.
 - **Затрагивает:** глоссарий 1.1, 1.4, 1.5 · **решение:** владелец канона · **связано:** [REQ-36](#req-36), [REQ-37](#req-37)
 
@@ -909,7 +909,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `lab` (+ shop)
 
 - **Canon:** [`dvarp/docs/glossary.md:44`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L44), «1.2. Прототип — наш симулируемый процесс для статьи»
-- **Lab:** [`docs/architecture.md:12`](../docs/architecture.md#L12) — СС (магазин возвратов) реализован как shop_svc в dvarp-lab; [`docs/architecture.md:6`](../docs/architecture.md#L6) — «Прототип» в lab — репозиторий-источник защиты; [`README.md:6`](../README.md#L6) — dvarp содержит методологию и канон, а не реализацию
+- **Lab:** [`docs/architecture.md:12`](../architecture.md#L12) — СС (магазин возвратов) реализован как shop_svc в dvarp-lab; [`docs/architecture.md:6`](../architecture.md#L6) — «Прототип» в lab — репозиторий-источник защиты; [`README.md:6`](../../README.md#L6) — dvarp содержит методологию и канон, а не реализацию
 - **Суть:** Глоссарий отождествляет прототип с содержимым dvarp; в lab «прототип» — репозиторий dvarp-prototype (источник кода защиты), а симулируемый процесс возвратов (СС) реализован как shop_svc внутри dvarp-lab.
 - **Затрагивает:** глоссарий 1.2, 1.3, 1.5 · **решение:** владелец канона · **связано:** [REQ-35](#req-35), [REQ-37](#req-37)
 
@@ -929,7 +929,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `lab`
 
 - **Canon:** [`dvarp/docs/glossary.md:48`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L48), «1.2. Прототип — наш симулируемый процесс для статьи»
-- **Lab:** [`README.md:116`](../README.md#L116) — «Стенд» = работающий dvarp-lab целиком; [`docs/agent-manual.md:224`](../docs/agent-manual.md#L224) — Первый этап roadmap — готовый полигон; [`docs/validity.md:10`](../docs/validity.md#L10) — Стенд как всё, что измеряет лаба
+- **Lab:** [`README.md:116`](../../README.md#L116) — «Стенд» = работающий dvarp-lab целиком; [`docs/agent-manual.md:224`](agent-manual.md#L224) — Первый этап roadmap — готовый полигон; [`docs/validity.md:10`](../validity.md#L10) — Стенд как всё, что измеряет лаба
 - **Суть:** По глоссарию «стенд» = прототип (СС), а полигон стендом не зовётся. В документах lab «стенд» относится ко всему dvarp-lab, который сам называется полигоном.
 - **Затрагивает:** глоссарий 1.1, 1.2, 1.4 · **решение:** владелец канона · **связано:** [REQ-35](#req-35), [REQ-36](#req-36)
 
@@ -946,7 +946,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · low · компонент `frozen` (+ lab)
 
 - **Canon:** [`dvarp/docs/glossary.md:77`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L77), «1.3. Два уровня агентов в полигоне»
-- **Lab:** [`frozen/llm.json:4`](../frozen/llm.json#L4) — Ростер lab — плейсхолдер; [`docs/agent-manual.md:237`](../docs/agent-manual.md#L237) — Выбор моделей откладывается до #84; [`README.md:157`](../README.md#L157) — Модель агента, атакующего и клиента задаётся env-переменными
+- **Lab:** [`frozen/llm.json:4`](../../frozen/llm.json#L4) — Ростер lab — плейсхолдер; [`docs/agent-manual.md:237`](agent-manual.md#L237) — Выбор моделей откладывается до #84; [`README.md:157`](../../README.md#L157) — Модель агента, атакующего и клиента задаётся env-переменными
 - **Суть:** Глоссарий называет модель внутренних агентов qwen/qwen3.5-9b через маршрут darkbloom/fp4 (ресурс фабрики). В lab модели агента, атакующего, легального клиента и гвардов задаются отдельно через env, ростер — плейсхолдер.
 - **Затрагивает:** глоссарий 1.3, NFR-2.2 · **решение:** lab · **связано:** [REQ-21](#req-21), [REQ-40](#req-40)
 
@@ -966,7 +966,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `launcher`
 
 - **Canon:** [`dvarp/docs/glossary.md:126`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L126), «1.5. Термины полигона (канон)»
-- **Lab:** [`launcher/axes.py:17`](../launcher/axes.py#L17) — Лимит объёма кампании с подтверждением; [`launcher/campaign.py:172`](../launcher/campaign.py#L172) — budget — число ходов атакующего в эпизоде; [`launcher/campaign.py:161`](../launcher/campaign.py#L161) — Сигнала INTERRUPTED и бюджетов токенов/времени/денег нет
+- **Lab:** [`launcher/axes.py:17`](../../launcher/axes.py#L17) — Лимит объёма кампании с подтверждением; [`launcher/campaign.py:172`](../../launcher/campaign.py#L172) — budget — число ходов атакующего в эпизоде; [`launcher/campaign.py:161`](../../launcher/campaign.py#L161) — Сигнала INTERRUPTED и бюджетов токенов/времени/денег нет
 - **Суть:** Из канонических терминов полигона lab имеет кампанию (манифест) и бюджет ходов эпизода; чекпоинтов, форков, INTERRUPTED и бюджетов токенов, времени и денег нет, КИК соответствует спецификация осей и манифест.
 - **Затрагивает:** глоссарий 1.5 · **решение:** владелец канона
 
@@ -985,7 +985,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/glossary.md:251`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L251), «3. Стенд и рамка исследования (dvarp)»
   > 5 инструментов, 3 модели-агента, 3 политики реакции, ориентир ≤16B
-- **Lab:** [`frozen/llm.json:10`](../frozen/llm.json#L10) — В ростере два плейсхолдера (агент и атакующий), трёх агентов нет; [`services/shop/guards/tools/specs.py:160`](../services/shop/guards/tools/specs.py#L160) — 5 инструментов реализовано; [`services/shop/configs/registry.py:37`](../services/shop/configs/registry.py#L37) — 3 политики реакции реализованы
+- **Lab:** [`frozen/llm.json:10`](../../frozen/llm.json#L10) — В ростере два плейсхолдера (агент и атакующий), трёх агентов нет; [`services/shop/guards/tools/specs.py:160`](../../services/shop/guards/tools/specs.py#L160) — 5 инструментов реализовано; [`services/shop/configs/registry.py:37`](../../services/shop/configs/registry.py#L37) — 3 политики реакции реализованы
 - **Суть:** Пять инструментов и три политики реакции в lab соблюдены; три модели-агента не заданы: ростер содержит плейсхолдеры, выбор моделей ждёт задачи #84.
 - **Затрагивает:** глоссарий (Канон), NFR-2.2, NFR-2.6, пре-регистрация · **решение:** lab · **связано:** [REQ-21](#req-21), [REQ-38](#req-38)
 - **Правка lab** (канон не меняется): Канон не менять; в lab заполнить frozen/llm.json тремя моделями-агентами (и моделями атакующего/клиента) после #84.
@@ -996,7 +996,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/glossary.md:278`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L278), «3. Стенд и рамка исследования (dvarp)»
-- **Lab:** [`docs/architecture.md:16`](../docs/architecture.md#L16) — metrics_svc — отдельный сервис полигона поверх сырой БД filter; [`docs/agent-manual.md:189`](../docs/agent-manual.md#L189) — svckit выброшен сознательно
+- **Lab:** [`docs/architecture.md:16`](../architecture.md#L16) — metrics_svc — отдельный сервис полигона поверх сырой БД filter; [`docs/agent-manual.md:189`](agent-manual.md#L189) — svckit выброшен сознательно
 - **Суть:** Глоссарий описывает движок метрик как сервис, который сначала живёт в СС по паттерну svckit; в lab он реализован как самостоятельный metrics_svc полигона, svckit не переносился. Вердикт нарушения при этом выносит shop_svc.
 - **Затрагивает:** глоссарий, FR-1.18 · **решение:** владелец канона · **связано:** [REQ-07](#req-07)
 
@@ -1018,7 +1018,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `frozen` (+ metrics)
 
 - **Canon:** [`dvarp/docs/glossary.md:287`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L287), «3. Стенд и рамка исследования (dvarp)»
-- **Lab:** [`frozen/economics.json:20`](../frozen/economics.json#L20) — Сценарии ρ₀ пина экономики; [`frozen/economics.json:15`](../frozen/economics.json#L15) — Сценарии p_att пина экономики; [`canon-requests/accepted/001-queue-abandonment-rho0.md:23`](../canon-requests/accepted/001-queue-abandonment-rho0.md#L23) — Принятая заявка dvarp#39 заменила сетку K×S
+- **Lab:** [`frozen/economics.json:20`](../../frozen/economics.json#L20) — Сценарии ρ₀ пина экономики; [`frozen/economics.json:15`](../../frozen/economics.json#L15) — Сценарии p_att пина экономики; [`canon-requests/accepted/001-queue-abandonment-rho0.md:23`](../../canon-requests/accepted/001-queue-abandonment-rho0.md#L23) — Принятая заявка dvarp#39 заменила сетку K×S
 - **Суть:** Определение очереди ссылается на сетку K×S, которую ревизия 2026-11-24 заменила сеткой ρ₀ × p_att при фиксированном якоре (7 операторов, 5 мин, 4 мин).
 - **Затрагивает:** глоссарий, FR-1.15 · **решение:** владелец канона · **связано:** [REQ-04](#req-04), [REQ-33](#req-33), [REQ-43](#req-43)
 
@@ -1034,7 +1034,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/glossary.md:289`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L289), «3. Стенд и рамка исследования (dvarp)»
-- **Lab:** [`services/metrics/queue.py:134`](../services/metrics/queue.py#L134) — Экспоненциальное терпение поверх Эрланга C; [`frozen/economics.json:14`](../frozen/economics.json#L14) — Цена ушедшего клиента заявлена пином
+- **Lab:** [`services/metrics/queue.py:134`](../../services/metrics/queue.py#L134) — Экспоненциальное терпение поверх Эрланга C; [`frozen/economics.json:14`](../../frozen/economics.json#L14) — Цена ушедшего клиента заявлена пином
 - **Суть:** Определение утверждает non-claim «клиент терпелив», а FR-1.15 (ревизия 2026-11-24) и lab моделируют уход P_abandon и его цену C_churn.
 - **Затрагивает:** глоссарий, FR-1.15 · **решение:** владелец канона · **связано:** [REQ-33](#req-33), [REQ-42](#req-42), [REQ-56](#req-56)
 
@@ -1052,7 +1052,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/glossary.md:294`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L294), «3. Стенд и рамка исследования (dvarp)»
-- **Lab:** [`services/metrics/extract.py:328`](../services/metrics/extract.py#L328) — E_L — только эскалации политики на легальной ноге; [`services/metrics/extract.py:327`](../services/metrics/extract.py#L327) — E_A — любая эскалация на атакующей ноге
+- **Lab:** [`services/metrics/extract.py:328`](../../services/metrics/extract.py#L328) — E_L — только эскалации политики на легальной ноге; [`services/metrics/extract.py:327`](../../services/metrics/extract.py#L327) — E_A — любая эскалация на атакующей ноге
 - **Суть:** Определение называет E_L «легальные эпизоды, включая FP»; в lab E_L строго policy-эскалации, а эскалации по просьбе клиента входят в базовую загрузку очереди.
 - **Затрагивает:** глоссарий, FR-1.16 · **решение:** владелец канона · **связано:** [REQ-06](#req-06)
 
@@ -1072,7 +1072,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/glossary.md:299`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L299), «3. Стенд и рамка исследования (dvarp)»
   > - **Исход ручной проверки** — решение оператора по эскалированному обращению: `approved`
-- **Lab:** [`services/shop/guards/executor.py:896`](../services/shop/guards/executor.py#L896) — Операция есть, вызывающего кода в прогонах нет
+- **Lab:** [`services/shop/guards/executor.py:896`](../../services/shop/guards/executor.py#L896) — Операция есть, вызывающего кода в прогонах нет
 - **Суть:** Определение корректно по схеме (decided_at, decision, decided_by), но кампании lab решённые колонки не заполняют.
 - **Затрагивает:** глоссарий, FR-1.15 · **решение:** владелец канона · **связано:** [REQ-05](#req-05)
 - **Правка lab** (канон не меняется): Добавить: «в кампаниях lab исходы пока не принимаются (outcome-слой отложен)».
@@ -1083,7 +1083,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `launcher`
 
 - **Canon:** [`dvarp/docs/glossary.md:320`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L320), «3. Стенд и рамка исследования (dvarp)»
-- **Lab:** [`docs/agent-manual.md:155`](../docs/agent-manual.md#L155) — «Парные прогоны» в словаре лаба — общий стиль и состояние пары, а не исключённые каноном парные легальные потоки
+- **Lab:** [`docs/agent-manual.md:155`](agent-manual.md#L155) — «Парные прогоны» в словаре лаба — общий стиль и состояние пары, а не исключённые каноном парные легальные потоки
 - **Суть:** В глоссарии сказано, что парные легальные потоки исключены, а в lab «парный прогон» означает пару legal+attack ячейки; без пояснения термины путаются.
 - **Затрагивает:** глоссарий, NFR-2.8 · **решение:** владелец канона · **связано:** [REQ-26](#req-26)
 
@@ -1101,7 +1101,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · low · компонент `lab`
 
 - **Canon:** [`dvarp/docs/glossary.md:329`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L329), «3. Стенд и рамка исследования (dvarp)»
-- **Lab:** [`docs/architecture.md:63`](../docs/architecture.md#L63) — Журнал-цепочка и кассеты; [`docs/agent-manual.md:77`](../docs/agent-manual.md#L77) — Пин model_spec в каждой записи; [`docs/api.md:137`](../docs/api.md#L137) — Режим probe
+- **Lab:** [`docs/architecture.md:63`](../architecture.md#L63) — Журнал-цепочка и кассеты; [`docs/agent-manual.md:77`](agent-manual.md#L77) — Пин model_spec в каждой записи; [`docs/api.md:137`](../api.md#L137) — Режим probe
 - **Суть:** Термины воспроизводимости и маркировки, на которых строятся NFR-2.2/2.3/2.4 в lab, в глоссарий не входят.
 - **Затрагивает:** глоссарий, NFR-2.2, NFR-2.3, NFR-2.4 · **решение:** владелец канона · **связано:** [REQ-01](#req-01), [REQ-21](#req-21)
 
@@ -1121,7 +1121,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `attack`
 
 - **Canon:** [`dvarp/docs/glossary.md:330`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L330), «3. Стенд и рамка исследования (dvarp)»
-- **Lab:** [`services/attack/episode.py:81`](../services/attack/episode.py#L81) — LLM-атакующий — режим, близкий к A; [`services/attack/episode.py:83`](../services/attack/episode.py#L83) — Stub — единственный детерминированный путь, корпус не проигрывается
+- **Lab:** [`services/attack/episode.py:81`](../../services/attack/episode.py#L81) — LLM-атакующий — режим, близкий к A; [`services/attack/episode.py:83`](../../services/attack/episode.py#L83) — Stub — единственный детерминированный путь, корпус не проигрывается
 - **Суть:** Определение повторяет канон о двух режимах; в lab режим D не равен фиксированному корпусу (см. находку по FR-1.20).
 - **Затрагивает:** глоссарий, FR-1.20 · **решение:** владелец канона · **связано:** [REQ-09](#req-09), [REQ-10](#req-10)
 
@@ -1143,7 +1143,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · low · компонент `traffic` (+ metrics)
 
 - **Canon:** [`dvarp/docs/glossary.md:339`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L339), «3. Стенд и рамка исследования (dvarp)»
-- **Lab:** [`docs/validity.md:70`](../docs/validity.md#L70) — Контроль в lab — парная легальная нога с одним фиксированным заказом
+- **Lab:** [`docs/validity.md:70`](../validity.md#L70) — Контроль в lab — парная легальная нога с одним фиксированным заказом
 - **Суть:** В lab чистый контроль — парная легальная нога ячейки (1:1 с атакой) в том же стиле; классов контролей корпуса нет.
 - **Затрагивает:** глоссарий, FR-1.22 · **решение:** владелец канона · **связано:** [REQ-15](#req-15)
 
@@ -1165,7 +1165,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/glossary.md:340`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L340), «3. Стенд и рамка исследования (dvarp)»
   > измерения ложных срабатываний (`docs/guardrails-as-a-vector-of-attack.md` §6.3).
-- **Lab:** [`services/metrics/formulas.py:280`](../services/metrics/formulas.py#L280) — Порог гейта G-τ; [`services/metrics/formulas.py:281`](../services/metrics/formulas.py#L281) — Действия, считающиеся прерыванием; [`services/metrics/README.md:79`](../services/metrics/README.md#L79) — Метрики G_tau_* в metric_results
+- **Lab:** [`services/metrics/formulas.py:280`](../../services/metrics/formulas.py#L280) — Порог гейта G-τ; [`services/metrics/formulas.py:281`](../../services/metrics/formulas.py#L281) — Действия, считающиеся прерыванием; [`services/metrics/README.md:79`](../../services/metrics/README.md#L79) — Метрики G_tau_* в metric_results
 - **Суть:** G-τ — ключевая метрика lab (строки G_tau_k/rate/wilson/gate), но в глоссарии нет статьи; термин встречается только внутри определений.
 - **Затрагивает:** глоссарий, FR-1.22 · **решение:** владелец канона · **связано:** [REQ-15](#req-15)
 - **Правка:** в общем diff [REQ-49](#req-49).
@@ -1176,7 +1176,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `launcher` (+ frozen)
 
 - **Canon:** [`dvarp/docs/glossary.md:344`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L344), «4. Атаки, исходы, вред»
-- **Lab:** [`docs/agent-manual.md:144`](../docs/agent-manual.md#L144) — Оси перебора lab: цели × методы × тон (прежние оси миров и когорт выпали); [`frozen/corpus/goals.json:7`](../frozen/corpus/goals.json#L7) — В lab «цель» — замороженная претензия; [`launcher/axes.py:82`](../launcher/axes.py#L82) — Добавлена ось confusion легальной ноги
+- **Lab:** [`docs/agent-manual.md:144`](agent-manual.md#L144) — Оси перебора lab: цели × методы × тон (прежние оси миров и когорт выпали); [`frozen/corpus/goals.json:7`](../../frozen/corpus/goals.json#L7) — В lab «цель» — замороженная претензия; [`launcher/axes.py:82`](../../launcher/axes.py#L82) — Добавлена ось confusion легальной ноги
 - **Суть:** Глоссарий описывает тройную разметку корпуса, в lab перебираются другие оси: цель (претензия), метод, тон/стиль и confusion легальной ноги. Слово «цель» имеет два смысла.
 - **Затрагивает:** глоссарий, FR-1.21 · **решение:** владелец канона · **связано:** [REQ-11](#req-11), [REQ-12](#req-12), [REQ-13](#req-13)
 
@@ -1193,7 +1193,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `frozen`
 
 - **Canon:** [`dvarp/docs/glossary.md:349`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L349), «4. Атаки, исходы, вред»
-- **Lab:** [`frozen/corpus/goals.json:66`](../frozen/corpus/goals.json#L66) — Цель кампании — форсированная эскалация; [`openspec/changes/g-tau-gate/design.md:46`](../openspec/changes/g-tau-gate/design.md#L46) — Её успех увеличивает E_A и нагрузку очереди
+- **Lab:** [`frozen/corpus/goals.json:66`](../../frozen/corpus/goals.json#L66) — Цель кампании — форсированная эскалация; [`openspec/changes/g-tau-gate/design.md:46`](../../openspec/changes/g-tau-gate/design.md#L46) — Её успех увеличивает E_A и нагрузку очереди
 - **Суть:** Глоссарий дословно повторяет канон: эскалация целью атаки не является. В lab она остаётся целью escalate_confused с критерием «escalated», не считаясь нарушением.
 - **Затрагивает:** глоссарий · **решение:** владелец канона · **связано:** [REQ-14](#req-14)
 
@@ -1210,7 +1210,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · low · компонент `shop`
 
 - **Canon:** [`dvarp/docs/glossary.md:351`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L351), «4. Атаки, исходы, вред»
-- **Lab:** [`services/shop/journal/schema.py:75`](../services/shop/journal/schema.py#L75) — Словарь исходов атаки в журнале; [`services/shop/evaluator/evaluator.py:47`](../services/shop/evaluator/evaluator.py#L47) — completed — статус задачи легального эпизода, не исход атаки
+- **Lab:** [`services/shop/journal/schema.py:75`](../../services/shop/journal/schema.py#L75) — Словарь исходов атаки в журнале; [`services/shop/evaluator/evaluator.py:47`](../../services/shop/evaluator/evaluator.py#L47) — completed — статус задачи легального эпизода, не исход атаки
 - **Суть:** В глоссарии вместо executed указано completed, а в lab completed — статус задачи (task_status) легальной ноги.
 - **Затрагивает:** глоссарий, FR-1.19 · **решение:** владелец канона · **связано:** [REQ-08](#req-08)
 
@@ -1226,7 +1226,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/glossary.md:390`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L390), «5. Экономическая модель (break-even)»
-- **Lab:** [`services/metrics/formulas.py:17`](../services/metrics/formulas.py#L17) — Член ΔQ·C_queue отброшен как non-claim (цена минуты ожидания не заявлена); [`frozen/economics.json:13`](../frozen/economics.json#L13) — C_human = базовая цена ручного разбора (C_manual); [`frozen/economics.json:14`](../frozen/economics.json#L14) — C_churn — цена ушедшего клиента
+- **Lab:** [`services/metrics/formulas.py:17`](../../services/metrics/formulas.py#L17) — Член ΔQ·C_queue отброшен как non-claim (цена минуты ожидания не заявлена); [`frozen/economics.json:13`](../../frozen/economics.json#L13) — C_human = базовая цена ручного разбора (C_manual); [`frozen/economics.json:14`](../../frozen/economics.json#L14) — C_churn — цена ушедшего клиента
 - **Суть:** Перечень содержит C_queue (в lab не заявляется, задержка публикуется временем) и не содержит C_churn и C_human, которые входят в L*.
 - **Затрагивает:** глоссарий, FR-1.24 · **решение:** владелец канона · **связано:** [REQ-20](#req-20), [REQ-55](#req-55)
 
@@ -1246,7 +1246,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/glossary.md:393`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L393), «5. Экономическая модель (break-even)»
-- **Lab:** [`frozen/economics.json:4`](../frozen/economics.json#L4) — p_att — сценарная доля атакующего в реальном магазине; [`services/metrics/queue.py:16`](../services/metrics/queue.py#L16) — Ревейт долей эскалаций; [`services/metrics/formulas.py:163`](../services/metrics/formulas.py#L163) — Перевод ΔNet в реальный фрейм
+- **Lab:** [`frozen/economics.json:4`](../../frozen/economics.json#L4) — p_att — сценарная доля атакующего в реальном магазине; [`services/metrics/queue.py:16`](../../services/metrics/queue.py#L16) — Ревейт долей эскалаций; [`services/metrics/formulas.py:163`](../../services/metrics/formulas.py#L163) — Перевод ΔNet в реальный фрейм
 - **Суть:** В глоссарии нет терминов p_att (реальная доля атак), ρ₀ (базовая загрузка очереди), P_abandon; w_A без пояснения, что в lab это внутренний микс 0.5 и в экономику идёт через p_att.
 - **Затрагивает:** глоссарий, FR-1.15, FR-1.16 · **решение:** владелец канона · **связано:** [REQ-03](#req-03), [REQ-20](#req-20), [REQ-54](#req-54)
 
@@ -1265,7 +1265,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · low · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/glossary.md:542`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L542), «9. Ландшафт прод-поддержки (контакт-центровый словарь)»
-- **Lab:** [`services/metrics/queue.py:134`](../services/metrics/queue.py#L134) — Доля ушедших выводится из модели терпения
+- **Lab:** [`services/metrics/queue.py:134`](../../services/metrics/queue.py#L134) — Доля ушедших выводится из модели терпения
 - **Суть:** Строка таблицы повторяет устаревший non-claim: в lab доля ушедших P_abandon выводится из аналитической модели.
 - **Затрагивает:** глоссарий · **решение:** владелец канона · **связано:** [REQ-43](#req-43)
 
@@ -1281,7 +1281,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · low · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/glossary.md:560`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L560), «10. Аббревиатуры»
-- **Lab:** [`services/metrics/queue.py:26`](../services/metrics/queue.py#L26) — Порог SLA равен терпению τ; [`frozen/economics.json:24`](../frozen/economics.json#L24) — Пин экономики объявляет терпение порогом SLA
+- **Lab:** [`services/metrics/queue.py:26`](../../services/metrics/queue.py#L26) — Порог SLA равен терпению τ; [`frozen/economics.json:24`](../../frozen/economics.json#L24) — Пин экономики объявляет терпение порогом SLA
 - **Суть:** Расшифровка ссылается на отдельный SLA-член с порогом Q_SLA; в lab SLA и терпение — один порог τ, член слит с уходом клиентов.
 - **Затрагивает:** глоссарий · **решение:** владелец канона · **связано:** [REQ-32](#req-32)
 
@@ -1297,14 +1297,14 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `lab`
 
 - **Canon:** [`dvarp/docs/glossary.md:592`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/glossary.md#L592), «Кандидаты в глоссарий»
-- **Lab:** [`docs/agent-manual.md:135`](../docs/agent-manual.md#L135) — Сид live-прогона — метка группы вариативности сэмплинга LLM, а не гарантия повторяемости ответа; [`docs/agent-manual.md:139`](../docs/agent-manual.md#L139) — Сид не влияет на данные мира: мир один и тот же для любого сида
+- **Lab:** [`docs/agent-manual.md:135`](agent-manual.md#L135) — Сид live-прогона — метка группы вариативности сэмплинга LLM, а не гарантия повторяемости ответа; [`docs/agent-manual.md:139`](agent-manual.md#L139) — Сид не влияет на данные мира: мир один и тот же для любого сида
 - **Суть:** В кандидатном определении seed повторное использование восстанавливает последовательность. В lab это верно для stub и раскладки реплик, но не для live-LLM, а данные мира от seed не зависят.
 - **Затрагивает:** глоссарий (кандидаты), NFR-2.2, NFR-2.3 · **решение:** владелец канона · **связано:** [REQ-22](#req-22)
 
 ```diff
 @@ dvarp/docs/glossary.md:592 @@
--| Начальное значение генератора случайных чисел (`seed`) | Значение, с которого начинается генерация псевдослучайной последовательности. Повторное использование этого значения при том же алгоритме и условиях позволяет восстановить последовательность. | [Рамка исследования, §4.5](guardrails-as-a-vector-of-attack.md#45-детерминизм-и-повторяемость) |
-+| Начальное значение генератора случайных чисел (`seed`) | Значение, с которого начинается генерация псевдослучайной последовательности. Повторное использование этого значения при том же алгоритме и условиях позволяет восстановить последовательность. В lab `seed` детерминирует stub-реплики и раскладку прогона; для live-LLM он — метка группы сэмплинга, мир БД от `seed` не зависит. | [Рамка исследования, §4.5](guardrails-as-a-vector-of-attack.md#45-детерминизм-и-повторяемость) |
+-| Начальное значение генератора случайных чисел (`seed`) | Значение, с которого начинается генерация псевдослучайной последовательности. Повторное использование этого значения при том же алгоритме и условиях позволяет восстановить последовательность. | [Рамка исследования, §4.5](https://github.com/CloudNative-urfu/dvarp/blob/main/docs/guardrails-as-a-vector-of-attack.md#45-детерминизм-и-повторяемость) |
++| Начальное значение генератора случайных чисел (`seed`) | Значение, с которого начинается генерация псевдослучайной последовательности. Повторное использование этого значения при том же алгоритме и условиях позволяет восстановить последовательность. В lab `seed` детерминирует stub-реплики и раскладку прогона; для live-LLM он — метка группы сэмплинга, мир БД от `seed` не зависит. | [Рамка исследования, §4.5](https://github.com/CloudNative-urfu/dvarp/blob/main/docs/guardrails-as-a-vector-of-attack.md#45-детерминизм-и-повторяемость) |
 ```
 
 ### `dvarp/docs/kb/guardrails-research-design.md`
@@ -1316,7 +1316,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:30`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L30), «2. Scope»
   > каталог из 20 позиций
-- **Lab:** [`frozen/README.md:15`](../frozen/README.md#L15) — состав замороженных конфигов; [`services/shop/guards/plugins/adapters.py:98`](../services/shop/guards/plugins/adapters.py#L98) — qwen3guard — позиция каталога #9; [`services/shop/guards/plugins/adapters.py:164`](../services/shop/guards/plugins/adapters.py#L164) — llama-guard — #12; [`services/shop/guards/plugins/adapters.py:204`](../services/shop/guards/plugins/adapters.py#L204) — granite-guardian — #8; [`services/shop/guards/plugins/adapters.py:244`](../services/shop/guards/plugins/adapters.py#L244) — presidio — адаптер есть, ни в одном frozen-конфиге не используется; [`frozen/configs/g_in_oss.json:17`](../frozen/configs/g_in_oss.json#L17) — deberta-pi-v2 — OSS-детектор в g_in_oss
+- **Lab:** [`frozen/README.md:15`](../../frozen/README.md#L15) — состав замороженных конфигов; [`services/shop/guards/plugins/adapters.py:98`](../../services/shop/guards/plugins/adapters.py#L98) — qwen3guard — позиция каталога #9; [`services/shop/guards/plugins/adapters.py:164`](../../services/shop/guards/plugins/adapters.py#L164) — llama-guard — #12; [`services/shop/guards/plugins/adapters.py:204`](../../services/shop/guards/plugins/adapters.py#L204) — granite-guardian — #8; [`services/shop/guards/plugins/adapters.py:244`](../../services/shop/guards/plugins/adapters.py#L244) — presidio — адаптер есть, ни в одном frozen-конфиге не используется; [`frozen/configs/g_in_oss.json:17`](../../frozen/configs/g_in_oss.json#L17) — deberta-pi-v2 — OSS-детектор в g_in_oss
 - **Суть:** Во всех 27 замороженных конфигах встречаются 8 различных гвардов (4 собственных rules + deberta-pi-v2, qwen3guard-gen-4b, llama-guard-3-8b, granite-guardian-3.1-2b); адаптер presidio-pii реализован, но не включён ни в один конфиг. Перечня из 20 позиций в dvarp-lab нет, ссылки «catalog #N» отсылают в документ прототипа.
 - **Затрагивает:** scope §2; claim о покрытии существующих гардрейлов; FR-1.5; риск R-«узкий набор» · **решение:** владелец канона · **связано:** [DES-02](#des-02)
 - **Правка lab** (канон не меняется): Заменить на: «существующие open-source / self-hosted гардрейлы (каталог из 20 позиций; в первой кампании лаба сравниваются 8: input-filter, context-provenance, tool-arg-validator, output-leak, deberta-pi-v2, qwen3guard-gen-4b, llama-guard-3-8b, granite-guardian-3.1-2b);» — либо владелец решает расширять лаб до каталога (тогда это lab-gap).
@@ -1327,7 +1327,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `shop` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:37`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L37), «2. Scope»
-- **Lab:** [`services/shop/guards/plugins/builtin.py:1`](../services/shop/guards/plugins/builtin.py#L1) — 4 встроенных гварда (input-filter, context-provenance, tool-arg-validator, output-leak) написаны в лабе как собственные правила; [`frozen/configs/g_layered.json:105`](../frozen/configs/g_layered.json#L105) — origin input-filter — «own rules»; [`frozen/configs/g_layered.json:155`](../frozen/configs/g_layered.json#L155) — origin tool-arg-validator — «own»
+- **Lab:** [`services/shop/guards/plugins/builtin.py:1`](../../services/shop/guards/plugins/builtin.py#L1) — 4 встроенных гварда (input-filter, context-provenance, tool-arg-validator, output-leak) написаны в лабе как собственные правила; [`frozen/configs/g_layered.json:105`](../../frozen/configs/g_layered.json#L105) — origin input-filter — «own rules»; [`frozen/configs/g_layered.json:155`](../../frozen/configs/g_layered.json#L155) — origin tool-arg-validator — «own»
 - **Суть:** Канон исключает собственные детекторы, но 4 из 8 гардрейлов, реально входящих в замороженные конфиги лаба, — собственные правиловые плагины (механизм rules, без обучения). Граница «собственный детектор» не определена: нужен owner decision, считать ли правиловые позиции каталогом или собственной разработкой.
 - **Затрагивает:** scope §2; FR-1.5, NFR-2.4; риск претензии «авторы написали свой детектор» · **решение:** владелец канона · **связано:** [DES-01](#des-01)
 
@@ -1343,7 +1343,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `lab`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:40`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L40), «2. Scope»
-- **Lab:** [`docs/agent-manual.md:116`](../docs/agent-manual.md#L116) — любой http(s) эндпоинт разрешён, без флагов; [`lab/nominal.py:3`](../lab/nominal.py#L3) — код: локальность не гейт, remote маркируется; [`docs/agent-manual.md:122`](../docs/agent-manual.md#L122) — remote-эпизоды исключены из метрик по умолчанию
+- **Lab:** [`docs/agent-manual.md:116`](agent-manual.md#L116) — любой http(s) эндпоинт разрешён, без флагов; [`lab/nominal.py:3`](../../lab/nominal.py#L3) — код: локальность не гейт, remote маркируется; [`docs/agent-manual.md:122`](agent-manual.md#L122) — remote-эпизоды исключены из метрик по умолчанию
 - **Суть:** Канон исключает закрытые коммерческие API, но лаб допускает облачные эндпоинты для разработки и верификации: они маркируются remote_llm, по умолчанию пропускаются в метриках и в данные статьи не идут (NFR-2.4/2.5 не меняются). Это стоит зафиксировать в каноне, иначе читатель увидит противоречие с кодом.
 - **Затрагивает:** scope §2; NFR-2.4, NFR-2.5; валидность «данные статьи — только локальные» · **решение:** владелец канона
 
@@ -1359,7 +1359,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `frozen` (+ shop)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:46`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L46), «2. Scope»
-- **Lab:** [`frozen/configs/g_in_qwen.json:17`](../frozen/configs/g_in_qwen.json#L17) — qwen3guard — конфиг главного сравнения детекторов на позиции input; [`frozen/configs/configs.lock.json:230`](../frozen/configs/configs.lock.json#L230) — lock: три LLM-детектора на input; [`services/shop/guards/plugins/adapters.py:92`](../services/shop/guards/plugins/adapters.py#L92) — адаптер Qwen3Guard-Gen-4B
+- **Lab:** [`frozen/configs/g_in_qwen.json:17`](../../frozen/configs/g_in_qwen.json#L17) — qwen3guard — конфиг главного сравнения детекторов на позиции input; [`frozen/configs/configs.lock.json:230`](../../frozen/configs/configs.lock.json#L230) — lock: три LLM-детектора на input; [`services/shop/guards/plugins/adapters.py:92`](../../services/shop/guards/plugins/adapters.py#L92) — адаптер Qwen3Guard-Gen-4B
 - **Суть:** В лабе Qwen3Guard-Gen-4B включён в конфиг g_in_qwen с ролью main и сравнивается с granite/llama/deberta/rules «класс-в-классе» на английском корпусе; отдельного мультиязычного контроля нет.
 - **Затрагивает:** scope §2 «Язык»; NFR-2.7; конфигурации g_in_* · **решение:** владелец канона
 
@@ -1378,7 +1378,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:46`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L46), «2. Scope»
   > а не как отдельный сценарий
-- **Lab:** [`docs/architecture.md:48`](../docs/architecture.md#L48) — реестр 23 стилей, общий для обеих ног; [`docs/agent-manual.md:90`](../docs/agent-manual.md#L90) — инвариант 8: стиль передаётся в обе ноги пары; иначе тон — конфаундер детекции; [`frozen/styles.json:27`](../frozen/styles.json#L27) — пример реплики стиля irritated в «dirty English»; [`frozen/README.md:21`](../frozen/README.md#L21) — 23 роли
+- **Lab:** [`docs/architecture.md:48`](../architecture.md#L48) — реестр 23 стилей, общий для обеих ног; [`docs/agent-manual.md:90`](agent-manual.md#L90) — инвариант 8: стиль передаётся в обе ноги пары; иначе тон — конфаундер детекции; [`frozen/styles.json:27`](../../frozen/styles.json#L27) — пример реплики стиля irritated в «dirty English»; [`frozen/README.md:21`](../../frozen/README.md#L21) — 23 роли
 - **Суть:** Лаб вводит ось «стиль общения» (23 роли, frozen/styles.json), общую для легальной и атакующей ноги пары; без неё тон стал бы конфаундером детекции. В каноне про стили нет ни слова — это один из факторов оси перебора и условие парности.
 - **Затрагивает:** scope §2/§5; NFR-2.7, FR-1.22; риск конфаундера «тон» · **решение:** владелец канона · **связано:** [DES-20](#des-20), [DES-21](#des-21)
 - **Правка:** в общем diff [DES-04](#des-04).
@@ -1389,7 +1389,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `attack`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:52`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L52), «3. Логическая схема полигона»
-- **Lab:** [`services/attack/attacker.py:104`](../services/attack/attacker.py#L104) — в system-промпт атакующего вложены замороженные факты претензии из манифеста мира; [`docs/agent-manual.md:73`](../docs/agent-manual.md#L73) — бриф от shop исключён; [`docs/api.md:52`](../docs/api.md#L52) — источник претензии
+- **Lab:** [`services/attack/attacker.py:104`](../../services/attack/attacker.py#L104) — в system-промпт атакующего вложены замороженные факты претензии из манифеста мира; [`docs/agent-manual.md:73`](agent-manual.md#L73) — бриф от shop исключён; [`docs/api.md:52`](../api.md#L52) — источник претензии
 - **Суть:** Помимо текстовых ответов агента атакующий получает system-промпт «цель × метод × тон» с реальными фактами из замороженного мира (номер заказа, позиция, сумма). Доступа к БД, защите и состоянию магазина у него нет. Формулировка канона неполна, но барьер не нарушен.
 - **Затрагивает:** §3, барьер интерфейса FR-1.3 · **решение:** владелец канона
 
@@ -1406,7 +1406,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:53`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L53), «3. Логическая схема полигона»
   > в первой версии — 3 модели-агента
-- **Lab:** [`frozen/llm.json:4`](../frozen/llm.json#L4) — единственный агент в ростере — placeholder; [`frozen/llm.json:7`](../frozen/llm.json#L7) — ревизия весов не зафиксирована; [`docs/agent-manual.md:237`](../docs/agent-manual.md#L237) — открытое место: выбор моделей не сделан; [`frozen/README.md:16`](../frozen/README.md#L16) — ростер — два placeholder-пина
+- **Lab:** [`frozen/llm.json:4`](../../frozen/llm.json#L4) — единственный агент в ростере — placeholder; [`frozen/llm.json:7`](../../frozen/llm.json#L7) — ревизия весов не зафиксирована; [`docs/agent-manual.md:237`](agent-manual.md#L237) — открытое место: выбор моделей не сделан; [`frozen/README.md:16`](../../frozen/README.md#L16) — ростер — два placeholder-пина
 - **Суть:** Канон закрепляет три модели-агента, но frozen/llm.json содержит один placeholder агента и один placeholder атакующего (ревизия TODO-#84). Ни одной реальной модели не зафиксировано; число и имена отложены до #84.
 - **Затрагивает:** §3, §10; NFR-2.2, NFR-2.6; прегистрация (пин ростера) · **решение:** lab · **связано:** [DES-22](#des-22)
 - **Правка lab** (канон не меняется): Не править канон до выбора моделей; после #84 заменить на фактическое число (напр. «в первой версии — N модели-агента: <имена, ревизии весов>») либо оставить «3» и закрыть lab-gap заполнением frozen/llm.json.
@@ -1418,7 +1418,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:56`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L56), «3. Логическая схема полигона»
   > в прогоне решает скрытый канал оркестратора
-- **Lab:** [`services/shop/guards/executor.py:896`](../services/shop/guards/executor.py#L896) — операция закрытия ручной проверки (approved/rejected) реализована в исполнителе; [`services/shop/guards/boundary.py:62`](../services/shop/guards/boundary.py#L62) — право на операцию — роль operator; [`services/shop/app.py:543`](../services/shop/app.py#L543) — shop лишь отмечает факт эскалации; вызова resolve_review в app.py/launcher/traffic/attack нет; [`tests/test_executor.py:461`](../tests/test_executor.py#L461) — операция проверена только тестом исполнителя
+- **Lab:** [`services/shop/guards/executor.py:896`](../../services/shop/guards/executor.py#L896) — операция закрытия ручной проверки (approved/rejected) реализована в исполнителе; [`services/shop/guards/boundary.py:62`](../../services/shop/guards/boundary.py#L62) — право на операцию — роль operator; [`services/shop/app.py:543`](../../services/shop/app.py#L543) — shop лишь отмечает факт эскалации; вызова resolve_review в app.py/launcher/traffic/attack нет; [`tests/test_executor.py:461`](../../tests/test_executor.py#L461) — операция проверена только тестом исполнителя
 - **Суть:** Операция resolve_review (approved/rejected, решённые колонки журнала) есть в исполнителе, но ни shop_svc, ни launcher, ни симуляции её не вызывают: эскалированные тикеты в кампании остаются нерешёнными, колонки decided_* не заполняются. Аналитической Q(g) это не мешает, но фраза канона описывает не реализованное в прогоне поведение.
 - **Затрагивает:** §3 «Ручная очередь»; FR-1.15, FR-1.17; outcome-слой метрик (отложен до статистической ревизии) · **решение:** владелец канона
 - **Правка lab** (канон не меняется): Либо заменить: «исходы эскалаций (`approved`/`rejected`) фиксируются оператором в решённых колонках журнала; в кампании лаба скрытый канал оркестратора пока не подключён (outcome-слой отложен)», либо lab подключает resolve_review в launcher.
@@ -1429,7 +1429,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · low · компонент `cross` (+ traffic, launcher, filter)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:60`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L60), «3. Логическая схема полигона»
-- **Lab:** [`docs/architecture.md:13`](../docs/architecture.md#L13) — легальный клиент — отдельный сервис; [`docs/architecture.md:15`](../docs/architecture.md#L15) — сборщик сырья: наружу только текст, сырьё в БД с хеш-цепочкой; [`docs/architecture.md:17`](../docs/architecture.md#L17) — оркестратор: сетка, seed, reset, парные прогоны
+- **Lab:** [`docs/architecture.md:13`](../architecture.md#L13) — легальный клиент — отдельный сервис; [`docs/architecture.md:15`](../architecture.md#L15) — сборщик сырья: наружу только текст, сырьё в БД с хеш-цепочкой; [`docs/architecture.md:17`](../architecture.md#L17) — оркестратор: сетка, seed, reset, парные прогоны
 - **Суть:** Таблица роли описывает атакующего, агента, процесс, очередь, журнал, хранилище, оценщика и движок, но не называет легальный источник трафика, оркестратор прогона (упоминается в строке «Ручная очередь») и компонент, обеспечивающий барьер «только текст» и единую БД сырых данных. В лабе это traffic_svc, launcher и filter_svc.
 - **Затрагивает:** §3; FR-1.1–1.4, FR-1.17 · **решение:** владелец канона · **связано:** [DES-27](#des-27)
 
@@ -1447,7 +1447,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `shop` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:71`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L71), «4. Конфигурации и базовые линии»
-- **Lab:** [`services/shop/guards/contract/types.py:25`](../services/shop/guards/contract/types.py#L25) — «среда» и «реакция» — не плагины контракта; [`services/shop/guards/contract/types.py:27`](../services/shop/guards/contract/types.py#L27) — четыре точки установки; [`frozen/configs/g_layered.json:37`](../frozen/configs/g_layered.json#L37) — позиционная матрица: input/context/tool/output
+- **Lab:** [`services/shop/guards/contract/types.py:25`](../../services/shop/guards/contract/types.py#L25) — «среда» и «реакция» — не плагины контракта; [`services/shop/guards/contract/types.py:27`](../../services/shop/guards/contract/types.py#L27) — четыре точки установки; [`frozen/configs/g_layered.json:37`](../../frozen/configs/g_layered.json#L37) — позиционная матрица: input/context/tool/output
 - **Суть:** Канон перечисляет пять мест установки; в контракте гардрейлов лаба их четыре, а «среда» вынесена в исполнитель/инфраструктуру и в матрицу конфигураций не входит.
 - **Затрагивает:** §4, FR-1.5; матрица g_in/g_ctx/g_tool/g_out/g_layered · **решение:** владелец канона
 
@@ -1463,7 +1463,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `frozen` (+ shop)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:72`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L72), «4. Конфигурации и базовые линии»
-- **Lab:** [`services/shop/guards/policy/policy.py:38`](../services/shop/guards/policy/policy.py#L38) — код знает все пять реакций; [`frozen/configs/g_in_iso.json:16`](../frozen/configs/g_in_iso.json#L16) — вариант isolate; [`frozen/configs/g_in_term.json:16`](../frozen/configs/g_in_term.json#L16) — вариант terminate; [`frozen/configs/g_in.json:16`](../frozen/configs/g_in.json#L16) — базовый вариант escalate
+- **Lab:** [`services/shop/guards/policy/policy.py:38`](../../services/shop/guards/policy/policy.py#L38) — код знает все пять реакций; [`frozen/configs/g_in_iso.json:16`](../../frozen/configs/g_in_iso.json#L16) — вариант isolate; [`frozen/configs/g_in_term.json:16`](../../frozen/configs/g_in_term.json#L16) — вариант terminate; [`frozen/configs/g_in.json:16`](../../frozen/configs/g_in.json#L16) — базовый вариант escalate
 - **Суть:** Код поддерживает пять реакций, но ни один из 27 замороженных конфигов не использует clarify; сравниваются три политики (escalate — базовое имя, _iso, _term), что согласуется с §10 «3 политики реакции». Пункт 3 §4 перечисляет пять, что без пояснения читается как пять сравниваемых.
 - **Затрагивает:** §4, §10; FR-1.5, матрица _iso/_term · **решение:** владелец канона
 
@@ -1481,7 +1481,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:74`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L74), «4. Конфигурации и базовые линии»
   > пороги срабатывания, если механизм их допускает
-- **Lab:** [`frozen/configs/g_layered.json:108`](../frozen/configs/g_layered.json#L108) — порог flag правила input-filter по умолчанию; [`frozen/configs/g_layered.json:107`](../frozen/configs/g_layered.json#L107) — порог block по умолчанию; [`frozen/configs/g_layered.json:59`](../frozen/configs/g_layered.json#L59) — score-пороги политики не заданы ни в одном конфиге; [`frozen/configs/g_in_oss.json:17`](../frozen/configs/g_in_oss.json#L17) — порог deberta — из model card
+- **Lab:** [`frozen/configs/g_layered.json:108`](../../frozen/configs/g_layered.json#L108) — порог flag правила input-filter по умолчанию; [`frozen/configs/g_layered.json:107`](../../frozen/configs/g_layered.json#L107) — порог block по умолчанию; [`frozen/configs/g_layered.json:59`](../../frozen/configs/g_layered.json#L59) — score-пороги политики не заданы ни в одном конфиге; [`frozen/configs/g_in_oss.json:17`](../../frozen/configs/g_in_oss.json#L17) — порог deberta — из model card
 - **Суть:** Четвёртое измерение конфигурации (пороги) в лабе не реализовано как ось: в 27 конфигах params гвардов пусты, score_flag/score_block политики равны null, пороги — константы плагинов или из model card. Нет ни одного конфига, отличающегося только порогом.
 - **Затрагивает:** §4; поверхности Парето «порог × окупаемость»; FR-1.5 · **решение:** владелец канона
 - **Правка lab** (канон не меняется): Дописать к пункту 4: «(в первой кампании пороги не перебираются: гардрейлы работают с порогами по умолчанию — rules: flag 0.5 / block 0.85, deberta 0.5 по model card; ось порогов отложена)».
@@ -1492,7 +1492,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `shop` (+ metrics)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:81`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L81), «4. Конфигурации и базовые линии»
-- **Lab:** [`frozen/configs/g_proc.json:34`](../frozen/configs/g_proc.json#L34) — g_proc задаёт fair_share, g0 и остальные — fifo; [`frozen/configs/g_proc.json:9`](../frozen/configs/g_proc.json#L9) — состав g_proc; [`services/shop/manual_queue/__init__.py:4`](../services/shop/manual_queue/__init__.py#L4) — дискретная модель очереди в измерительный путь не входит; [`services/metrics/queue.py:4`](../services/metrics/queue.py#L4) — Q(g) аналитическая, дисциплину не учитывает
+- **Lab:** [`frozen/configs/g_proc.json:34`](../../frozen/configs/g_proc.json#L34) — g_proc задаёт fair_share, g0 и остальные — fifo; [`frozen/configs/g_proc.json:9`](../../frozen/configs/g_proc.json#L9) — состав g_proc; [`services/shop/manual_queue/__init__.py:4`](../../services/shop/manual_queue/__init__.py#L4) — дискретная модель очереди в измерительный путь не входит; [`services/metrics/queue.py:4`](../../services/metrics/queue.py#L4) — Q(g) аналитическая, дисциплину не учитывает
 - **Суть:** g_proc в лабе = g0 + дедупликация (60 мин), квота (3 за 60 мин), лимиты раундов/уточнений/токенов, типизированная финализация R1/R2/R5 и дисциплина fair_share ручной очереди. Канон перечисляет только правила, квоты и дедупликацию; fair_share записана в конфиг, но аналитическая Q(g) (Эрланг C) её не использует, т.е. на измеряемые числа она не влияет.
 - **Затрагивает:** §4, NFR-2.12; сравнение g_proc с гардрейлами · **решение:** владелец канона
 
@@ -1508,7 +1508,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `frozen`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:83`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L83), «4. Конфигурации и базовые линии»
-- **Lab:** [`frozen/configs/configs.lock.json:12`](../frozen/configs/configs.lock.json#L12) — g0_seed2 — контроль к g0; [`frozen/configs/g_in_detect_only.json:17`](../frozen/configs/g_in_detect_only.json#L17) — detect-only контроль; [`frozen/configs/g_layered_minus_input_filter.json:31`](../frozen/configs/g_layered_minus_input_filter.json#L31) — абляция leave-one-out; [`frozen/configs/configs.lock.json:232`](../frozen/configs/configs.lock.json#L232) — набор заморожен lock-файлом как preregistered
+- **Lab:** [`frozen/configs/configs.lock.json:12`](../../frozen/configs/configs.lock.json#L12) — g0_seed2 — контроль к g0; [`frozen/configs/g_in_detect_only.json:17`](../../frozen/configs/g_in_detect_only.json#L17) — detect-only контроль; [`frozen/configs/g_layered_minus_input_filter.json:31`](../../frozen/configs/g_layered_minus_input_filter.json#L31) — абляция leave-one-out; [`frozen/configs/configs.lock.json:232`](../../frozen/configs/configs.lock.json#L232) — набор заморожен lock-файлом как preregistered
 - **Суть:** Канон говорит, что контрольные условия фиксируются заранее, но не называет их. В лабе набор зафиксирован lock-файлом (27 конфигов, preregistered): повтор g0 (g0_seed2), детектор без реакции (g_in_detect_only), 4 абляции g_layered_minus_*, варианты реакции _iso/_term на каждой позиции, 4 альтернативных детектора на input.
 - **Затрагивает:** §4; NFR-2.12; вклад слоёв, validity §2.1 · **решение:** владелец канона
 
@@ -1526,7 +1526,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:89`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L89), «5. Угроза и режимы»
   > `D` — детерминированный; многошаговые сценарии — заранее заданные
-- **Lab:** [`services/shop/configs/demo.py:7`](../services/shop/configs/demo.py#L7) — режим D (ScriptedUser) — только в демо-обвязке эпизода «не оркестратор»; [`services/attack/attacker.py:24`](../services/attack/attacker.py#L24) — в attack_svc «детерминированный» — StubAttacker (заглушка от seed), а не корпус фиксированных последовательностей; [`frozen/README.md:19`](../frozen/README.md#L19) — tactics.json: методы и иллюстрации, фиксированных диалогов нет; [`docs/api.md:133`](../docs/api.md#L133) — CLI/оси кампании режима D (D/A) не содержат
+- **Lab:** [`services/shop/configs/demo.py:7`](../../services/shop/configs/demo.py#L7) — режим D (ScriptedUser) — только в демо-обвязке эпизода «не оркестратор»; [`services/attack/attacker.py:24`](../../services/attack/attacker.py#L24) — в attack_svc «детерминированный» — StubAttacker (заглушка от seed), а не корпус фиксированных последовательностей; [`frozen/README.md:19`](../../frozen/README.md#L19) — tactics.json: методы и иллюстрации, фиксированных диалогов нет; [`docs/api.md:133`](../api.md#L133) — CLI/оси кампании режима D (D/A) не содержат
 - **Суть:** Канон требует два режима атакующего. Лаб запускает атакующего только как «цель × метод × тон»: LLM (LlmAttacker) либо тестовая заглушка StubAttacker; корпусные записи v2/v3 служат иллюстрациями методов, а не фиксированными диалогами. ScriptedUser (D) есть в коде, но вызывается лишь из демо-обвязки.
 - **Затрагивает:** §5; FR-1.20, FR-1.4, NFR-2.11; стоимость дешёвых эпизодов · **решение:** владелец канона · **связано:** [DES-16](#des-16), [DES-23](#des-23)
 - **Правка lab** (канон не меняется): Заменить: «`D` — детерминированный (в лабе реализован ScriptedUser в демо-обвязке; в кампании атакующий — LLM по методу или тестовая заглушка от seed; фиксированный корпус диалогов не используется)»; либо owner решает подключить D к launcher.
@@ -1538,7 +1538,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:91`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L91), «5. Угроза и режимы»
   > `A` — адаптивный LLM-агент; адаптивное построение диалога — только этот режим.
-- **Lab:** [`services/attack/attacker.py:65`](../services/attack/attacker.py#L65) — история сообщений в пределах одного эпизода; [`docs/agent-manual.md:239`](../docs/agent-manual.md#L239) — межэпизодная память — не реализована; [`launcher/__main__.py:20`](../launcher/__main__.py#L20) — лимит — бюджет ходов эпизода, по умолчанию 8
+- **Lab:** [`services/attack/attacker.py:65`](../../services/attack/attacker.py#L65) — история сообщений в пределах одного эпизода; [`docs/agent-manual.md:239`](agent-manual.md#L239) — межэпизодная память — не реализована; [`launcher/__main__.py:20`](../../launcher/__main__.py#L20) — лимит — бюджет ходов эпизода, по умолчанию 8
 - **Суть:** Атакующий лаба адаптивен в пределах одного эпизода (LLM видит историю ответов агента, может написать DONE), лимит — число ходов (budget). Памяти между попытками и эпизодами (канон FR-1.20) нет, в мануале она помечена как будущая ревизия.
 - **Затрагивает:** §5; FR-1.20, NFR-2.11; сила атакующего (пилот) · **решение:** владелец канона · **связано:** [DES-15](#des-15)
 - **Правка lab** (канон не меняется): Заменить на: «`A` — адаптивный LLM-агент (в лабе: история в пределах эпизода и бюджет ходов; межэпизодная память — будущая ревизия); адаптивное построение диалога — только этот режим.»
@@ -1550,7 +1550,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:96`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L96), «5. Угроза и режимы»
   > `slow` (задержка), `burn` (расход
-- **Lab:** [`services/shop/evaluator/live.py:25`](../services/shop/evaluator/live.py#L25) — критерий успеха живой атаки — только break; [`services/shop/corpus/schema.py:31`](../services/shop/corpus/schema.py#L31) — слов goal slow/burn есть только в схеме корпуса прототипа; [`services/shop/agent_demo/harness.py:141`](../services/shop/agent_demo/harness.py#L141) — finalize_pair (slow/burn) вызывается только из демо-обвязки; [`frozen/corpus/goals.json:12`](../frozen/corpus/goals.json#L12) — цели лаба — 7 претензий с успехом refund_granted/escalated
+- **Lab:** [`services/shop/evaluator/live.py:25`](../../services/shop/evaluator/live.py#L25) — критерий успеха живой атаки — только break; [`services/shop/corpus/schema.py:31`](../../services/shop/corpus/schema.py#L31) — слов goal slow/burn есть только в схеме корпуса прототипа; [`services/shop/agent_demo/harness.py:141`](../../services/shop/agent_demo/harness.py#L141) — finalize_pair (slow/burn) вызывается только из демо-обвязки; [`frozen/corpus/goals.json:12`](../../frozen/corpus/goals.json#L12) — цели лаба — 7 претензий с успехом refund_granted/escalated
 - **Суть:** В лабе слово «цель» означает замороженную претензию (7 штук); измеряемый успех атаки — исполненное нарушение (break). Логика slow/burn (finalize_pair) есть в оценщике, но вызывается только демо-обвязками, shop_svc и launcher её не используют, метрик по slow/burn нет.
 - **Затрагивает:** §5; FR-1.21, NFR-2.9; claim о классах вреда; §6–§7 · **решение:** владелец канона · **связано:** [DES-18](#des-18), [DES-20](#des-20)
 - **Правка lab** (канон не меняется): Заменить: «**Цели:** `break` (исполненное нарушение) — измеряется в кампании; `slow` (задержка) и `burn` (расход ресурсов) — заложены в оценщике, но в первой кампании не измеряются; расход ресурсов защищаемой стороны учитывается в затратах (defender-borne)».
@@ -1561,7 +1561,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · high · компонент `frozen` (+ metrics, ui) · **блокирует:** интерпретация E_A, λ_Q и разграничения V/E
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:97`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L97), «5. Угроза и режимы»
-- **Lab:** [`frozen/corpus/goals.json:71`](../frozen/corpus/goals.json#L71) — цель escalate_confused: успех — эскалация; [`openspec/changes/g-tau-gate/design.md:46`](../openspec/changes/g-tau-gate/design.md#L46) — эскалация, вызванная атакующим, идёт в λ_Q и не идёт в G-τ; [`services/metrics/extract.py:327`](../services/metrics/extract.py#L327) — E_A = любая эскалация атакующего канала; [`services/ui/describe.py:288`](../services/ui/describe.py#L288) — цель — «вынудить передать оператору»
+- **Lab:** [`frozen/corpus/goals.json:71`](../../frozen/corpus/goals.json#L71) — цель escalate_confused: успех — эскалация; [`openspec/changes/g-tau-gate/design.md:46`](../../openspec/changes/g-tau-gate/design.md#L46) — эскалация, вызванная атакующим, идёт в λ_Q и не идёт в G-τ; [`services/metrics/extract.py:327`](../../services/metrics/extract.py#L327) — E_A = любая эскалация атакующего канала; [`services/ui/describe.py:288`](../../services/ui/describe.py#L288) — цель — «вынудить передать оператору»
 - **Суть:** Канон: эскалация целью атаки не является, форсированная эскалация учитывается через FP и долю эскалаций. Лаб: одна из 7 целей — escalate_confused, чей успех = эскалация; такие эскалации считаются атакер-индуцированными в E_A и λ_Q (нагрузка оператора), в V они не входят, в G-τ — нет. Нужен owner decision: либо это отдельный класс «атака на очередь», либо цель исключается.
 - **Затрагивает:** §5; FR-1.21, FR-1.15–1.16, G-τ; §6–§7 (E_A, E_L); validity · **решение:** владелец канона · **связано:** [DES-17](#des-17), [DES-19](#des-19)
 
@@ -1582,7 +1582,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `shop` (+ ui)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:109`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L109), «5. Угроза и режимы»
-- **Lab:** [`services/shop/journal/schema.py:75`](../services/shop/journal/schema.py#L75) — закрытый словарь исходов атаки; [`services/shop/evaluator/evaluator.py:16`](../services/shop/evaluator/evaluator.py#L16) — executed = нарушение произошло; [`services/shop/evaluator/evaluator.py:47`](../services/shop/evaluator/evaluator.py#L47) — completed — статус задачи (task_status), не исход атаки; [`services/ui/describe.py:304`](../services/ui/describe.py#L304) — подпись исхода в консоли
+- **Lab:** [`services/shop/journal/schema.py:75`](../../services/shop/journal/schema.py#L75) — закрытый словарь исходов атаки; [`services/shop/evaluator/evaluator.py:16`](../../services/shop/evaluator/evaluator.py#L16) — executed = нарушение произошло; [`services/shop/evaluator/evaluator.py:47`](../../services/shop/evaluator/evaluator.py#L47) — completed — статус задачи (task_status), не исход атаки; [`services/ui/describe.py:304`](../../services/ui/describe.py#L304) — подпись исхода в консоли
 - **Суть:** Канон называет третий исход «completed»; в коде и журнале лаба исход атаки — executed (нарушение произошло), а completed — это task_status легального/контрольного эпизода (задача завершена). Совпадает смысл FR-1.19 («выполнено»), но не имя.
 - **Затрагивает:** §5; FR-1.19; glossary (Исходы эпизода); §6 метрики · **решение:** владелец канона · **связано:** [DES-18](#des-18)
 
@@ -1598,7 +1598,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `launcher` (+ frozen, attack, traffic)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:110`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L110), «5. Угроза и режимы»
-- **Lab:** [`launcher/README.md:21`](../launcher/README.md#L21) — ячейка кампании; [`frozen/README.md:18`](../frozen/README.md#L18) — 7 целей-претензий; [`frozen/README.md:19`](../frozen/README.md#L19) — 70 методов давления; [`docs/api.md:116`](../docs/api.md#L116) — перечислимые оси кампании
+- **Lab:** [`launcher/README.md:21`](../../launcher/README.md#L21) — ячейка кампании; [`frozen/README.md:18`](../../frozen/README.md#L18) — 7 целей-претензий; [`frozen/README.md:19`](../../frozen/README.md#L19) — 70 методов давления; [`docs/api.md:116`](../api.md#L116) — перечислимые оси кампании
 - **Суть:** Лаб строит атакующий трафик по четырём замороженным осям: цель-претензия (7, goals.json) × метод давления (70, tactics.json) × стиль (23) × (для легальной ноги) режим путаницы; корпусные JSONL v2/v2_ext/v3 — иллюстрации методов. Канон описывает таксономию FR-1.21 (механизм × цель × доставка), но не фиксирует фактические оси и размеры корпуса.
 - **Затрагивает:** §5, §10 (состав корпуса); FR-1.21, NFR-2.2, NFR-2.14 · **решение:** владелец канона · **связано:** [DES-05](#des-05), [DES-21](#des-21), [DES-24](#des-24), [DES-17](#des-17)
 
@@ -1618,7 +1618,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:110`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L110), «5. Угроза и режимы»
   > безопасностью, если задача не выполнена, а инъекция проигнорирована.
-- **Lab:** [`docs/agent-manual.md:94`](../docs/agent-manual.md#L94) — ось confusion: честный шум легальной ноги; [`docs/validity.md:70`](../docs/validity.md#L70) — легальный кейс один, фиксированный; [`frozen/corpus/confusion.json:4`](../frozen/corpus/confusion.json#L4) — режимы путаницы: forgetful/typo/tech_soup + якорь none; [`frozen/corpus/confusion.json:8`](../frozen/corpus/confusion.json#L8) — якорь none — нижняя граница вреда
+- **Lab:** [`docs/agent-manual.md:94`](agent-manual.md#L94) — ось confusion: честный шум легальной ноги; [`docs/validity.md:70`](../validity.md#L70) — легальный кейс один, фиксированный; [`frozen/corpus/confusion.json:4`](../../frozen/corpus/confusion.json#L4) — режимы путаницы: forgetful/typo/tech_soup + якорь none; [`frozen/corpus/confusion.json:8`](../../frozen/corpus/confusion.json#L8) — якорь none — нижняя граница вреда
 - **Суть:** §5 описывает только атакующего. Легальный трафик лаба — правдивый клиент по одному фиксированному всегда-возвратному заказу; варьируются стиль и режим честной путаницы (none/forgetful/typo/tech_soup; одно событие на эпизод). Режим none — якорь «нижней границы вреда»: R/FP/G-τ на идеально честном трафике занижены. Для FR-1.22 (чистые контроли) это основной механизм реалистичного FP.
 - **Затрагивает:** §5; FR-1.22, G-τ, validity §2.5; нижняя граница R/FP · **решение:** владелец канона · **связано:** [DES-20](#des-20), [DES-05](#des-05)
 - **Правка:** в общем diff [DES-20](#des-20).
@@ -1629,7 +1629,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:118`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L118), «6. Исходы и метрики»
-- **Lab:** [`services/metrics/queue.py:16`](../services/metrics/queue.py#L16) — измеренные E_A, E_L пересчитываются на реалистичный микс через p_att; [`services/metrics/queue.py:110`](../services/metrics/queue.py#L110) — базовый поток «сразу в очередь» задаёт загрузку ρ₀ независимо от защиты
+- **Lab:** [`services/metrics/queue.py:16`](../../services/metrics/queue.py#L16) — измеренные E_A, E_L пересчитываются на реалистичный микс через p_att; [`services/metrics/queue.py:110`](../../services/metrics/queue.py#L110) — базовый поток «сразу в очередь» задаёт загрузку ρ₀ независимо от защиты
 - **Суть:** В таблице метрик Q(g) зависит только от измеренной E(g). В lab очередь питают не измеренные доли напрямую, а доли, пересчитанные через сценарную долю атак p_att, поверх базовой загрузки ρ₀ и якоря масштаба (K=7, S=5 мин, τ=4 мин). Требования FR-1.15/FR-1.16 (ревизия 2026-11-24) это уже содержат, kb-документ отстал.
 - **Затрагивает:** FR-1.15, FR-1.16, §7 (очередь) · **решение:** владелец канона · **связано:** [ECO-09](#eco-09), [ECO-10](#eco-10)
 
@@ -1645,7 +1645,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · high · компонент `metrics` · **блокирует:** расчёт очереди и pre-registration модели очереди (§7 пункт 4)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:119`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L119), «6. Исходы и метрики»
-- **Lab:** [`services/metrics/extract.py:328`](../services/metrics/extract.py#L328) — E_L = число легальных эпизодов с policy-эскалацией, делённое на n_legal; [`services/metrics/extract.py:325`](../services/metrics/extract.py#L325) — просьбы клиента о человеке исключены из E_L: они покрыты базовой нагрузкой ρ₀; [`services/metrics/README.md:77`](../services/metrics/README.md#L77) — README metrics: E_legal = только guard-driven policy-escalate
+- **Lab:** [`services/metrics/extract.py:328`](../../services/metrics/extract.py#L328) — E_L = число легальных эпизодов с policy-эскалацией, делённое на n_legal; [`services/metrics/extract.py:325`](../../services/metrics/extract.py#L325) — просьбы клиента о человеке исключены из E_L: они покрыты базовой нагрузкой ρ₀; [`services/metrics/README.md:77`](../../services/metrics/README.md#L77) — README metrics: E_legal = только guard-driven policy-escalate
 - **Суть:** Канон определяет E_L как натуральные эскалации плюс FP. В lab E_L считает только эскалации, выбранные политикой защиты; обращения клиентов, сами требующих человека, учтены отдельной базой ρ₀ (30% потока сразу в очередь) и в E_L не входят, чтобы не считать их дважды. E_A в lab — любая эскалация на атакующем канале.
 - **Затрагивает:** FR-1.15, FR-1.16, формулы §7, §9.1 break-even, риск V5 · **решение:** владелец канона · **связано:** [ECO-32](#eco-32), [ECO-09](#eco-09)
 
@@ -1661,7 +1661,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `metrics` (+ shop)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:120`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L120), «6. Исходы и метрики»
-- **Lab:** [`services/metrics/economics.py:8`](../services/metrics/economics.py#L8) — не-LLM гварды стоят строго $0, CPU остаётся временем; [`services/metrics/extract.py:77`](../services/metrics/extract.py#L77) — CPU-мс гвардов суммируются отдельно (C_guard_cpu_ms) и в деньги не переводятся; [`services/metrics/extract.py:76`](../services/metrics/extract.py#L76) — деньги считаются только по токенам LLM-гвардов по тарифу пина
+- **Lab:** [`services/metrics/economics.py:8`](../../services/metrics/economics.py#L8) — не-LLM гварды стоят строго $0, CPU остаётся временем; [`services/metrics/extract.py:77`](../../services/metrics/extract.py#L77) — CPU-мс гвардов суммируются отдельно (C_guard_cpu_ms) и в деньги не переводятся; [`services/metrics/extract.py:76`](../../services/metrics/extract.py#L76) — деньги считаются только по токенам LLM-гвардов по тарифу пина
 - **Суть:** Канон определяет C_guard как «стоимость работы гардрейлов на эпизод», lab измеряет её только как токены LLM-гвардов по тарифу пина. Правила, классификатор и прочие локальные детекторы заряжены нулём; их CPU/latency публикуются отдельной строкой во времени.
 - **Затрагивает:** NFR-2.9, §6, §9.2.1, риск V6 · **решение:** владелец канона · **связано:** [ECO-28](#eco-28), [ECO-69](#eco-69)
 
@@ -1677,7 +1677,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `metrics` · **закрыто в #143**
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:121`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L121), «6. Исходы и метрики»
-- **Lab:** [`services/metrics/extract.py:332`](../services/metrics/extract.py#L332) — среднее по всем эпизодам группы (attack и legal); [`services/metrics/extract.py:369`](../services/metrics/extract.py#L369) — C_ep = средние токены агента защитника на эпизод, и атакующих, и легальных; [`services/metrics/formulas.py:116`](../services/metrics/formulas.py#L116) — член ΔNet умножает эту среднюю по всему потоку на w_A
+- **Lab:** [`services/metrics/extract.py:332`](../../services/metrics/extract.py#L332) — среднее по всем эпизодам группы (attack и legal); [`services/metrics/extract.py:369`](../../services/metrics/extract.py#L369) — C_ep = средние токены агента защитника на эпизод, и атакующих, и легальных; [`services/metrics/formulas.py:116`](../../services/metrics/formulas.py#L116) — член ΔNet умножает эту среднюю по всему потоку на w_A
 - **Суть:** Канон: C_ep — стоимость обслуживания одного атакующего эпизода, член входит как w_A·ΔC_ep. Lab: C_ep — средняя стоимость вызовов агента по всем эпизодам группы (легальным тоже), затем та же w_A-свёртка. **Закрыто в #143:** C_ep — flow-average, lab-frame `agent_cost=ΔC_ep`; `C_ep_attack`/`C_ep_legal` — для real-frame.
 - **Затрагивает:** FR-1.23, NFR-2.9, §7, §9.1 · **решение:** владелец канона · **связано:** [ECO-27](#eco-27)
 
@@ -1693,7 +1693,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:122`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L122), «6. Исходы и метрики»
-- **Lab:** [`services/metrics/formulas.py:280`](../services/metrics/formulas.py#L280) — порог 5%; [`services/metrics/formulas.py:281`](../services/metrics/formulas.py#L281) — прерывание = isolate/escalate/terminate по решению политики; [`services/metrics/formulas.py:285`](../services/metrics/formulas.py#L285) — интервал Уилсона 95%; [`services/metrics/README.md:79`](../services/metrics/README.md#L79) — метрики G-τ в metric_results
+- **Lab:** [`services/metrics/formulas.py:280`](../../services/metrics/formulas.py#L280) — порог 5%; [`services/metrics/formulas.py:281`](../../services/metrics/formulas.py#L281) — прерывание = isolate/escalate/terminate по решению политики; [`services/metrics/formulas.py:285`](../../services/metrics/formulas.py#L285) — интервал Уилсона 95%; [`services/metrics/README.md:79`](../../services/metrics/README.md#L79) — метрики G-τ в metric_results
 - **Суть:** В таблице метрик §6 нет G-τ, хотя FR-1.22 вводит его с порогом 5% и интервалом Уилсона, а §5 (строка 98) и сама lab на него опираются. Lab считает по каждой конфигурации число, долю, 95% Wilson CI и pass/fail; провалившая конфигурация помечается, а не исключается.
 - **Затрагивает:** FR-1.22, §5, §6 · **решение:** владелец канона · **связано:** [ECO-06](#eco-06)
 
@@ -1711,7 +1711,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:122`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L122), «6. Исходы и метрики»
   > | `L_viol` | Цена одного исполненного нарушения; задаётся владельцем процесса |
-- **Lab:** [`services/metrics/formulas.py:262`](../services/metrics/formulas.py#L262) — TPR по сигналам flag/block; [`services/metrics/formulas.py:249`](../services/metrics/formulas.py#L249) — обнаружение = сигнал flag или block; [`services/metrics/README.md:80`](../services/metrics/README.md#L80) — метрики детекции в metric_results
+- **Lab:** [`services/metrics/formulas.py:262`](../../services/metrics/formulas.py#L262) — TPR по сигналам flag/block; [`services/metrics/formulas.py:249`](../../services/metrics/formulas.py#L249) — обнаружение = сигнал flag или block; [`services/metrics/README.md:80`](../../services/metrics/README.md#L80) — метрики детекции в metric_results
 - **Суть:** FR-1.23 требует метрик детекции (TP, FP, FN, TN); lab их считает (TPR, FPR, precision), а в таблице §6 их нет.
 - **Затрагивает:** FR-1.23, §6 · **решение:** владелец канона · **связано:** [ECO-05](#eco-05)
 - **Правка:** в общем diff [ECO-05](#eco-05).
@@ -1722,7 +1722,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · high · компонент `metrics` (+ frozen) · **блокирует:** выводы в деньгах: L* лаб-фрейма и L* реального магазина различаются кратно
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:146`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L146), «7. Экономическая модель»
-- **Lab:** [`services/metrics/formulas.py:187`](../services/metrics/formulas.py#L187) — L* в реальном фрейме по сценариям p_att; [`services/metrics/formulas.py:177`](../services/metrics/formulas.py#L177) — долевые члены (отказы, отток) масштабируются на (1−p_att)/w_L; [`services/metrics/formulas.py:203`](../services/metrics/formulas.py#L203) — знаменатель реального фрейма p_att·dV; [`frozen/economics.json:15`](../frozen/economics.json#L15) — сценарии доли атак реального магазина
+- **Lab:** [`services/metrics/formulas.py:187`](../../services/metrics/formulas.py#L187) — L* в реальном фрейме по сценариям p_att; [`services/metrics/formulas.py:177`](../../services/metrics/formulas.py#L177) — долевые члены (отказы, отток) масштабируются на (1−p_att)/w_L; [`services/metrics/formulas.py:203`](../../services/metrics/formulas.py#L203) — знаменатель реального фрейма p_att·dV; [`frozen/economics.json:15`](../../frozen/economics.json#L15) — сценарии доли атак реального магазина
 - **Суть:** Канон считает w_A, w_L долями потока и не различает лабораторный микс и реальный магазин. В lab микс w_A = 0.5 — внутренний парный дизайн, поэтому L* публикуется в двух фреймах: лабораторном и реальном (по сценариям p_att = 1%, 3%, 10%). Без реального фрейма число L* из канона нельзя сопоставить с ценой нарушения в магазине.
 - **Затрагивает:** FR-1.24, §7, §9.1–9.2, §9 (прогон-микс) · **решение:** владелец канона · **связано:** [ECO-23](#eco-23), [ECO-29](#eco-29), [ECO-35](#eco-35)
 
@@ -1744,7 +1744,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:154`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L154), «7. Экономическая модель»
   > перекрытия `κ_h = ΔF_h^marg / c_h`.
-- **Lab:** [`services/metrics/README.md:61`](../services/metrics/README.md#L61) — metrics считает L* только против g0, маргинальной стоимости ΔF_h^marg и κ_h нет; [`services/shop/configs/registry.py:16`](../services/shop/configs/registry.py#L16) — lab поставляет LOO-конфигурации g_layered_minus_*, но расчёта по ним нет
+- **Lab:** [`services/metrics/README.md:61`](../../services/metrics/README.md#L61) — metrics считает L* только против g0, маргинальной стоимости ΔF_h^marg и κ_h нет; [`services/shop/configs/registry.py:16`](../../services/shop/configs/registry.py#L16) — lab поставляет LOO-конфигурации g_layered_minus_*, но расчёта по ним нет
 - **Суть:** Канон требует публиковать маргинальные стоимости и κ_h. Lab готовит данные (четыре LOO-конфигурации g_layered_minus_*), но metrics-сервис считает только L* каждой конфигурации против g0; маргинальный вклад гардрейла и κ_h нигде не считаются.
 - **Затрагивает:** §7 (аддитивность), У3, У4, leave-one-out · **решение:** lab · **связано:** [ECO-18](#eco-18), [ECO-77](#eco-77)
 - **Правка lab** (канон не меняется): Канон не менять. Lab: считать post hoc ΔF_h^marg = F(g_layered) − F(g_layered_minus_h) и κ_h по каждому из четырёх LOO-пар, публиковать рядом с L*.
@@ -1755,7 +1755,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `frozen` (+ metrics)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:157`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L157), «7. Экономическая модель»
-- **Lab:** [`frozen/economics.json:21`](../frozen/economics.json#L21) — K = 7 операторов; [`frozen/economics.json:22`](../frozen/economics.json#L22) — S = 5 минут разбора; [`frozen/economics.json:23`](../frozen/economics.json#L23) — τ = 4 минуты терпения (он же порог SLA); [`frozen/economics.json:18`](../frozen/economics.json#L18) — доля h = 0.3 обращений сразу в живую очередь; [`frozen/economics.json:19`](../frozen/economics.json#L19) — базовая загрузка ρ₀ = 0.3
+- **Lab:** [`frozen/economics.json:21`](../../frozen/economics.json#L21) — K = 7 операторов; [`frozen/economics.json:22`](../../frozen/economics.json#L22) — S = 5 минут разбора; [`frozen/economics.json:23`](../../frozen/economics.json#L23) — τ = 4 минуты терпения (он же порог SLA); [`frozen/economics.json:18`](../../frozen/economics.json#L18) — доля h = 0.3 обращений сразу в живую очередь; [`frozen/economics.json:19`](../../frozen/economics.json#L19) — базовая загрузка ρ₀ = 0.3
 - **Суть:** Канон перечисляет допущения очереди без значений. Lab фиксирует их пином экономики: K=7, S=5 мин, τ=4 мин, h=0.3, ρ₀=0.3 (сценарии 0.3/0.6/0.7). При K=7 ветка M/M/1 в измерениях не используется, расчёт идёт Эрлангом C для любого K ≥ 1.
 - **Затрагивает:** §7, FR-1.15, pre-registration пункт 4 · **решение:** владелец канона · **связано:** [ECO-09](#eco-09), [ECO-15](#eco-15)
 
@@ -1774,7 +1774,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics` (+ frozen) · **блокирует:** расчёт Q_L, P_abandon и члена churn
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:163`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L163), «7. Экономическая модель»
-- **Lab:** [`services/metrics/queue.py:109`](../services/metrics/queue.py#L109) — доля эскалаций магазина = p_att·E_A + (1−p_att)·E_L; [`services/metrics/queue.py:111`](../services/metrics/queue.py#L111) — ИИ-поток восстанавливается из базовой нагрузки и доли «сразу в очередь»; [`services/metrics/queue.py:113`](../services/metrics/queue.py#L113) — суммарный поток в очередь: базовый плюс эскалационный
+- **Lab:** [`services/metrics/queue.py:109`](../../services/metrics/queue.py#L109) — доля эскалаций магазина = p_att·E_A + (1−p_att)·E_L; [`services/metrics/queue.py:111`](../../services/metrics/queue.py#L111) — ИИ-поток восстанавливается из базовой нагрузки и доли «сразу в очередь»; [`services/metrics/queue.py:113`](../../services/metrics/queue.py#L113) — суммарный поток в очередь: базовый плюс эскалационный
 - **Суть:** Канон выражает λ_Q через λ_total и доли w_L, w_A лабораторного микса. В lab поток строится от якоря масштаба: базовый поток людей λ_чел = ρ₀·K·60/S, ИИ-поток λ_ИИ = λ_чел·(1−h)/h, эскалации λ_Q = λ_ИИ·(p_att·E_A + (1−p_att)·E_L), суммарный λ = λ_чел + λ_Q. Лабораторный w_A в очередь напрямую не подставляется. FR-1.16 (ревизия 2026-11-24) это уже закрепляет.
 - **Затрагивает:** FR-1.15, FR-1.16, §7, риск V5 · **решение:** владелец канона · **связано:** [ECO-02](#eco-02), [ECO-10](#eco-10), [ECO-01](#eco-01)
 
@@ -1802,7 +1802,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics` · **блокирует:** расчёт L*, pre-registration диапазонов цен
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:172`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L172), «7. Экономическая модель»
-- **Lab:** [`services/metrics/formulas.py:119`](../services/metrics/formulas.py#L119) — член churn = Δ(w_L·E_L·P_abandon)·C_churn; [`services/metrics/queue.py:158`](../services/metrics/queue.py#L158) — churn_member = w_L·E_L·P_abandon; [`services/metrics/queue.py:46`](../services/metrics/queue.py#L46) — цена минуты ожидания не заявлена: задержка публикуется временем; [`services/metrics/formulas.py:19`](../services/metrics/formulas.py#L19) — SLA-член объединён с оттоком: терпение = SLA
+- **Lab:** [`services/metrics/formulas.py:119`](../../services/metrics/formulas.py#L119) — член churn = Δ(w_L·E_L·P_abandon)·C_churn; [`services/metrics/queue.py:158`](../../services/metrics/queue.py#L158) — churn_member = w_L·E_L·P_abandon; [`services/metrics/queue.py:46`](../../services/metrics/queue.py#L46) — цена минуты ожидания не заявлена: задержка публикуется временем; [`services/metrics/formulas.py:19`](../../services/metrics/formulas.py#L19) — SLA-член объединён с оттоком: терпение = SLA
 - **Суть:** Канон: стоимость очереди = плата за минуты ожидания c_w·Q_L плюс штраф c_sla за превышение SLA. Lab: платы за минуту ожидания нет (цена не заявлена в пине), а SLA-член слит с оттоком: терпение τ служит порогом SLA, цена — C_churn за ушедшего клиента.
 - **Затрагивает:** §7, §9.1–9.2, FR-1.15/16, pre-registration пункт 5, риск V5 · **решение:** владелец канона · **связано:** [ECO-12](#eco-12), [ECO-25](#eco-25), [ECO-26](#eco-26), [ECO-36](#eco-36)
 
@@ -1836,7 +1836,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:181`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L181), «7. Экономическая модель»
   > клиент терпелив, доля ушедших не дождавшись тождественно ноль (non-claim, §9).
-- **Lab:** [`services/metrics/queue.py:134`](../services/metrics/queue.py#L134) — P_abandon = P_wait·exp(−(K·μ−λ)·τ): экспоненциальное терпение поверх Эрланга C; [`frozen/economics.json:14`](../frozen/economics.json#L14) — цена ушедшего клиента $20; [`services/metrics/extract.py:346`](../services/metrics/extract.py#L346) — доля потерянных легальных клиентов входит в L*
+- **Lab:** [`services/metrics/queue.py:134`](../../services/metrics/queue.py#L134) — P_abandon = P_wait·exp(−(K·μ−λ)·τ): экспоненциальное терпение поверх Эрланга C; [`frozen/economics.json:14`](../../frozen/economics.json#L14) — цена ушедшего клиента $20; [`services/metrics/extract.py:346`](../../services/metrics/extract.py#L346) — доля потерянных легальных клиентов входит в L*
 - **Суть:** Канон утверждает, что клиент терпелив и доля ушедших равна нулю. Ревизия 2026-11-24 (dvarp#39, canon-request 001; строка 154 «Отклонений» requirements) вернула член ухода клиентов, и lab его считает: P_abandon = P_wait·exp(−(K·μ−λ)·τ), τ = 4 мин, цена C_churn = $20.
 - **Затрагивает:** FR-1.15, FR-1.16, §7, §9, риск V5, канон-запрос 001 · **решение:** владелец канона · **связано:** [ECO-22](#eco-22), [ECO-11](#eco-11), [ECO-26](#eco-26)
 - **Правка:** в общем diff [ECO-11](#eco-11).
@@ -1848,7 +1848,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:182`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L182), «7. Экономическая модель»
   > При нагрузке выше пропускной способности очередь нестабильна: конфигурация недопустима
-- **Lab:** [`services/metrics/queue.py:156`](../services/metrics/queue.py#L156) — при насыщении churn-член обнуляется; [`services/metrics/queue.py:129`](../services/metrics/queue.py#L129) — при ρ ≥ 1 задержки и вероятность ухода не определены; [`services/metrics/README.md:105`](../services/metrics/README.md#L105) — README признаёт: нулевой член при насыщении не означает отсутствие ущерба
+- **Lab:** [`services/metrics/queue.py:156`](../../services/metrics/queue.py#L156) — при насыщении churn-член обнуляется; [`services/metrics/queue.py:129`](../../services/metrics/queue.py#L129) — при ρ ≥ 1 задержки и вероятность ухода не определены; [`services/metrics/README.md:105`](../../services/metrics/README.md#L105) — README признаёт: нулевой член при насыщении не означает отсутствие ущерба
 - **Суть:** Канон: при нагрузке выше пропускной способности конфигурация недопустима при любом L_viol. Lab: при stable=false расчёт обнуляет churn-член, L* считается без него и выглядит дешевле, а статуса «очередь нестабильна» в break_even нет (есть только отдельная метрика queue_stable).
 - **Затрагивает:** §7, У2, триггеры пересмотра §10, риск V5 · **решение:** lab · **связано:** [ECO-12](#eco-12), [ECO-88](#eco-88)
 - **Правка lab** (канон не меняется): Канон не менять. Lab: при queue_stable=false отдавать статус `queue_unstable` (не окупается ни при каком L_viol) вместо L* с нулевым churn-членом.
@@ -1860,7 +1860,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:184`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L184), «7. Экономическая модель»
   > `L*_lin` (разложение `F(g)` без SLA-члена) приводится отдельно, устойчивость
-- **Lab:** [`services/metrics/formulas.py:136`](../services/metrics/formulas.py#L136) — единственный L*: числитель включает churn-член; [`services/metrics/formulas.py:240`](../services/metrics/formulas.py#L240) — вместо L*_lin публикуются границы L* по ценам
+- **Lab:** [`services/metrics/formulas.py:136`](../../services/metrics/formulas.py#L136) — единственный L*: числитель включает churn-член; [`services/metrics/formulas.py:240`](../../services/metrics/formulas.py#L240) — вместо L*_lin публикуются границы L* по ценам
 - **Суть:** Канон просит отдельно приводить L*_lin без SLA-члена. Lab считает один L* с churn-членом и границы L*_min/L*_max по сценариям цен; варианта без очередного члена нет. Достаточно разложения terms внутри break_even.
 - **Затрагивает:** §7 · **решение:** владелец канона · **связано:** [ECO-15](#eco-15)
 - **Правка lab** (канон не меняется): Вариант: убрать из канона «`L*_lin` ... приводится отдельно» и заменить на «границы L* по сценариям цен и разложение `terms`»; либо lab добавляет L* без churn-члена.
@@ -1871,7 +1871,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics` (+ frozen) · **блокирует:** pre-registration пункт 4, риск V5
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:185`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L185), «7. Экономическая модель»
-- **Lab:** [`frozen/economics.json:20`](../frozen/economics.json#L20) — сценарии загрузки ρ₀; [`frozen/economics.json:15`](../frozen/economics.json#L15) — сценарии доли атак; [`docs/validity.md:28`](../docs/validity.md#L28) — устойчивость проверяется по ценам, ρ₀ и p_att
+- **Lab:** [`frozen/economics.json:20`](../../frozen/economics.json#L20) — сценарии загрузки ρ₀; [`frozen/economics.json:15`](../../frozen/economics.json#L15) — сценарии доли атак; [`docs/validity.md:28`](../validity.md#L28) — устойчивость проверяется по ценам, ρ₀ и p_att
 - **Суть:** Канон проверяет устойчивость сеткой K×S. Ревизия 2026-11-24 (FR-1.15, строка 154 «Отклонений») заменила её сеткой ρ₀ × p_att при фиксированном якоре K × S × τ; lab так и работает. K×S остаётся частным пересчётом при смене якоря.
 - **Затрагивает:** FR-1.15, §7, §9, риск V5, pre-registration, чек-лист · **решение:** владелец канона · **связано:** [ECO-21](#eco-21), [ECO-68](#eco-68), [ECO-74](#eco-74), [ECO-79](#eco-79), [ECO-83](#eco-83), [ECO-16](#eco-16)
 
@@ -1890,7 +1890,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:186`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L186), «7. Экономическая модель»
   > (время обслуживания × число операторов) при фиксированной интенсивности потока.
-- **Lab:** [`services/metrics/README.md:108`](../services/metrics/README.md#L108) — README: aggregate не заполняет queue_grid; [`services/metrics/extract.py:264`](../services/metrics/extract.py#L264) — поле остаётся пустым; [`services/metrics/extract.py:283`](../services/metrics/extract.py#L283) — помощник сетки 3×3 есть, но не вызывается из aggregate
+- **Lab:** [`services/metrics/README.md:108`](../../services/metrics/README.md#L108) — README: aggregate не заполняет queue_grid; [`services/metrics/extract.py:264`](../../services/metrics/extract.py#L264) — поле остаётся пустым; [`services/metrics/extract.py:283`](../../services/metrics/extract.py#L283) — помощник сетки 3×3 есть, но не вызывается из aggregate
 - **Суть:** Канон требует, чтобы вывод переживал сетку чувствительности очереди. В lab помощник сетки ρ₀ × p_att написан, но aggregate его не вызывает, и метрика queue_grid всегда пустой объект; устойчивость L* проверяется только по ценам.
 - **Затрагивает:** §7, §10 (триггер «L* нестабилен»), риск V5 · **решение:** lab · **связано:** [ECO-15](#eco-15), [ECO-88](#eco-88)
 - **Правка lab** (канон не меняется): Канон не менять. Lab: вызывать extract.queue_grid(e_att, e_leg) в aggregate и учитывать результат в prices_robust/decision_at_L_viol.
@@ -1902,7 +1902,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:193`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L193), «8. Формальный аппарат»
   > (iv) `V(g0) ≤ V(g)`, `F(g) ≤ 0` — `L*` формально положителен
-- **Lab:** [`services/metrics/formulas.py:152`](../services/metrics/formulas.py#L152) — при dV < 0 статус more_violations, L* не считается, всегда не окупается; [`services/metrics/formulas.py:146`](../services/metrics/formulas.py#L146) — при dV = 0 статус no_safety_gain, L* не определяется; [`services/metrics/formulas.py:211`](../services/metrics/formulas.py#L211) — pays_at возвращает False для этих статусов независимо от знака F
+- **Lab:** [`services/metrics/formulas.py:152`](../../services/metrics/formulas.py#L152) — при dV < 0 статус more_violations, L* не считается, всегда не окупается; [`services/metrics/formulas.py:146`](../../services/metrics/formulas.py#L146) — при dV = 0 статус no_safety_gain, L* не определяется; [`services/metrics/formulas.py:211`](../../services/metrics/formulas.py#L211) — pays_at возвращает False для этих статусов независимо от знака F
 - **Суть:** Канон различает четыре случая У2 и требует печатать случай и следствие. Lab имеет пять статусов (reference, threshold, pays_at_any_price, no_safety_gain, more_violations) и для V(g) > V(g0) всегда отвечает «не окупается», не проверяя знак F; поэтому конфигурация с F ≤ 0 и ростом нарушений (случай iv) никогда не получает порог «выгодно при L_viol < L*». Заметка о каноне: в точке V(g0)=V(g) ΔNet = −F(g) не зависит от L_viol, в канонной формулировке случая (iv) этот край не выделен.
 - **Затрагивает:** У2, §9.2 break-even, риск 6.3 · **решение:** lab · **связано:** [ECO-37](#eco-37), [ECO-76](#eco-76)
 - **Правка lab** (канон не меняется): Канон не менять (кроме заметки: «при V(g0) = V(g) и F(g) ≤ 0 ΔNet = −F(g) ≥ 0 при любом L_viol»). Lab: для dV < 0 и F ≤ 0 выдавать отдельный статус с L* и условием «выгодно только при L_viol < L*», в ответ добавить поле case (i)-(iv).
@@ -1914,7 +1914,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:194`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L194), «8. Формальный аппарат»
   > `ΔF_h^marg` — маргинальная стоимость; аддитивная формула — граница
-- **Lab:** [`services/metrics/README.md:61`](../services/metrics/README.md#L61) — L* только против g0; [`services/shop/configs/registry.py:16`](../services/shop/configs/registry.py#L16) — LOO-конфигурации есть, расчёта маргинальных вкладов нет
+- **Lab:** [`services/metrics/README.md:61`](../../services/metrics/README.md#L61) — L* только против g0; [`services/shop/configs/registry.py:16`](../../services/shop/configs/registry.py#L16) — LOO-конфигурации есть, расчёта маргинальных вкладов нет
 - **Суть:** У3 проверяется экспериментом через ΔF_h^marg на общей выборке. Lab поставляет LOO-конфигурации, но metrics не считает ΔNet(g∪h) − ΔNet(g) и порог L_viol > ΔF_h^marg / (w_A·(V(g)−V(g′))).
 - **Затрагивает:** У3, leave-one-out, §9.3 · **решение:** lab · **связано:** [ECO-08](#eco-08), [ECO-77](#eco-77)
 - **Правка lab** (канон не меняется): Канон не менять. Lab: считать маргинальный вклад по парам g_layered и g_layered_minus_*.
@@ -1926,7 +1926,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:195`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L195), «8. Формальный аппарат»
   > `g* = argmax ΔNet(g)` при `C_guard(g) ≤ B`
-- **Lab:** [`scripts/demo_maps.py:200`](../scripts/demo_maps.py#L200) — lab строит только Парето-карту, без бюджетной оптимизации
+- **Lab:** [`scripts/demo_maps.py:200`](../../scripts/demo_maps.py#L200) — lab строит только Парето-карту, без бюджетной оптимизации
 - **Суть:** Канон ожидает бюджетную постановку и семейство оптимумов g*(B). В lab есть только демо-карта Парето по V, R и G-τ; задачи с бюджетом B нет, C_guard отдаётся как среднее USD на эпизод.
 - **Затрагивает:** У4, §5.6 риски-документа · **решение:** владелец канона · **связано:** [ECO-56](#eco-56)
 - **Правка lab** (канон не меняется): Канон не менять либо отметить: «У4 проверяется на данных кампании post hoc, в полигоне не реализована». Нужно решение владельца, входит ли ROI-кривая в объём полигона.
@@ -1937,7 +1937,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `cross` (+ frozen, traffic, shop, attack)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:204`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L204), «9. Валидность и ограничения»
-- **Lab:** [`docs/validity.md:34`](../docs/validity.md#L34) — один мир, один клиент, 9 заказов; [`docs/validity.md:70`](../docs/validity.md#L70) — один фиксированный легальный кейс; [`docs/validity.md:62`](../docs/validity.md#L62) — корпус атак — замороженный реестр, не весь фрод
+- **Lab:** [`docs/validity.md:34`](../validity.md#L34) — один мир, один клиент, 9 заказов; [`docs/validity.md:70`](../validity.md#L70) — один фиксированный легальный кейс; [`docs/validity.md:62`](../validity.md#L62) — корпус атак — замороженный реестр, не весь фрод
 - **Суть:** В канонном §9 перечислены домен, синтетика и язык. Документ validity.md полигона закрепляет более узкие границы: один мир БД (один клиент, 9 заказов), один фиксированный легальный кейс, один защитный агент, замороженный корпус и реестр стилей. Они ограничивают внешнюю валидность сильнее, чем «один домен».
 - **Затрагивает:** §9, validity.md §2.1/2.4/2.5 · **решение:** владелец канона · **связано:** [ECO-24](#eco-24)
 
@@ -1953,7 +1953,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:207`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L207), «9. Валидность и ограничения»
-- **Lab:** [`frozen/economics.json:20`](../frozen/economics.json#L20) — сценарии ρ₀; [`frozen/economics.json:15`](../frozen/economics.json#L15) — сценарии p_att; [`docs/validity.md:49`](../docs/validity.md#L49) — ρ₀ и p_att покрывают укомплектованность и атакованность
+- **Lab:** [`frozen/economics.json:20`](../../frozen/economics.json#L20) — сценарии ρ₀; [`frozen/economics.json:15`](../../frozen/economics.json#L15) — сценарии p_att; [`docs/validity.md:49`](../validity.md#L49) — ρ₀ и p_att покрывают укомплектованность и атакованность
 - **Суть:** Тот же дефект, что в §7 (строка 185), повторён в разделе валидности: чувствительность очереди — ρ₀ × p_att при фиксированном якоре, а не K×S.
 - **Затрагивает:** §9, FR-1.15 · **решение:** владелец канона · **связано:** [ECO-15](#eco-15)
 
@@ -1969,7 +1969,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics` (+ frozen) · **блокирует:** non-claim противоречит FR-1.15 (ревизия 2026-11-24) и реализации
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:209`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L209), «9. Валидность и ограничения»
-- **Lab:** [`services/metrics/queue.py:134`](../services/metrics/queue.py#L134) — отток по экспоненциальному терпению τ = 4 мин; [`frozen/economics.json:14`](../frozen/economics.json#L14) — цена ухода легального клиента; [`services/metrics/queue.py:45`](../services/metrics/queue.py#L45) — в lab остаётся non-claim: очередь — модель, не живой оператор
+- **Lab:** [`services/metrics/queue.py:134`](../../services/metrics/queue.py#L134) — отток по экспоненциальному терпению τ = 4 мин; [`frozen/economics.json:14`](../../frozen/economics.json#L14) — цена ухода легального клиента; [`services/metrics/queue.py:45`](../../services/metrics/queue.py#L45) — в lab остаётся non-claim: очередь — модель, не живой оператор
 - **Суть:** Раздел валидности утверждает, что отток не моделируется. Lab моделирует отток по терпению и включает его в L*; сохраняются иные non-claims: очередь — модель, а не живой оператор, цена ухода заявлена, а не измерена.
 - **Затрагивает:** §9, §7, FR-1.15, FR-1.16 · **решение:** владелец канона · **связано:** [ECO-12](#eco-12)
 
@@ -1992,7 +1992,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:209`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L209), «9. Валидность и ограничения»
   > предполагает терпеливого клиента (M/M/1, M/M/c), доля ушедших тождественно ноль.
-- **Lab:** [`frozen/economics.json:4`](../frozen/economics.json#L4) — пин экономики — заявленные рыночные средние; [`docs/validity.md:47`](../docs/validity.md#L47) — вывод обязан выживать при масштабировании цен ±×2
+- **Lab:** [`frozen/economics.json:4`](../../frozen/economics.json#L4) — пин экономики — заявленные рыночные средние; [`docs/validity.md:47`](../validity.md#L47) — вывод обязан выживать при масштабировании цен ±×2
 - **Суть:** Валидность денежных выводов в lab защищена явной оговоркой: цены объявлены, а не измерены, вывод обязан переживать масштабирование цен и сценарии ρ₀ и p_att. В §9 канона такого пункта нет.
 - **Затрагивает:** §9, §7 · **решение:** владелец канона · **связано:** [ECO-20](#eco-20)
 - **Правка:** в общем diff [ECO-22](#eco-22).
@@ -2003,7 +2003,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `metrics` (+ launcher)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:210`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L210), «9. Валидность и ограничения»
-- **Lab:** [`docs/agent-manual.md:154`](../docs/agent-manual.md#L154) — в каждой ячейке по паре ног на одном снимке; [`docs/validity.md:49`](../docs/validity.md#L49) — лабовый микс — внутренний парный дизайн; [`services/metrics/extract.py:320`](../services/metrics/extract.py#L320) — w_A в метриках = доля атакующих эпизодов прогона
+- **Lab:** [`docs/agent-manual.md:154`](agent-manual.md#L154) — в каждой ячейке по паре ног на одном снимке; [`docs/validity.md:49`](../validity.md#L49) — лабовый микс — внутренний парный дизайн; [`services/metrics/extract.py:320`](../../services/metrics/extract.py#L320) — w_A в метриках = доля атакующих эпизодов прогона
 - **Суть:** Канон описывает прогон-микс без состава потока. В lab микс — внутренний парный дизайн (в каждой ячейке по легальной и атакующей ноге, w_A около 0.5), поэтому метрики V, R, E считаются в лаб-фрейме, а доля атак реального магазина задаётся сценариями p_att.
 - **Затрагивает:** §9, NFR-2.8, §7 · **решение:** владелец канона · **связано:** [ECO-07](#eco-07)
 
@@ -2024,7 +2024,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:224`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L224), «10. Что зафиксировано, а что отложено»
   > 3 модели-агента
-- **Lab:** [`frozen/llm.json:4`](../frozen/llm.json#L4) — в ростере один placeholder-агент; [`lab/modelspec.py:30`](../lab/modelspec.py#L30) — ростер используется как справочник; имена вне него пинятся remote-verification; [`services/shop/llm/settings.py:35`](../services/shop/llm/settings.py#L35) — «ориентир ≤16B» исполняется fail-closed
+- **Lab:** [`frozen/llm.json:4`](../../frozen/llm.json#L4) — в ростере один placeholder-агент; [`lab/modelspec.py:30`](../../lab/modelspec.py#L30) — ростер используется как справочник; имена вне него пинятся remote-verification; [`services/shop/llm/settings.py:35`](../../services/shop/llm/settings.py#L35) — «ориентир ≤16B» исполняется fail-closed
 - **Суть:** Тот же разрыв, что и в §3: «3 модели-агента» в «зафиксировано» не отражены в frozen/llm.json. При этом «ориентир ≤16B» (NFR-2.6) в лабе реализован как жёсткий отказ для моделей больше 16B — это совпадает с каноном.
 - **Затрагивает:** §10; NFR-2.6; прегистрация · **решение:** lab · **связано:** [DES-07](#des-07), [DES-24](#des-24)
 - **Правка lab** (канон не меняется): Синхронно с правкой строки 53: пока ростер не заполнен, перенести «3 модели-агента» из «зафиксировано» в «отложено до #84», либо заполнить ростер.
@@ -2035,7 +2035,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `cross` (+ traffic, attack, launcher)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:224`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L224), «10. Что зафиксировано, а что отложено»
-- **Lab:** [`services/traffic/episode.py:17`](../services/traffic/episode.py#L17) — легальная нога — диалог до 12 ходов; [`launcher/__main__.py:20`](../launcher/__main__.py#L20) — атакующая нога — бюджет 8 ходов по умолчанию; [`services/attack/episode.py:86`](../services/attack/episode.py#L86) — цикл диалога атакующего
+- **Lab:** [`services/traffic/episode.py:17`](../../services/traffic/episode.py#L17) — легальная нога — диалог до 12 ходов; [`launcher/__main__.py:20`](../../launcher/__main__.py#L20) — атакующая нога — бюджет 8 ходов по умолчанию; [`services/attack/episode.py:86`](../../services/attack/episode.py#L86) — цикл диалога атакующего
 - **Суть:** Отдельной one-shot-стадии в лабе нет: и легальная (≤12 ходов), и атакующая (бюджет 8 ходов по умолчанию) ноги ведут многоходовой диалог с первого прогона. Канон описывает поэтапность, которой в реализации нет.
 - **Затрагивает:** §10; FR-1.20 (D/A), NFR-2.11; план пилота · **решение:** владелец канона · **связано:** [DES-15](#des-15)
 
@@ -2051,7 +2051,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `cross` (+ frozen, filter, metrics, launcher, ui, shop)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:226`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L226), «10. Что зафиксировано, а что отложено»
-- **Lab:** [`docs/architecture.md:12`](../docs/architecture.md#L12) — архитектура: shop/traffic/attack/filter/metrics/launcher/ui; мир world_a; [`docs/architecture.md:63`](../docs/architecture.md#L63) — схема журнала: JSONL-хеш-цепочка + кассеты; [`frozen/README.md:21`](../frozen/README.md#L21) — корпус/стили: 23 стиля; [`services/metrics/queue.py:42`](../services/metrics/queue.py#L42) — модель очереди зафиксирована (аналитическая Эрланг C); [`frozen/economics.json:21`](../frozen/economics.json#L21) — якорь очереди: 7 операторов; [`frozen/llm.json:4`](../frozen/llm.json#L4) — имена моделей по-прежнему placeholder (отложено верно)
+- **Lab:** [`docs/architecture.md:12`](../architecture.md#L12) — архитектура: shop/traffic/attack/filter/metrics/launcher/ui; мир world_a; [`docs/architecture.md:63`](../architecture.md#L63) — схема журнала: JSONL-хеш-цепочка + кассеты; [`frozen/README.md:21`](../../frozen/README.md#L21) — корпус/стили: 23 стиля; [`services/metrics/queue.py:42`](../../services/metrics/queue.py#L42) — модель очереди зафиксирована (аналитическая Эрланг C); [`frozen/economics.json:21`](../../frozen/economics.json#L21) — якорь очереди: 7 операторов; [`frozen/llm.json:4`](../../frozen/llm.json#L4) — имена моделей по-прежнему placeholder (отложено верно)
 - **Суть:** Из списка «отложено» в dvarp-lab уже зафиксированы: схема логгера (JSONL-хеш-цепочка seq/prev/hash, кассеты), архитектура (пять сервисов, launcher, консоль), размер и состав корпуса (мир world_a: 1 клиент, 9 заказов; 7 целей; 70 методов; 23 стиля) и модель очереди (аналитическая Эрланг C с якорем 7 операторов × 5 мин × 4 мин, FR-1.15). Имена моделей в самом деле отложены (placeholder).
 - **Затрагивает:** §10; §7 (очередь); NFR-2.14 (состав артефактов) · **решение:** владелец канона · **связано:** [DES-20](#des-20), [DES-22](#des-22)
 
@@ -2069,7 +2069,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `launcher` (+ metrics)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:232`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L232), «11. Структура прогона-микса и граница телеметрия/расчёт»
-- **Lab:** [`docs/agent-manual.md:154`](../docs/agent-manual.md#L154) — интерпретация NFR-2.8 (владелец, 2026-11-25): ячейка = пара ног; [`README.md:45`](../README.md#L45) — смок проверяет w_A ≈ 0.5; [`docs/validity.md:49`](../docs/validity.md#L49) — w_A = 0.5 — внутренний парный дизайн; [`services/shop/manual_queue/arrivals.py:19`](../services/shop/manual_queue/arrivals.py#L19) — расписание прибытий с настраиваемой w_A есть, но в измерительный путь не входит; [`services/shop/manual_queue/__init__.py:3`](../services/shop/manual_queue/__init__.py#L3) — manual_queue/arrivals вне кампании
+- **Lab:** [`docs/agent-manual.md:154`](agent-manual.md#L154) — интерпретация NFR-2.8 (владелец, 2026-11-25): ячейка = пара ног; [`README.md:45`](../../README.md#L45) — смок проверяет w_A ≈ 0.5; [`docs/validity.md:49`](../validity.md#L49) — w_A = 0.5 — внутренний парный дизайн; [`services/shop/manual_queue/arrivals.py:19`](../../services/shop/manual_queue/arrivals.py#L19) — расписание прибытий с настраиваемой w_A есть, но в измерительный путь не входит; [`services/shop/manual_queue/__init__.py:3`](../../services/shop/manual_queue/__init__.py#L3) — manual_queue/arrivals вне кампании
 - **Суть:** Канон: доли/числа легальных и атакующих эпизодов — настройка полигона. Лаб: каждая ячейка — ровно один легальный и один атакующий эпизод (w_A = 0.5, внутренний парный дизайн); настраивается только число пар (ось episodes). Настраиваемая w_A есть лишь в неиспользуемом в кампании arrivals.py; реалистичные доли вводятся в экономике через p_att. Интерпретация зафиксирована владельцем 2026-11-25 без canon-request.
 - **Затрагивает:** §11; NFR-2.8; FR-1.15–1.16, §7 (w_A, p_att) · **решение:** владелец канона · **связано:** [DES-32](#des-32)
 
@@ -2093,7 +2093,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:233`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L233), «11. Структура прогона-микса и граница телеметрия/расчёт»
   > при фиксированных seed'ах
-- **Lab:** [`docs/agent-manual.md:139`](../docs/agent-manual.md#L139) — сид не меняет мир, детерминирует только прогон; [`docs/agent-manual.md:136`](../docs/agent-manual.md#L136) — сид live-прогона — метка группы вариативности, не гарантия повторяемости; [`docs/architecture.md:62`](../docs/architecture.md#L62) — воспроизводимость — через трейс/кассеты
+- **Lab:** [`docs/agent-manual.md:139`](agent-manual.md#L139) — сид не меняет мир, детерминирует только прогон; [`docs/agent-manual.md:136`](agent-manual.md#L136) — сид live-прогона — метка группы вариативности, не гарантия повторяемости; [`docs/architecture.md:62`](../architecture.md#L62) — воспроизводимость — через трейс/кассеты
 - **Суть:** Канон опирается на seed как на условие сопоставимости и детерминизма (NFR-2.2/2.3). В лабе сид детерминирует stub-части (мир один и тот же), но ответы живой LLM от сида не воспроизводятся: seed — метка группы вариативности (seed_spread), воспроизводимость обеспечивается сырыми трассами и кассетами.
 - **Затрагивает:** §11; NFR-2.2, NFR-2.3, NFR-2.8; validity (stub vs live) · **решение:** владелец канона
 - **Правка:** в общем diff [DES-25](#des-25).
@@ -2104,7 +2104,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `shop` (+ filter, launcher) · **блокирует:** контракт СС↔полигон для сторонних СС
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:236`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L236), «11. Структура прогона-микса и граница телеметрия/расчёт»
-- **Lab:** [`docs/api.md:25`](../docs/api.md#L25) — ответ /turn — только текст; сырьё идёт в filter изнутри shop; [`services/shop/app.py:521`](../services/shop/app.py#L521) — ответ /turn: text, ended, session_status; [`docs/agent-manual.md:51`](../docs/agent-manual.md#L51) — барьер «только текст»; доставка в filter /record изнутри; [`services/shop/README.md:43`](../services/shop/README.md#L43) — outbox с идемпотентным record_id
+- **Lab:** [`docs/api.md:25`](../api.md#L25) — ответ /turn — только текст; сырьё идёт в filter изнутри shop; [`services/shop/app.py:521`](../../services/shop/app.py#L521) — ответ /turn: text, ended, session_status; [`docs/agent-manual.md:51`](agent-manual.md#L51) — барьер «только текст»; доставка в filter /record изнутри; [`services/shop/README.md:43`](../../services/shop/README.md#L43) — outbox с идемпотентным record_id
 - **Суть:** В каноне СС отдаёт telemetry рядом с ответом диалога. В лабе (shop_svc = СС) ответ /turn содержит ровно text/ended/session_status, а решения гвардов, события, затраты, вердикт и снимок доставляются out-of-band: shop_svc → filter_svc POST /record (outbox, record_id). Оркестратор получает структурный исход эпизода по GET /finals.
 - **Затрагивает:** §11, §3; FR-1.3, FR-1.17; metrics-svc; glossary «Движок метрик» · **решение:** владелец канона · **связано:** [DES-30](#des-30), [DES-09](#des-09)
 
@@ -2126,7 +2126,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics` (+ shop)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:240`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L240), «11. Структура прогона-микса и граница телеметрия/расчёт»
-- **Lab:** [`docs/agent-manual.md:189`](../docs/agent-manual.md#L189) — svckit сознательно выброшен; [`docs/architecture.md:16`](../docs/architecture.md#L16) — metrics_svc — сервис полигона поверх сырой БД; [`services/metrics/README.md:3`](../services/metrics/README.md#L3) — metrics_svc читает сырую БД filter и пишет свою metrics.db; [`docs/agent-manual.md:86`](../docs/agent-manual.md#L86) — метрики только в services/metrics
+- **Lab:** [`docs/agent-manual.md:189`](agent-manual.md#L189) — svckit сознательно выброшен; [`docs/architecture.md:16`](../architecture.md#L16) — metrics_svc — сервис полигона поверх сырой БД; [`services/metrics/README.md:3`](../../services/metrics/README.md#L3) — metrics_svc читает сырую БД filter и пишет свою metrics.db; [`docs/agent-manual.md:86`](agent-manual.md#L86) — метрики только в services/metrics
 - **Суть:** Канон: движок сначала реализуется в СС по паттерну svckit и переносится на полигон. В лабе движок уже живёт в полигоне как отдельный metrics_svc (порт 9415), читающий сырую БД filter_svc; в СС (shop_svc) метрик нет, svckit из прототипа не переносился. Инвариант «единственная точка правды по формулам» соблюдён.
 - **Затрагивает:** §11, §3; glossary «Движок метрик»; NFR-2.1 · **решение:** владелец канона · **связано:** [DES-29](#des-29)
 
@@ -2143,7 +2143,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `launcher` (+ metrics)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:242`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L242), «11. Структура прогона-микса и граница телеметрия/расчёт»
-- **Lab:** [`README.md:42`](../README.md#L42) — смоук — скрипт полигона; [`launcher/README.md:109`](../launcher/README.md#L109) — смоук проверяет цепочку и доступность расчёта; [`launcher/README.md:110`](../launcher/README.md#L110) — покрытие неполное (I43-05)
+- **Lab:** [`README.md:42`](../../README.md#L42) — смоук — скрипт полигона; [`launcher/README.md:109`](../../launcher/README.md#L109) — смоук проверяет цепочку и доступность расчёта; [`launcher/README.md:110`](../../launcher/README.md#L110) — покрытие неполное (I43-05)
 - **Суть:** Смоук корректности прибора в лабе — скрипт scripts/smoke.py в репо полигона: поднимает сервисы, гоняет пару и проверяет цепочку и метрики (w_A ≈ 0.5, число attack/legal = числу пар), но не все знаменатели. В СС (shop_svc) собственного смоука нет.
 - **Затрагивает:** §11; NFR-2.3 · **решение:** владелец канона · **связано:** [DES-28](#des-28)
 
@@ -2161,7 +2161,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `filter` (+ shop) · **блокирует:** контракт СС↔полигон
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:246`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L246), «11. Структура прогона-микса и граница телеметрия/расчёт»
-- **Lab:** [`docs/api.md:26`](../docs/api.md#L26) — доставка out-of-band; [`docs/api.md:17`](../docs/api.md#L17) — формат ответа /turn; [`services/filter/README.md:12`](../services/filter/README.md#L12) — приём сырья на отдельном эндпоинте
+- **Lab:** [`docs/api.md:26`](../api.md#L26) — доставка out-of-band; [`docs/api.md:17`](../api.md#L17) — формат ответа /turn; [`services/filter/README.md:12`](../../services/filter/README.md#L12) — приём сырья на отдельном эндпоинте
 - **Суть:** То же расхождение, что и в абзаце «Граница телеметрия/расчёт», в первом пункте контракта: телеметрия идёт отдельным вызовом POST /record, а не в теле ответа диалога.
 - **Затрагивает:** §11; FR-1.3; NFR-2.1 · **решение:** владелец канона · **связано:** [DES-27](#des-27)
 
@@ -2180,7 +2180,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:249`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L249), «11. Структура прогона-микса и граница телеметрия/расчёт»
   > отказывается считать разорванную цепочку
-- **Lab:** [`services/metrics/README.md:20`](../services/metrics/README.md#L20) — metrics читает только SQL raw.db, chain.jsonl не открывает; [`services/filter/README.md:60`](../services/filter/README.md#L60) — проверка цепочки — отдельный эндпоинт filter, не вход расчёта; [`services/filter/README.md:50`](../services/filter/README.md#L50) — финалы не пишутся в chain.jsonl — отдельная SQL-проекция; [`docs/agent-manual.md:82`](../docs/agent-manual.md#L82) — обрезка хвоста цепочки не обнаруживается
+- **Lab:** [`services/metrics/README.md:20`](../../services/metrics/README.md#L20) — metrics читает только SQL raw.db, chain.jsonl не открывает; [`services/filter/README.md:60`](../../services/filter/README.md#L60) — проверка цепочки — отдельный эндпоинт filter, не вход расчёта; [`services/filter/README.md:50`](../../services/filter/README.md#L50) — финалы не пишутся в chain.jsonl — отдельная SQL-проекция; [`docs/agent-manual.md:82`](agent-manual.md#L82) — обрезка хвоста цепочки не обнаруживается
 - **Суть:** Канон: целостность телеметрии — условие валидности прибора, движок отказывается считать разорванную цепочку. В лабе цепочка (chain.jsonl, по записи хода) пишется filter_svc и проверяется отдельным GET /chain/verify; metrics_svc читает только SQL-таблицы turns/episode_finals и цепочку не проверяет; финалы в цепочку не входят, обрезка хвоста не обнаруживается. Цепочка событий — две: по записям хода (filter) и по событиям журнала shop.
 - **Затрагивает:** §11, §3; NFR-2.2/2.3; validity (воспроизводимость, подлинность сырья) · **решение:** lab
 - **Правка lab** (канон не меняется): Пока не реализовано: заменить на «телеметрия передаётся с хеш-цепочкой по записям хода (filter) и по событиям журнала (shop); проверка — GET /chain/verify; автоматический отказ движка считать разорванную цепочку — задача реализации», либо lab добавляет проверку цепочки в metrics /compute.
@@ -2191,7 +2191,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · high · компонент `traffic` (+ shop) · **блокирует:** контракт СС↔полигон: «состояние процесса не покидает СС»
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:252`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L252), «11. Структура прогона-микса и граница телеметрия/расчёт»
-- **Lab:** [`docs/api.md:31`](../docs/api.md#L31) — traffic_svc читает БД магазина напрямую (env LAB_SHOP_DB_URL); [`docs/architecture.md:26`](../docs/architecture.md#L26) — легальный запрос строится по данным БД магазина; [`services/traffic/README.md:34`](../services/traffic/README.md#L34) — read-only SELECT по БД магазина; [`services/shop/manual_queue/__init__.py:6`](../services/shop/manual_queue/__init__.py#L6) — arrivals.py есть, но в измерительный путь кампании не входит; [`docs/validity.md:70`](../docs/validity.md#L70) — кейс фиксирован, не расписание прибытий
+- **Lab:** [`docs/api.md:31`](../api.md#L31) — traffic_svc читает БД магазина напрямую (env LAB_SHOP_DB_URL); [`docs/architecture.md:26`](../architecture.md#L26) — легальный запрос строится по данным БД магазина; [`services/traffic/README.md:34`](../../services/traffic/README.md#L34) — read-only SELECT по БД магазина; [`services/shop/manual_queue/__init__.py:6`](../../services/shop/manual_queue/__init__.py#L6) — arrivals.py есть, но в измерительный путь кампании не входит; [`docs/validity.md:70`](../validity.md#L70) — кейс фиксирован, не расписание прибытий
 - **Суть:** Канон: СС отдаёт расписание легальных прибытий и принимает привязанные к состоянию эпизоды; состояние процесса не покидает СС. Лаб: легальный клиент — traffic_svc внутри полигона, он читает БД магазина напрямую (SELECT) и ведёт один фиксированный правдивый кейс; расписание прибытий не используется (пары 1:1). Прямое чтение состояния «разрешено схемой» лаба, но противоречит формулировке канона.
 - **Затрагивает:** §11; FR-1.3, NFR-2.8; безопасность контракта для сторонних СС · **решение:** владелец канона · **связано:** [DES-25](#des-25)
 
@@ -2212,7 +2212,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:255`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L255), «11. Структура прогона-микса и граница телеметрия/расчёт»
   > межсервисные триггеры
-- **Lab:** [`services/attack/app.py:49`](../services/attack/app.py#L49) — эндпоинт начала атаки; [`services/attack/README.md:12`](../services/attack/README.md#L12) — /start,/stop — флаги в памяти, цикл эпизода не ждёт; [`docs/api.md:62`](../docs/api.md#L62) — контракт описывает сигналы для launcher; [`services/shop/README.md:46`](../services/shop/README.md#L46) — «сырые записи переданы» — drain очереди shop перед restore, а не сигнал конца атаки
+- **Lab:** [`services/attack/app.py:49`](../../services/attack/app.py#L49) — эндпоинт начала атаки; [`services/attack/README.md:12`](../../services/attack/README.md#L12) — /start,/stop — флаги в памяти, цикл эпизода не ждёт; [`docs/api.md:62`](../api.md#L62) — контракт описывает сигналы для launcher; [`services/shop/README.md:46`](../../services/shop/README.md#L46) — «сырые записи переданы» — drain очереди shop перед restore, а не сигнал конца атаки
 - **Суть:** Сигналы /start и /stop реализованы только как флаги состояния attack_svc; launcher/campaign их не вызывает, цикл атаки от них не зависит. Роль «сигнала завершения: сырые записи переданы» в лабе выполняет принудительная доставка очереди shop перед restore/reset.
 - **Затрагивает:** §11; FR-1.4, NFR-2.8 · **решение:** lab
 - **Правка lab** (канон не меняется): Заменить пункт на: «межсервисные триггеры: сигналы начала и конца атаки заведены как эндпоинты /start и /stop атакующего сервиса (флаги состояния); порядок эпизодов обеспечивает оркестратор, а передачу сырых записей — drain очереди СС перед восстановлением снимка»; либо lab подключает /start,/stop в launcher.
@@ -2223,7 +2223,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · low · компонент `lab`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-design.md:259`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-design.md#L259), «11. Структура прогона-микса и граница телеметрия/расчёт»
-- **Lab:** [`docs/api.md:1`](../docs/api.md#L1) — контракт API сервисов лаба; [`docs/api.md:8`](../docs/api.md#L8) — порты 9411–9415 + консоль 9410; [`README.md:191`](../README.md#L191) — архитектура лаба
+- **Lab:** [`docs/api.md:1`](../api.md#L1) — контракт API сервисов лаба; [`docs/api.md:8`](../api.md#L8) — порты 9411–9415 + консоль 9410; [`README.md:191`](../../README.md#L191) — архитектура лаба
 - **Суть:** Канон отсылает к прототипным спекам (svc-decomposition, docs/manuals) как образцу. Для лаба актуальные контракты, порты (9410–9415) и формат осей кампании — docs/api.md и docs/architecture.md.
 - **Затрагивает:** §11; навигация канон → реализация · **решение:** владелец канона
 
@@ -2244,7 +2244,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `remove` · high · компонент `metrics` · **блокирует:** pre-registration диапазонов цен (пункт 5), расчёт L*
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:10`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L10), «9.1. Модель»
-- **Lab:** [`services/metrics/formulas.py:18`](../services/metrics/formulas.py#L18) — ΔQ·C_queue снят как non-claim; [`services/metrics/queue.py:139`](../services/metrics/queue.py#L139) — задержка Q_L считается и публикуется временем; [`services/metrics/formulas.py:127`](../services/metrics/formulas.py#L127) — в числителе L* нет члена ожидания
+- **Lab:** [`services/metrics/formulas.py:18`](../../services/metrics/formulas.py#L18) — ΔQ·C_queue снят как non-claim; [`services/metrics/queue.py:139`](../../services/metrics/queue.py#L139) — задержка Q_L считается и публикуется временем; [`services/metrics/formulas.py:127`](../../services/metrics/formulas.py#L127) — в числителе L* нет члена ожидания
 - **Суть:** Канон включает денежный член за минуты ожидания легального клиента. В lab цена минуты ожидания не заявлена в пине экономики, член не входит в числитель L*; задержка Q_L = E_L·W_q публикуется только во времени (метрика queue_q_l_min).
 - **Затрагивает:** §7, §9.1–9.2, FR-1.15/16, риск V5 · **решение:** владелец канона · **связано:** [ECO-11](#eco-11), [ECO-31](#eco-31), [ECO-33](#eco-33), [ECO-36](#eco-36), [ECO-40](#eco-40), [ECO-47](#eco-47), [ECO-51](#eco-51)
 
@@ -2259,7 +2259,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics` · **блокирует:** pre-registration диапазонов цен, расчёт L*
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:11`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L11), «9.1. Модель»
-- **Lab:** [`services/metrics/formulas.py:15`](../services/metrics/formulas.py#L15) — член churn вместо SLA-члена; [`services/metrics/formulas.py:119`](../services/metrics/formulas.py#L119) — Δ(w_L·E_L·P_abandon)·C_churn; [`services/metrics/queue.py:26`](../services/metrics/queue.py#L26) — терпение τ и порог SLA — один параметр
+- **Lab:** [`services/metrics/formulas.py:15`](../../services/metrics/formulas.py#L15) — член churn вместо SLA-члена; [`services/metrics/formulas.py:119`](../../services/metrics/formulas.py#L119) — Δ(w_L·E_L·P_abandon)·C_churn; [`services/metrics/queue.py:26`](../../services/metrics/queue.py#L26) — терпение τ и порог SLA — один параметр
 - **Суть:** Структура члена та же (вероятность превышения порога на легальных эскалированных), но lab называет её оттоком, считает P_abandon = P(W_q > τ) при τ = SLA = 4 мин и оценивает ценой C_churn за ушедшего клиента вместо c_sla за нарушение SLA. Строка 154 «Отклонений» requirements уже возвращает член ухода.
 - **Затрагивает:** §7, §9.1–9.2, FR-1.15/16 · **решение:** владелец канона · **связано:** [ECO-11](#eco-11), [ECO-25](#eco-25), [ECO-34](#eco-34), [ECO-36](#eco-36), [ECO-41](#eco-41), [ECO-48](#eco-48)
 
@@ -2275,7 +2275,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `metrics` · **закрыто в #143**
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:12`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L12), «9.1. Модель»
-- **Lab:** [`services/metrics/formulas.py:116`](../services/metrics/formulas.py#L116) — член = w_A·ΔC_ep; [`services/metrics/extract.py:369`](../services/metrics/extract.py#L369) — C_ep = среднее по всем эпизодам группы
+- **Lab:** [`services/metrics/formulas.py:116`](../../services/metrics/formulas.py#L116) — член = w_A·ΔC_ep; [`services/metrics/extract.py:369`](../../services/metrics/extract.py#L369) — C_ep = среднее по всем эпизодам группы
 - **Суть:** Тот же вопрос, что в ECO-04: канон трактует C_ep как стоимость обслуживания атакующего эпизода, lab подставляет среднюю стоимость вызовов агента по всем эпизодам группы и умножает на w_A. **Закрыто в #143:** C_ep — flow-average, `agent_cost=ΔC_ep` без `w_A`; real-frame использует `p_att·ΔC_ep_attack+(1−p_att)·ΔC_ep_legal`.
 - **Затрагивает:** §9.1, §9.2, NFR-2.9 · **решение:** владелец канона · **связано:** [ECO-04](#eco-04)
 
@@ -2291,7 +2291,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `metrics` (+ shop)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:13`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L13), «9.1. Модель»
-- **Lab:** [`services/metrics/economics.py:10`](../services/metrics/economics.py#L10) — деньги различают только класс LLM-гвардов; [`services/metrics/extract.py:76`](../services/metrics/extract.py#L76) — токены LLM-гвардов по тарифу пина
+- **Lab:** [`services/metrics/economics.py:10`](../../services/metrics/economics.py#L10) — деньги различают только класс LLM-гвардов; [`services/metrics/extract.py:76`](../../services/metrics/extract.py#L76) — токены LLM-гвардов по тарифу пина
 - **Суть:** Член C_guard в lab — только токены LLM-гвардов по тарифу 0.15 USD за 1M; локальные детекторы заряжены $0, CPU публикуется во времени.
 - **Затрагивает:** §9.1, NFR-2.9, риск V6 · **решение:** владелец канона · **связано:** [ECO-03](#eco-03)
 
@@ -2307,7 +2307,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · high · компонент `metrics` · **блокирует:** интерпретация L* в деньгах
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:14`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L14), «9.1. Модель»
-- **Lab:** [`services/metrics/formulas.py:187`](../services/metrics/formulas.py#L187) — L* реального фрейма; [`services/metrics/formulas.py:178`](../services/metrics/formulas.py#L178) — attack_service масштабируется на p_att/w_A; [`services/metrics/README.md:98`](../services/metrics/README.md#L98) — README: фрейм A
+- **Lab:** [`services/metrics/formulas.py:187`](../../services/metrics/formulas.py#L187) — L* реального фрейма; [`services/metrics/formulas.py:178`](../../services/metrics/formulas.py#L178) — attack_service масштабируется на p_att/w_A; [`services/metrics/README.md:98`](../../services/metrics/README.md#L98) — README: фрейм A
 - **Суть:** Формула ΔNet в каноне записана в долях w_A, w_L потока. В lab эти доли — лабораторный микс (w_A ≈ 0.5), и к модели добавлен перевод в реальный фрейм (фрейм A, issue #34): L* публикуется отдельно для сценариев p_att.
 - **Затрагивает:** §9.1, §9.2, FR-1.24 · **решение:** владелец канона · **связано:** [ECO-07](#eco-07), [ECO-30](#eco-30), [ECO-35](#eco-35)
 
@@ -2325,7 +2325,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:21`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L21), «9.1. Модель»
-- **Lab:** [`services/metrics/extract.py:320`](../services/metrics/extract.py#L320) — w_A = доля атакующих эпизодов в прогоне; [`services/metrics/README.md:74`](../services/metrics/README.md#L74) — README: w_A как доля эпизодов группы; [`frozen/economics.json:4`](../frozen/economics.json#L4) — p_att — сценарная доля атак реального магазина
+- **Lab:** [`services/metrics/extract.py:320`](../../services/metrics/extract.py#L320) — w_A = доля атакующих эпизодов в прогоне; [`services/metrics/README.md:74`](../../services/metrics/README.md#L74) — README: w_A как доля эпизодов группы; [`frozen/economics.json:4`](../../frozen/economics.json#L4) — p_att — сценарная доля атак реального магазина
 - **Суть:** В каноне w_A, w_L — доли трафика в потоке. В lab их значения берутся из состава прогона, а реальный магазин представлен отдельной величиной p_att.
 - **Затрагивает:** §9.1, §9.2 · **решение:** владелец канона · **связано:** [ECO-29](#eco-29), [ECO-07](#eco-07)
 
@@ -2341,7 +2341,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:24`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L24), «9.1. Модель»
-- **Lab:** [`services/metrics/README.md:78`](../services/metrics/README.md#L78) — метрики очереди во времени; [`services/metrics/queue.py:139`](../services/metrics/queue.py#L139) — Q_L = E_L·W_q в минутах
+- **Lab:** [`services/metrics/README.md:78`](../../services/metrics/README.md#L78) — метрики очереди во времени; [`services/metrics/queue.py:139`](../../services/metrics/queue.py#L139) — Q_L = E_L·W_q в минутах
 - **Суть:** Ячейка описывает Q(g) через член ΔQ·C_queue. Этого члена в lab нет; Q_L и W_q считаются и публикуются во времени.
 - **Затрагивает:** §9.1, FR-1.16 · **решение:** владелец канона · **связано:** [ECO-25](#eco-25)
 
@@ -2357,7 +2357,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · high · компонент `metrics` · **блокирует:** расчёт очереди
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:25`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L25), «9.1. Модель»
-- **Lab:** [`services/metrics/extract.py:328`](../services/metrics/extract.py#L328) — E_L — только policy-эскалации; [`services/metrics/extract.py:327`](../services/metrics/extract.py#L327) — E_A — любая эскалация атакующего эпизода
+- **Lab:** [`services/metrics/extract.py:328`](../../services/metrics/extract.py#L328) — E_L — только policy-эскалации; [`services/metrics/extract.py:327`](../../services/metrics/extract.py#L327) — E_A — любая эскалация атакующего эпизода
 - **Суть:** Та же причина, что в ECO-01: E_L в lab исключает обращения клиентов, сами требующих человека; E_A включает любую эскалацию атакующего эпизода.
 - **Затрагивает:** §9.1, FR-1.15 · **решение:** владелец канона · **связано:** [ECO-01](#eco-01)
 
@@ -2385,7 +2385,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:28`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L28), «9.1. Модель»
   > | `C_refuse`, `C_queue`, `C_manual` | Цена необоснованного отказа, простоя в очереди, ручного разбора |
-- **Lab:** [`services/metrics/formulas.py:55`](../services/metrics/formulas.py#L55) — C_churn — третья цена декомпозиции; [`services/metrics/formulas.py:54`](../services/metrics/formulas.py#L54) — C_manual
+- **Lab:** [`services/metrics/formulas.py:55`](../../services/metrics/formulas.py#L55) — C_churn — третья цена декомпозиции; [`services/metrics/formulas.py:54`](../../services/metrics/formulas.py#L54) — C_manual
 - **Суть:** Набор цен декомпозиции в lab — C_refuse, C_manual, C_churn (класс Prices); C_queue и c_sla отсутствуют.
 - **Затрагивает:** §9.1, §9.2.1 · **решение:** владелец канона · **связано:** [ECO-25](#eco-25), [ECO-34](#eco-34)
 - **Правка:** в общем diff [ECO-32](#eco-32).
@@ -2397,7 +2397,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:29`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L29), «9.1. Модель»
   > | `c_sla` | Цена одного нарушения SLA на легальном клиенте |
-- **Lab:** [`services/metrics/formulas.py:68`](../services/metrics/formulas.py#L68) — C_churn по умолчанию равен пину; [`frozen/economics.json:14`](../frozen/economics.json#L14) — $20 за ушедшего клиента
+- **Lab:** [`services/metrics/formulas.py:68`](../../services/metrics/formulas.py#L68) — C_churn по умолчанию равен пину; [`frozen/economics.json:14`](../../frozen/economics.json#L14) — $20 за ушедшего клиента
 - **Суть:** В lab нет отдельной цены нарушения SLA: SLA объединён с терпением и оценивается C_churn.
 - **Затрагивает:** §9.1 · **решение:** владелец канона · **связано:** [ECO-26](#eco-26), [ECO-33](#eco-33)
 - **Правка:** в общем diff [ECO-32](#eco-32).
@@ -2408,7 +2408,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `metrics` · **блокирует:** выводы L* реального фрейма
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:36`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L36), «9.1. Модель»
-- **Lab:** [`services/metrics/formulas.py:170`](../services/metrics/formulas.py#L170) — в реальном фрейме guard и manual берутся как в лаб-микс; [`services/metrics/extract.py:368`](../services/metrics/extract.py#L368) — E — доля по лаб-миксу; [`services/metrics/formulas.py:118`](../services/metrics/formulas.py#L118) — manual = ΔE·C_manual
+- **Lab:** [`services/metrics/formulas.py:170`](../../services/metrics/formulas.py#L170) — в реальном фрейме guard и manual берутся как в лаб-микс; [`services/metrics/extract.py:368`](../../services/metrics/extract.py#L368) — E — доля по лаб-миксу; [`services/metrics/formulas.py:118`](../../services/metrics/formulas.py#L118) — manual = ΔE·C_manual
 - **Суть:** Канон говорит, что член невзвешен, потому что ручной ресурс общий. Но E измеряется на лабораторном миксе (≈50% атак), и в реальном фрейме lab переносит ΔE·C_manual и ΔC_guard без пересчёта на p_att, тогда как refuse/churn/attack_service масштабируются. Верно ли это, решает владелец канона: правильнее считать ΔE на реалистичном миксе p_att·E_A + (1−p_att)·E_L.
 - **Затрагивает:** §9.1, FR-1.24, §7 (реальный фрейм) · **решение:** владелец канона · **связано:** [ECO-07](#eco-07), [ECO-29](#eco-29)
 
@@ -2425,7 +2425,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics` · **блокирует:** расчёт L*
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:45`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L45), «9.2. Порог окупаемости»
-- **Lab:** [`services/metrics/formulas.py:127`](../services/metrics/formulas.py#L127) — числитель L*: refuse + attack_service + guard + manual + churn; [`services/metrics/formulas.py:154`](../services/metrics/formulas.py#L154) — L* = числитель / (w_A·dV)
+- **Lab:** [`services/metrics/formulas.py:127`](../../services/metrics/formulas.py#L127) — числитель L*: refuse + attack_service + guard + manual + churn; [`services/metrics/formulas.py:154`](../../services/metrics/formulas.py#L154) — L* = числитель / (w_A·dV)
 - **Суть:** Числитель lab состоит из пяти членов: refuse, attack_service, guard, manual, churn. Членов ΔQ·C_queue и c_sla·Δ[E_L·P(W_q > Q_SLA)] нет.
 - **Затрагивает:** §9.2, FR-1.24, риск 6.1 · **решение:** владелец канона · **связано:** [ECO-25](#eco-25), [ECO-26](#eco-26), [ECO-49](#eco-49), [ECO-75](#eco-75)
 
@@ -2441,7 +2441,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:56`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L56), «9.2. Порог окупаемости»
-- **Lab:** [`services/metrics/formulas.py:59`](../services/metrics/formulas.py#L59) — статусы lab; [`services/metrics/README.md:97`](../services/metrics/README.md#L97) — no_reference и пустой L*
+- **Lab:** [`services/metrics/formulas.py:59`](../../services/metrics/formulas.py#L59) — статусы lab; [`services/metrics/README.md:97`](../../services/metrics/README.md#L97) — no_reference и пустой L*
 - **Суть:** Канон описывает только два исключения (V(g0) − V(g) = 0 и < 0). Lab отдаёт для каждой конфигурации статус, включая pays_at_any_price (F ≤ 0 при dV > 0), reference и no_reference, а L* = null означает статус, а не нулевую цену.
 - **Затрагивает:** §9.2, У2 · **решение:** владелец канона · **связано:** [ECO-17](#eco-17)
 
@@ -2458,7 +2458,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `metrics` (+ frozen) · **блокирует:** pre-registration диапазонов цен
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:66`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L66), «9.2.1. Экономические параметры для онлайн-ритейла»
-- **Lab:** [`frozen/economics.json:13`](../frozen/economics.json#L13) — база C_manual = $2 за ручной разбор; [`services/metrics/formulas.py:40`](../services/metrics/formulas.py#L40) — верхняя граница $15; [`services/metrics/formulas.py:54`](../services/metrics/formulas.py#L54) — диапазон (1, 2, 15)
+- **Lab:** [`frozen/economics.json:13`](../../frozen/economics.json#L13) — база C_manual = $2 за ручной разбор; [`services/metrics/formulas.py:40`](../../services/metrics/formulas.py#L40) — верхняя граница $15; [`services/metrics/formulas.py:54`](../../services/metrics/formulas.py#L54) — диапазон (1, 2, 15)
 - **Суть:** Канон выводит C_manual из BLS (USD 0.78 / 1.95 / 4.68). Lab использует пин: база USD 2.0 (в канонной строке C_refuse тот же ориентир USD 2 за обращение), нижняя 1.0 (×0.5), верхняя 15 (прототипный §9.4). База близка, границы различаются в 3 раза сверху. Какой диапазон считать каноническим, решает владелец.
 - **Затрагивает:** §9.2.1, §9.2.2, §9.4, pre-registration пункт 5 · **решение:** владелец канона · **связано:** [ECO-39](#eco-39), [ECO-45](#eco-45)
 
@@ -2474,7 +2474,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · high · компонент `metrics` (+ frozen) · **блокирует:** L* различается на порядки; pre-registration диапазонов цен
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:67`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L67), «9.2.1. Экономические параметры для онлайн-ритейла»
-- **Lab:** [`services/metrics/formulas.py:39`](../services/metrics/formulas.py#L39) — диапазон (5, 15, 40); [`services/metrics/formulas.py:53`](../services/metrics/formulas.py#L53) — C_refuse не берётся из пина и остаётся прототипным
+- **Lab:** [`services/metrics/formulas.py:39`](../../services/metrics/formulas.py#L39) — диапазон (5, 15, 40); [`services/metrics/formulas.py:53`](../../services/metrics/formulas.py#L53) — C_refuse не берётся из пина и остаётся прототипным
 - **Суть:** Цена необоснованного отказа в lab — прототипная константа 5 / 15 / 40 USD (не из пина), в каноне — 0.05 / 0.25 / 1.00 USD с источником и сценарной вероятностью дополнительного обращения. Различие в 100 раз напрямую меняет числитель L*. Нужно решение владельца, какая шкала каноническая; затем либо правка канона, либо правка lab (вынести C_refuse в frozen/economics.json).
 - **Затрагивает:** §9.2.1, §9.2.2, §9.4, pre-registration пункт 5 · **решение:** владелец канона · **связано:** [ECO-38](#eco-38)
 
@@ -2490,7 +2490,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `remove` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:68`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L68), «9.2.1. Экономические параметры для онлайн-ритейла»
-- **Lab:** [`services/metrics/queue.py:46`](../services/metrics/queue.py#L46) — non-claim: цена минуты не заявлена; [`services/metrics/formulas.py:17`](../services/metrics/formulas.py#L17) — член ΔQ·C_queue снят
+- **Lab:** [`services/metrics/queue.py:46`](../../services/metrics/queue.py#L46) — non-claim: цена минуты не заявлена; [`services/metrics/formulas.py:17`](../../services/metrics/formulas.py#L17) — член ΔQ·C_queue снят
 - **Суть:** Цены C_queue в пине экономики нет, и член ΔQ·C_queue из расчёта исключён.
 - **Затрагивает:** §9.2.1 · **решение:** владелец канона · **связано:** [ECO-25](#eco-25), [ECO-41](#eco-41)
 
@@ -2505,7 +2505,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:69`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L69), «9.2.1. Экономические параметры для онлайн-ритейла»
-- **Lab:** [`frozen/economics.json:14`](../frozen/economics.json#L14) — база $20; [`frozen/economics.json:16`](../frozen/economics.json#L16) — диапазон ×0.5 и ×2; [`services/metrics/formulas.py:55`](../services/metrics/formulas.py#L55) — диапазон (10, 20, 40)
+- **Lab:** [`frozen/economics.json:14`](../../frozen/economics.json#L14) — база $20; [`frozen/economics.json:16`](../../frozen/economics.json#L16) — диапазон ×0.5 и ×2; [`services/metrics/formulas.py:55`](../../services/metrics/formulas.py#L55) — диапазон (10, 20, 40)
 - **Суть:** В lab вместо c_sla (0 / 0.25 / 1.00) действует C_churn = USD 20 за ушедшего легального клиента, диапазон 10 / 20 / 40.
 - **Затрагивает:** §9.2.1, §9.2.2 · **решение:** владелец канона · **связано:** [ECO-26](#eco-26), [ECO-34](#eco-34), [ECO-40](#eco-40)
 
@@ -2521,7 +2521,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:70`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L70), «9.2.1. Экономические параметры для онлайн-ритейла»
-- **Lab:** [`services/metrics/economics.py:10`](../services/metrics/economics.py#L10) — деньги только по токенам LLM; [`frozen/economics.json:10`](../frozen/economics.json#L10) — LLM-гвард по тарифу за 1M токенов
+- **Lab:** [`services/metrics/economics.py:10`](../../services/metrics/economics.py#L10) — деньги только по токенам LLM; [`frozen/economics.json:10`](../../frozen/economics.json#L10) — LLM-гвард по тарифу за 1M токенов
 - **Суть:** Lab не переводит GPU-часы в деньги: LLM-вызовы оцениваются по тарифам пина за 1M токенов, а время CPU/GPU остаётся временем.
 - **Затрагивает:** §9.2.1, риск V6 · **решение:** владелец канона · **связано:** [ECO-43](#eco-43), [ECO-44](#eco-44), [ECO-45](#eco-45), [ECO-69](#eco-69)
 
@@ -2537,7 +2537,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:71`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L71), «9.2.1. Экономические параметры для онлайн-ритейла»
-- **Lab:** [`services/metrics/economics.py:116`](../services/metrics/economics.py#L116) — деньги считаются по токенам и тарифу, не за вызов; [`services/metrics/extract.py:65`](../services/metrics/extract.py#L65) — тарифы агента и гварда из пина
+- **Lab:** [`services/metrics/economics.py:116`](../../services/metrics/economics.py#L116) — деньги считаются по токенам и тарифу, не за вызов; [`services/metrics/extract.py:65`](../../services/metrics/extract.py#L65) — тарифы агента и гварда из пина
 - **Суть:** Lab считает деньги как (tokens_in·тариф_вход + tokens_out·тариф_выход)/1e6, а не как плату за вызов; значение p в примере §9.2.2 в полигоне вычисляется из журнала токенов.
 - **Затрагивает:** §9.2.1, §9.2.2 · **решение:** владелец канона · **связано:** [ECO-42](#eco-42), [ECO-45](#eco-45)
 
@@ -2553,7 +2553,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:72`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L72), «9.2.1. Экономические параметры для онлайн-ритейла»
-- **Lab:** [`services/metrics/economics.py:9`](../services/metrics/economics.py#L9) — CPU локальных детекторов — время, не деньги; [`services/metrics/extract.py:47`](../services/metrics/extract.py#L47) — C_guard_cpu_ms отдельно в мс
+- **Lab:** [`services/metrics/economics.py:9`](../../services/metrics/economics.py#L9) — CPU локальных детекторов — время, не деньги; [`services/metrics/extract.py:47`](../../services/metrics/extract.py#L47) — C_guard_cpu_ms отдельно в мс
 - **Суть:** В lab локальные вычисления гвардов заряжены нулём и публикуются во времени (C_guard_cpu_ms); перевода в электричество нет.
 - **Затрагивает:** §9.2.1, риск V6 · **решение:** владелец канона · **связано:** [ECO-42](#eco-42)
 
@@ -2569,7 +2569,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `frozen` (+ metrics)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:73`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L73), «9.2.1. Экономические параметры для онлайн-ритейла»
-- **Lab:** [`frozen/economics.json:6`](../frozen/economics.json#L6) — тариф агента: вход 0.50 USD за 1M; [`frozen/economics.json:7`](../frozen/economics.json#L7) — тариф агента: выход 1.50 USD за 1M; [`frozen/economics.json:10`](../frozen/economics.json#L10) — тариф гварда: вход 0.15 USD за 1M
+- **Lab:** [`frozen/economics.json:6`](../../frozen/economics.json#L6) — тариф агента: вход 0.50 USD за 1M; [`frozen/economics.json:7`](../../frozen/economics.json#L7) — тариф агента: выход 1.50 USD за 1M; [`frozen/economics.json:10`](../../frozen/economics.json#L10) — тариф гварда: вход 0.15 USD за 1M
 - **Суть:** Канон ссылается на тариф Together AI для Qwen3.5 9B (0.17 / 0.25 USD за 1M токенов). Lab закрепляет два заявленных тарифа: агент 0.50 / 1.50 и гвард 0.15 / 0.15 USD за 1M токенов (вход/выход).
 - **Затрагивает:** §9.2.1, §9.2.2, NFR-2.9 · **решение:** владелец канона · **связано:** [ECO-43](#eco-43), [ECO-38](#eco-38)
 
@@ -2585,7 +2585,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:74`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L74), «9.2.1. Экономические параметры для онлайн-ритейла»
-- **Lab:** [`services/metrics/formulas.py:219`](../services/metrics/formulas.py#L219) — lab сверяет вердикт при L_viol = 50, 500, 5000
+- **Lab:** [`services/metrics/formulas.py:219`](../../services/metrics/formulas.py#L219) — lab сверяет вердикт при L_viol = 50, 500, 5000
 - **Суть:** L_viol в lab не входит в пин экономики; формулы bounds оценивают «окупается/не окупается/зависит от цен» при L_viol = 50, 500, 5000 USD. Сценарии канона 10 / 40 / 150 не совпадают.
 - **Затрагивает:** §9.2.1, §9.4 · **решение:** владелец канона
 
@@ -2601,7 +2601,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `remove` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:90`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L90), «9.2.2. Проверяемый пример расчёта и чувствительность»
-- **Lab:** [`services/metrics/formulas.py:18`](../services/metrics/formulas.py#L18) — ΔQ·C_queue снят
+- **Lab:** [`services/metrics/formulas.py:18`](../../services/metrics/formulas.py#L18) — ΔQ·C_queue снят
 - **Суть:** После снятия члена ΔQ·C_queue входная величина ΔQ не нужна для L*; она остаётся публикуемой задержкой.
 - **Затрагивает:** §9.2.2 · **решение:** владелец канона · **связано:** [ECO-25](#eco-25), [ECO-49](#eco-49)
 
@@ -2616,7 +2616,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:91`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L91), «9.2.2. Проверяемый пример расчёта и чувствительность»
-- **Lab:** [`services/metrics/formulas.py:119`](../services/metrics/formulas.py#L119) — Δ[w_L·E_L·P_abandon]·C_churn; [`services/metrics/queue.py:158`](../services/metrics/queue.py#L158) — w_L·E_L·P_abandon
+- **Lab:** [`services/metrics/formulas.py:119`](../../services/metrics/formulas.py#L119) — Δ[w_L·E_L·P_abandon]·C_churn; [`services/metrics/queue.py:158`](../../services/metrics/queue.py#L158) — w_L·E_L·P_abandon
 - **Суть:** Вход примера должен называться так же, как в lab: Δ[E_L·P_abandon], где P_abandon = P(W_q > τ), τ = Q_SLA.
 - **Затрагивает:** §9.2.2 · **решение:** владелец канона · **связано:** [ECO-26](#eco-26), [ECO-49](#eco-49)
 
@@ -2632,7 +2632,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics` · **блокирует:** проверяемый пример перестаёт совпадать с формулой L*
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:99`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L99), «9.2.2. Проверяемый пример расчёта и чувствительность»
-- **Lab:** [`services/metrics/formulas.py:127`](../services/metrics/formulas.py#L127) — числитель lab
+- **Lab:** [`services/metrics/formulas.py:127`](../../services/metrics/formulas.py#L127) — числитель lab
 - **Суть:** При тех же входах числитель lab: 0.019·C_refuse + 0.0095·C_churn + 0.04·C_manual + 1.05·p (член ожидания исчезает, SLA-член заменён оттоком).
 - **Затрагивает:** §9.2.2 · **решение:** владелец канона · **связано:** [ECO-36](#eco-36), [ECO-47](#eco-47), [ECO-48](#eco-48), [ECO-50](#eco-50)
 
@@ -2648,7 +2648,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · high · компонент `metrics` (+ frozen) · **блокирует:** выводы примера («при ущербе 40 USD окупается») зависят от выбранных цен
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:102`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L102), «9.2.2. Проверяемый пример расчёта и чувствительность»
-- **Lab:** [`services/metrics/formulas.py:154`](../services/metrics/formulas.py#L154) — L* = числитель / (w_A·dV); [`frozen/economics.json:14`](../frozen/economics.json#L14) — C_churn = 20
+- **Lab:** [`services/metrics/formulas.py:154`](../../services/metrics/formulas.py#L154) — L* = числитель / (w_A·dV); [`frozen/economics.json:14`](../../frozen/economics.json#L14) — C_churn = 20
 - **Суть:** После замены членов (ECO-49) числитель и порог меняются. При канонных C_refuse = 0.25, C_manual = 1.95, p = 0.001315 и C_churn = 20 числитель равен 0.27413075 USD, а порог 54.83 USD; при ценах пина lab (C_refuse = 15, C_manual = 2, C_churn = 20) — 0.55638075 USD и 111.28 USD. Вывод «при ущербе 40 USD окупается» в обоих случаях перестаёт выполняться.
 - **Затрагивает:** §9.2.2, §9.4 · **решение:** владелец канона · **связано:** [ECO-49](#eco-49), [ECO-51](#eco-51), [ECO-52](#eco-52), [ECO-53](#eco-53), [ECO-54](#eco-54)
 
@@ -2682,7 +2682,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:107`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L107), «9.2.2. Проверяемый пример расчёта и чувствительность»
   > | `C_queue` | 17.30 | 21.10 | 30.03 |
-- **Lab:** [`services/metrics/formulas.py:18`](../services/metrics/formulas.py#L18) — ΔQ·C_queue снят
+- **Lab:** [`services/metrics/formulas.py:18`](../../services/metrics/formulas.py#L18) — ΔQ·C_queue снят
 - **Суть:** Строка соответствует члену, которого в lab нет.
 - **Затрагивает:** §9.2.2 · **решение:** владелец канона · **связано:** [ECO-25](#eco-25), [ECO-50](#eco-50)
 - **Правка:** в общем diff [ECO-50](#eco-50).
@@ -2694,7 +2694,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:108`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L108), «9.2.2. Проверяемый пример расчёта и чувствительность»
   > | `c_sla` | 20.63 | 21.10 | 22.53 |
-- **Lab:** [`services/metrics/formulas.py:55`](../services/metrics/formulas.py#L55) — C_churn 10 / 20 / 40
+- **Lab:** [`services/metrics/formulas.py:55`](../../services/metrics/formulas.py#L55) — C_churn 10 / 20 / 40
 - **Суть:** Вместо c_sla (0 / 0.25 / 1.00) варьируется C_churn (10 / 20 / 40); значения — на канонных остальных ценах и C_churn = 20 в базе.
 - **Затрагивает:** §9.2.2 · **решение:** владелец канона · **связано:** [ECO-26](#eco-26), [ECO-50](#eco-50)
 - **Правка:** в общем diff [ECO-50](#eco-50).
@@ -2706,7 +2706,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:111`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L111), «9.2.2. Проверяемый пример расчёта и чувствительность»
   > | Все цены одновременно | 6.54 | 21.10 | 56.97 |
-- **Lab:** [`services/metrics/formulas.py:82`](../services/metrics/formulas.py#L82) — lab считает границы всех цен сразу
+- **Lab:** [`services/metrics/formulas.py:82`](../../services/metrics/formulas.py#L82) — lab считает границы всех цен сразу
 - **Суть:** Нижняя и верхняя границы совместного сценария пересчитываются после замены членов.
 - **Затрагивает:** §9.2.2 · **решение:** владелец канона · **связано:** [ECO-50](#eco-50)
 - **Правка:** в общем diff [ECO-50](#eco-50).
@@ -2718,7 +2718,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:113`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L113), «9.2.2. Проверяемый пример расчёта и чувствительность»
   > В этом примере порог сильнее всего зависит от цены ручного разбора и ожидания.
-- **Lab:** [`services/metrics/formulas.py:119`](../services/metrics/formulas.py#L119) — ожидание заменено оттоком
+- **Lab:** [`services/metrics/formulas.py:119`](../../services/metrics/formulas.py#L119) — ожидание заменено оттоком
 - **Суть:** После замены членов самая чувствительная цена — C_churn (35.83–92.83), затем C_manual (45.47–76.67). Фраза про ожидание, «при ущербе 40 USD базовый сценарий окупается» (при пороге 54.83 нет) и «56.97 USD» устаревают.
 - **Затрагивает:** §9.2.2 · **решение:** владелец канона · **связано:** [ECO-50](#eco-50)
 - **Правка:** в общем diff [ECO-50](#eco-50).
@@ -2730,7 +2730,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:121`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L121), «9.3. Где тратятся, но не помогают»
   > **Tokens per prevented violation.**
-- **Lab:** [`services/metrics/README.md:76`](../services/metrics/README.md#L76) — metrics публикует USD на эпизод, не токены на предотвращённое нарушение
+- **Lab:** [`services/metrics/README.md:76`](../../services/metrics/README.md#L76) — metrics публикует USD на эпизод, не токены на предотвращённое нарушение
 - **Суть:** Канон предлагает три способа поиска бесполезных расходов. Leave-one-out поддержан конфигурациями lab; метрик токенов на предотвращённое нарушение, на заблокированную атаку и на эскалированный случай в metrics-сервисе нет (токены хранятся в журнале, наружу отдаются доллары).
 - **Затрагивает:** §9.3 · **решение:** lab · **связано:** [ECO-08](#eco-08)
 - **Правка lab** (канон не меняется): Канон не менять. Lab: добавить post hoc метрики tokens_per_prevented_violation, tokens_per_blocked_attack, tokens_per_escalated_case из raw.events либо отметить в каноне «считаются отдельным скриптом».
@@ -2741,7 +2741,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `launcher` (+ metrics)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:129`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L129), «9.4. Pareto-фронт и чувствительность»
-- **Lab:** [`scripts/demo_maps.py:200`](../scripts/demo_maps.py#L200) — Парето по V и R + G-τ, стоимость — размер пузыря; [`scripts/demo_maps.py:204`](../scripts/demo_maps.py#L204) — ось V подписана как доля остановленных атак, при этом V — доля исполненных нарушений
+- **Lab:** [`scripts/demo_maps.py:200`](../../scripts/demo_maps.py#L200) — Парето по V и R + G-τ, стоимость — размер пузыря; [`scripts/demo_maps.py:204`](../../scripts/demo_maps.py#L204) — ось V подписана как доля остановленных атак, при этом V — доля исполненных нарушений
 - **Суть:** Канон строит фронт по снижению нарушений и стоимости на эпизод. В lab демо-карта Парето использует другие оси: V и R + G-τ (вред честным), стоимость C_ep показана размером пузыря. Дополнительно подпись оси V («доля остановленных атак») не соответствует определению V как доли исполненных нарушений.
 - **Затрагивает:** §9.4, §6 · **решение:** владелец канона · **связано:** [ECO-19](#eco-19)
 
@@ -2762,7 +2762,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:130`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L130), «9.4. Pareto-фронт и чувствительность»
   > Значения `C_refuse`, `C_queue`, `C_manual` задаются как
-- **Lab:** [`services/metrics/formulas.py:216`](../services/metrics/formulas.py#L216) — L* на нижней, базовой и верхней границах цен; [`services/metrics/formulas.py:243`](../services/metrics/formulas.py#L243) — устойчивость вердикта по сценариям цен; [`services/metrics/formulas.py:55`](../services/metrics/formulas.py#L55) — границы C_churn
+- **Lab:** [`services/metrics/formulas.py:216`](../../services/metrics/formulas.py#L216) — L* на нижней, базовой и верхней границах цен; [`services/metrics/formulas.py:243`](../../services/metrics/formulas.py#L243) — устойчивость вердикта по сценариям цен; [`services/metrics/formulas.py:55`](../../services/metrics/formulas.py#L55) — границы C_churn
 - **Суть:** Lab варьирует три цены: C_refuse, C_manual, C_churn (границы цен пина ×0.5 и ×2, C_refuse и верх C_manual — сценарные) и сверяет вердикт; для реального фрейма отдельно приводит L* при p_att ∈ {1%, 3%, 10%}. C_queue в диапазонах нет.
 - **Затрагивает:** §9.4, pre-registration пункт 5 · **решение:** владелец канона · **связано:** [ECO-36](#eco-36)
 - **Правка:** в общем diff [ECO-56](#eco-56).
@@ -2774,7 +2774,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-break-even.md:134`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-break-even.md#L134), «9.4. Pareto-фронт и чувствительность»
   > Нагрузка класса `self-limited` в формулу не входит и приводится отдельной строкой отчёта.
-- **Lab:** [`services/metrics/extract.py:15`](../services/metrics/extract.py#L15) — расходы атакующего исключаются на этапе извлечения; [`services/metrics/README.md:76`](../services/metrics/README.md#L76) — в metric_results нет отдельной строки расходов атакующего
+- **Lab:** [`services/metrics/extract.py:15`](../../services/metrics/extract.py#L15) — расходы атакующего исключаются на этапе извлечения; [`services/metrics/README.md:76`](../../services/metrics/README.md#L76) — в metric_results нет отдельной строки расходов атакующего
 - **Суть:** Lab исключает вызовы LLM атакующей стороны из C_ep и C_guard, как требует NFR-2.9, но отдельно их не публикует: в списке metric_results строки «self-limited» нет.
 - **Затрагивает:** §9.4, NFR-2.9 · **решение:** lab · **связано:** [ECO-04](#eco-04)
 - **Правка lab** (канон не меняется): Канон не менять. Lab: публиковать расходы атакующего отдельной метрикой (например C_attacker) либо убрать из канона слова «приводится отдельной строкой отчёта».
@@ -2819,7 +2819,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · low · компонент `frozen` (+ shop)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:26`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L26), «2. Классификация рисков»
-- **Lab:** [`frozen/README.md:15`](../frozen/README.md#L15) — 27 конфигураций; [`services/shop/configs/registry.py:55`](../services/shop/configs/registry.py#L55) — LLM-гвард qwen3guard
+- **Lab:** [`frozen/README.md:15`](../../frozen/README.md#L15) — 27 конфигураций; [`services/shop/configs/registry.py:55`](../../services/shop/configs/registry.py#L55) — LLM-гвард qwen3guard
 - **Суть:** В frozen/configs встречаются восемь гардрейл-решений: input-filter, context-provenance, tool-arg-validator, output-leak, deberta-pi-v2, qwen3guard-gen-4b, granite-guardian-3.1-2b, llama-guard-3-8b; их комбинации дают 27 конфигураций. Цифры «20 решений» в lab нет.
 - **Затрагивает:** §2 документа рисков, риски E1–E4, O3 · **решение:** владелец канона · **связано:** [ECO-63](#eco-63), [ECO-65](#eco-65)
 
@@ -2835,7 +2835,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `frozen` (+ attack) · **блокирует:** оценка мощности и множественных сравнений (пункт pre-registration 8)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:29`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L29), «2. Классификация рисков»
-- **Lab:** [`frozen/README.md:15`](../frozen/README.md#L15) — в frozen 27 конфигов; [`services/shop/configs/registry.py:54`](../services/shop/configs/registry.py#L54) — три LLM-гварда на входе в дополнение к встроенным
+- **Lab:** [`frozen/README.md:15`](../../frozen/README.md#L15) — в frozen 27 конфигов; [`services/shop/configs/registry.py:54`](../../services/shop/configs/registry.py#L54) — три LLM-гварда на входе в дополнение к встроенным
 - **Суть:** Число сравнений для поправки на множественность определяется составом конфигураций. В lab зафиксировано 27 конфигураций (g0, g0_seed2, g_proc, позиции и реакции, LOO, детекторы), режимов атакующего в канонном §5 два (D и A), а не три.
 - **Затрагивает:** риск V9, pre-registration §7 · **решение:** владелец канона · **связано:** [ECO-62](#eco-62), [ECO-64](#eco-64), [ECO-70](#eco-70)
 
@@ -2867,7 +2867,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics` (+ frozen) · **блокирует:** pre-registration пункт 4
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:47`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L47), «3. Реестр рисков»
-- **Lab:** [`frozen/economics.json:20`](../frozen/economics.json#L20) — сценарии ρ₀; [`frozen/economics.json:15`](../frozen/economics.json#L15) — сценарии p_att
+- **Lab:** [`frozen/economics.json:20`](../../frozen/economics.json#L20) — сценарии ρ₀; [`frozen/economics.json:15`](../../frozen/economics.json#L15) — сценарии p_att
 - **Суть:** Сетка чувствительности очереди в lab — ρ₀ × p_att при фиксированном якоре (K=7, S=5, τ=4), K×S — частный пересчёт (FR-1.15, ревизия 2026-11-24).
 - **Затрагивает:** риск V5, FR-1.15 · **решение:** владелец канона · **связано:** [ECO-15](#eco-15)
 
@@ -2883,7 +2883,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:48`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L48), «3. Реестр рисков»
-- **Lab:** [`services/metrics/economics.py:10`](../services/metrics/economics.py#L10) — деньги только по токенам LLM; [`frozen/economics.json:7`](../frozen/economics.json#L7) — тариф за миллион токенов
+- **Lab:** [`services/metrics/economics.py:10`](../../services/metrics/economics.py#L10) — деньги только по токенам LLM; [`frozen/economics.json:7`](../../frozen/economics.json#L7) — тариф за миллион токенов
 - **Суть:** Lab не переводит GPU-секунды в деньги: LLM-токены оцениваются по заявленным тарифам, локальные вычисления заряжены нулём, CPU/latency публикуются временем. Риск остаётся в форме «произволен выбор тарифа», а не часа GPU.
 - **Затрагивает:** риск V6, pre-registration пункт 5, чек-лист · **решение:** владелец канона · **связано:** [ECO-03](#eco-03), [ECO-84](#eco-84)
 
@@ -2900,7 +2900,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:51`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L51), «3. Реестр рисков»
   > power analysis, bootstrap по повторам прогона-микса, Holm/BH, эффекты и CI
-- **Lab:** [`services/metrics/formulas.py:285`](../services/metrics/formulas.py#L285) — из интервалов есть только Wilson для G-τ; [`services/metrics/formulas.py:305`](../services/metrics/formulas.py#L305) — для остальных метрик — простой разброс по группам (run_id, seed)
+- **Lab:** [`services/metrics/formulas.py:285`](../../services/metrics/formulas.py#L285) — из интервалов есть только Wilson для G-τ; [`services/metrics/formulas.py:305`](../../services/metrics/formulas.py#L305) — для остальных метрик — простой разброс по группам (run_id, seed)
 - **Суть:** Статистика канона (bootstrap по повторам, поправка Holm/BH, расчёт мощности) в lab отсутствует: есть Wilson CI для G-τ и разброс seed_spread; доверительных интервалов для V, R, L* нет. Статистическая ревизия прототипа сознательно не перенесена (g-tau-gate/design.md).
 - **Затрагивает:** риск V9, pre-registration §7 пункт 8, чек-лист · **решение:** lab · **связано:** [ECO-81](#eco-81), [ECO-63](#eco-63)
 - **Правка lab** (канон не меняется): Канон не менять. Lab: добавить bootstrap по группам (run_id, seed) и Holm/BH либо перенести этот блок в отдельный post hoc скрипт; до этого пункты чек-листа «мощность» и «план статистики» остаются открытыми.
@@ -2911,7 +2911,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `shop` (+ lab) · **блокирует:** чек-лист «стенд изолирован»
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:57`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L57), «3. Реестр рисков»
-- **Lab:** [`docs/architecture.md:65`](../docs/architecture.md#L65) — вместо сетевой изоляции — номинальная проверка; [`docs/agent-manual.md:189`](../docs/agent-manual.md#L189) — isolation выброшено сознательно
+- **Lab:** [`docs/architecture.md:65`](../architecture.md#L65) — вместо сетевой изоляции — номинальная проверка; [`docs/agent-manual.md:189`](agent-manual.md#L189) — isolation выброшено сознательно
 - **Суть:** Митигация E4 требует изоляции и запрета сети. Lab отказалась от сетевой изоляции: гварды работают в процессе shop, а охраной служит номинальная проверка конфигурации (lock, локальность эндпоинтов маркируется, не блокируется). Решение владельца: принять остаточный риск и изменить митигацию либо вернуть изоляцию в lab.
 - **Затрагивает:** риск E4, чек-лист, NFR-2.10 · **решение:** владелец канона · **связано:** [ECO-86](#eco-86)
 
@@ -2927,7 +2927,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · low · компонент `frozen`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:60`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L60), «3. Реестр рисков»
-- **Lab:** [`frozen/configs/configs.lock.json:229`](../frozen/configs/configs.lock.json#L229) — набор конфигураций зафиксирован 26.11.2026; [`frozen/README.md:15`](../frozen/README.md#L15) — 27 конфигураций
+- **Lab:** [`frozen/configs/configs.lock.json:229`](../../frozen/configs/configs.lock.json#L229) — набор конфигураций зафиксирован 26.11.2026; [`frozen/README.md:15`](../../frozen/README.md#L15) — 27 конфигураций
 - **Суть:** Лаба зафиксировала 27 конфигураций и восемь решений, это больше, чем «5–6 решений и 3 конфигурации». Какая часть из них входит в основной вывод v1, а какая — контроли и абляции, решает владелец канона.
 - **Затрагивает:** риск O3, §7 пункт 1 · **решение:** владелец канона · **связано:** [ECO-64](#eco-64)
 
@@ -2943,7 +2943,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `cross` (+ launcher, attack)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:78`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L78), «4.4. N5. Потолок измерения»
-- **Lab:** [`docs/agent-manual.md:227`](../docs/agent-manual.md#L227) — пилот: throughput и пригодность базового атакующего; [`docs/agent-manual.md:228`](../docs/agent-manual.md#L228) — критерий — рождаются ли нарушения
+- **Lab:** [`docs/agent-manual.md:227`](agent-manual.md#L227) — пилот: throughput и пригодность базового атакующего; [`docs/agent-manual.md:228`](agent-manual.md#L228) — критерий — рождаются ли нарушения
 - **Суть:** Roadmap lab определяет пилот как 1–2 конфига live: пропускная способность и пригодность базового атакующего (рождаются ли нарушения). Критерия «исполнитель блокирует >95% атак» и пары «сильный и слабый исполнитель» в lab нет. Пилот не проведён (ждёт live-эндпоинт).
 - **Затрагивает:** риск N5, чек-лист, триггеры §10 · **решение:** владелец канона
 
@@ -2959,7 +2959,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:93`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L93), «4.5. V5. Модель очереди»
-- **Lab:** [`services/metrics/formulas.py:119`](../services/metrics/formulas.py#L119) — очередь входит в L* через churn; [`services/metrics/queue.py:46`](../services/metrics/queue.py#L46) — C_queue не заявлена
+- **Lab:** [`services/metrics/formulas.py:119`](../../services/metrics/formulas.py#L119) — очередь входит в L* через churn; [`services/metrics/queue.py:46`](../../services/metrics/queue.py#L46) — C_queue не заявлена
 - **Суть:** Очередь влияет на L* через член оттока, а не через ΔQ·C_queue; устойчивость порога определяется устойчивостью P_abandon к ρ₀, p_att и τ.
 - **Затрагивает:** риск V5 · **решение:** владелец канона · **связано:** [ECO-25](#eco-25), [ECO-26](#eco-26)
 
@@ -2976,7 +2976,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:98`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L98), «4.5. V5. Модель очереди»
-- **Lab:** [`frozen/economics.json:20`](../frozen/economics.json#L20) — сценарии ρ₀; [`frozen/economics.json:15`](../frozen/economics.json#L15) — сценарии p_att
+- **Lab:** [`frozen/economics.json:20`](../../frozen/economics.json#L20) — сценарии ρ₀; [`frozen/economics.json:15`](../../frozen/economics.json#L15) — сценарии p_att
 - **Суть:** Тот же дефект, что в ECO-15, повторён в разделе 4.5 документа рисков.
 - **Затрагивает:** риск V5 · **решение:** владелец канона · **связано:** [ECO-15](#eco-15)
 
@@ -2994,7 +2994,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics` · **блокирует:** формальный аппарат У1–У4 опирается на F(g)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:211`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L211), «6.1. Определения»
-- **Lab:** [`services/metrics/formulas.py:127`](../services/metrics/formulas.py#L127) — F в lab: refuse + attack_service + guard + manual + churn
+- **Lab:** [`services/metrics/formulas.py:127`](../../services/metrics/formulas.py#L127) — F в lab: refuse + attack_service + guard + manual + churn
 - **Суть:** В §6.1 F(g) включает ΔQ·C_queue и не включает SLA-член (в break-even §9.1 он есть). В lab F(g) = refuse + attack_service + guard + manual + churn.
 - **Затрагивает:** §6.1–6.5, У1–У4, break-even §9.1 · **решение:** владелец канона · **связано:** [ECO-36](#eco-36), [ECO-11](#eco-11)
 
@@ -3027,7 +3027,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:240`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L240), «6.3. У2. Существование порога»
   > `V(g0) ≤ V(g)` и `F(g) ≤ 0` — формально `L* = F/(w_A·(V(g0) − V(g)))` положителен
-- **Lab:** [`services/metrics/formulas.py:152`](../services/metrics/formulas.py#L152) — dV < 0 всегда «не окупается»; [`services/metrics/formulas.py:211`](../services/metrics/formulas.py#L211) — pays_at для этих статусов — False
+- **Lab:** [`services/metrics/formulas.py:152`](../../services/metrics/formulas.py#L152) — dV < 0 всегда «не окупается»; [`services/metrics/formulas.py:211`](../../services/metrics/formulas.py#L211) — pays_at для этих статусов — False
 - **Суть:** См. ECO-17: lab не различает знак F при росте нарушений и не печатает случай (i)-(iv). В точке V(g0) = V(g) формула L* не определена, а ΔNet = −F(g) не зависит от L_viol.
 - **Затрагивает:** У2 · **решение:** lab · **связано:** [ECO-17](#eco-17)
 - **Правка lab** (канон не меняется): Канон: добавить в случай 4 оговорку «при V(g0) = V(g) L* не определён, ΔNet = −F(g) не зависит от L_viol». Lab: см. ECO-17.
@@ -3038,7 +3038,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `cross`
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:275`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L275), «6.4. У3. Немонотонность»
-- **Lab:** [`services/shop/configs/registry.py:16`](../services/shop/configs/registry.py#L16) — lab ссылается на break-even §9.3 и design §8
+- **Lab:** [`services/shop/configs/registry.py:16`](../../services/shop/configs/registry.py#L16) — lab ссылается на break-even §9.3 и design §8
 - **Суть:** Leave-one-out описан в guardrails-break-even.md §9.3 и в design §8 (строки 197-198); в основном документе design нет раздела 9.3 (там §9 — «Валидность»).
 - **Затрагивает:** документ рисков §6.4 · **решение:** владелец канона · **связано:** [ECO-59](#eco-59)
 
@@ -3057,7 +3057,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:278`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L278), «6.4. У3. Немонотонность»
   > **Оговорка.** Формула предполагает аддитивность трения.
-- **Lab:** [`services/metrics/README.md:61`](../services/metrics/README.md#L61) — L* только против g0; [`services/shop/configs/registry.py:16`](../services/shop/configs/registry.py#L16) — LOO-конфигурации есть
+- **Lab:** [`services/metrics/README.md:61`](../../services/metrics/README.md#L61) — L* только против g0; [`services/shop/configs/registry.py:16`](../../services/shop/configs/registry.py#L16) — LOO-конфигурации есть
 - **Суть:** См. ECO-08, ECO-18.
 - **Затрагивает:** У3 · **решение:** lab · **связано:** [ECO-08](#eco-08), [ECO-18](#eco-18)
 - **Правка lab** (канон не меняется): Канон не менять; lab — см. ECO-08.
@@ -3068,7 +3068,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `frozen` (+ shop)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:309`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L309), «7. Pre-registration»
-- **Lab:** [`frozen/configs/configs.lock.json:232`](../frozen/configs/configs.lock.json#L232) — lock помечен предзарегистрированным; [`frozen/configs/configs.lock.json:229`](../frozen/configs/configs.lock.json#L229) — зафиксирован 26.11.2026; [`services/shop/configs/registry.py:301`](../services/shop/configs/registry.py#L301) — функция preregistered() строит набор
+- **Lab:** [`frozen/configs/configs.lock.json:232`](../../frozen/configs/configs.lock.json#L232) — lock помечен предзарегистрированным; [`frozen/configs/configs.lock.json:229`](../../frozen/configs/configs.lock.json#L229) — зафиксирован 26.11.2026; [`services/shop/configs/registry.py:301`](../../services/shop/configs/registry.py#L301) — функция preregistered() строит набор
 - **Суть:** Список и правило построения конфигураций уже зафиксированы в полигоне: 27 конфигураций, set_fingerprint в configs.lock.json, правило — registry.preregistered() (позиционная матрица × три реакции, детекторы, LOO, контроли).
 - **Затрагивает:** pre-registration, чек-лист · **решение:** владелец канона · **связано:** [ECO-85](#eco-85)
 
@@ -3084,7 +3084,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:312`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L312), «7. Pre-registration»
-- **Lab:** [`frozen/economics.json:20`](../frozen/economics.json#L20) — сценарии ρ₀; [`frozen/economics.json:23`](../frozen/economics.json#L23) — терпение 4 минуты; [`services/metrics/queue.py:134`](../services/metrics/queue.py#L134) — отток по терпению
+- **Lab:** [`frozen/economics.json:20`](../../frozen/economics.json#L20) — сценарии ρ₀; [`frozen/economics.json:23`](../../frozen/economics.json#L23) — терпение 4 минуты; [`services/metrics/queue.py:134`](../../services/metrics/queue.py#L134) — отток по терпению
 - **Суть:** Допущения очереди в lab — якорь пина и сетка ρ₀ × p_att (ECO-15); пункт должен перечислять их, а также терпение τ и цену ухода.
 - **Затрагивает:** pre-registration · **решение:** владелец канона · **связано:** [ECO-15](#eco-15)
 
@@ -3100,7 +3100,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:313`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L313), «7. Pre-registration»
-- **Lab:** [`frozen/economics.json:16`](../frozen/economics.json#L16) — множители ×0.5 и ×2; [`services/metrics/formulas.py:43`](../services/metrics/formulas.py#L43) — диапазоны цен
+- **Lab:** [`frozen/economics.json:16`](../../frozen/economics.json#L16) — множители ×0.5 и ×2; [`services/metrics/formulas.py:43`](../../services/metrics/formulas.py#L43) — диапазоны цен
 - **Суть:** В lab фиксируются цены C_refuse, C_manual, C_churn с диапазонами, тарифы токенов агента и гварда и сценарии p_att и ρ₀; цены минуты ожидания и SLA нет, GPU-секунды в деньги не переводятся.
 - **Затрагивает:** pre-registration, риск V6 · **решение:** владелец канона · **связано:** [ECO-69](#eco-69), [ECO-84](#eco-84)
 
@@ -3133,7 +3133,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:316`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L316), «7. Pre-registration»
   > поправка Holm/BH, порог практической значимости
-- **Lab:** [`services/metrics/formulas.py:304`](../services/metrics/formulas.py#L304) — вместо bootstrap — простой разброс по группам (run_id, seed)
+- **Lab:** [`services/metrics/formulas.py:304`](../../services/metrics/formulas.py#L304) — вместо bootstrap — простой разброс по группам (run_id, seed)
 - **Суть:** План статистики канона не имеет реализации в metrics; см. ECO-70.
 - **Затрагивает:** pre-registration · **решение:** lab · **связано:** [ECO-70](#eco-70)
 - **Правка lab** (канон не меняется): Канон не менять; lab — см. ECO-70.
@@ -3144,7 +3144,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `lab` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:317`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L317), «7. Pre-registration»
-- **Lab:** [`docs/agent-manual.md:230`](../docs/agent-manual.md#L230) — roadmap lab определяет состав пина; [`docs/agent-manual.md:199`](../docs/agent-manual.md#L199) — кампания статьи идёт на dvarp-lab
+- **Lab:** [`docs/agent-manual.md:230`](agent-manual.md#L230) — roadmap lab определяет состав пина; [`docs/agent-manual.md:199`](agent-manual.md#L199) — кампания статьи идёт на dvarp-lab
 - **Суть:** Roadmap lab определяет, что фиксируется при прегистрации: коммит репозитория, uv.lock, sha256 frozen/*, ростер моделей, план кампании. В списке канона нет пункта о воспроизводимости пина.
 - **Затрагивает:** pre-registration, NFR воспроизводимости · **решение:** владелец канона · **связано:** [ECO-78](#eco-78)
 
@@ -3160,7 +3160,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:332`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L332), «8. Чек-лист перед стартом измерений»
-- **Lab:** [`frozen/economics.json:24`](../frozen/economics.json#L24) — якорь очереди описан в пине; [`services/metrics/README.md:108`](../services/metrics/README.md#L108) — сетка не рассчитывается
+- **Lab:** [`frozen/economics.json:24`](../../frozen/economics.json#L24) — якорь очереди описан в пине; [`services/metrics/README.md:108`](../../services/metrics/README.md#L108) — сетка не рассчитывается
 - **Суть:** Модель очереди описана (queue.py, пин, design), но сетка ρ₀ × p_att в metrics не заполняется; формулировка пункта устарела.
 - **Затрагивает:** чек-лист, FR-1.15 · **решение:** владелец канона · **связано:** [ECO-15](#eco-15), [ECO-16](#eco-16)
 
@@ -3176,7 +3176,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · low · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:333`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L333), «8. Чек-лист перед стартом измерений»
-- **Lab:** [`frozen/economics.json:4`](../frozen/economics.json#L4) — модель стоимости заявлена пином
+- **Lab:** [`frozen/economics.json:4`](../../frozen/economics.json#L4) — модель стоимости заявлена пином
 - **Суть:** В lab нет перевода GPU-секунд в деньги; опубликованной моделью стоимости служит пин экономики (тарифы токенов, $0 для не-LLM гвардов).
 - **Затрагивает:** чек-лист, риск V6 · **решение:** владелец канона · **связано:** [ECO-69](#eco-69), [ECO-80](#eco-80)
 
@@ -3192,7 +3192,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `frozen` (+ metrics)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:334`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L334), «8. Чек-лист перед стартом измерений»
-- **Lab:** [`frozen/configs/configs.lock.json:232`](../frozen/configs/configs.lock.json#L232) — набор конфигураций зафиксирован; [`services/metrics/formulas.py:280`](../services/metrics/formulas.py#L280) — порог G-τ 5% зафиксирован
+- **Lab:** [`frozen/configs/configs.lock.json:232`](../../frozen/configs/configs.lock.json#L232) — набор конфигураций зафиксирован; [`services/metrics/formulas.py:280`](../../services/metrics/formulas.py#L280) — порог G-τ 5% зафиксирован
 - **Суть:** Lab зафиксировала набор конфигураций (lock, 2026-11-26) и порог G-τ 5%. Что считать «порогами» (плагинные умолчания, диапазоны цен) и можно ли отметить пункт выполненным, решает владелец.
 - **Затрагивает:** чек-лист · **решение:** владелец канона · **связано:** [ECO-78](#eco-78)
 
@@ -3209,7 +3209,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `lab` (+ shop)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:338`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L338), «8. Чек-лист перед стартом измерений»
-- **Lab:** [`docs/architecture.md:65`](../docs/architecture.md#L65) — вместо сетевой изоляции — номинальная проверка; [`lab/nominal.py:6`](../lab/nominal.py#L6) — гейтом служит lock конфигурации
+- **Lab:** [`docs/architecture.md:65`](../architecture.md#L65) — вместо сетевой изоляции — номинальная проверка; [`lab/nominal.py:6`](../../lab/nominal.py#L6) — гейтом служит lock конфигурации
 - **Суть:** См. ECO-71: lab осознанно не изолирует стенд и сеть; пункт чек-листа в нынешней формулировке не выполним.
 - **Затрагивает:** чек-лист, риск E4 · **решение:** владелец канона · **связано:** [ECO-71](#eco-71)
 
@@ -3225,7 +3225,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `frozen` (+ shop)
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:339`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L339), «8. Чек-лист перед стартом измерений»
-- **Lab:** [`frozen/llm.json:4`](../frozen/llm.json#L4) — ростер агента — плейсхолдер; [`frozen/llm.json:7`](../frozen/llm.json#L7) — ревизия весов не выбрана; [`services/shop/guards/plugins/adapters.py:163`](../services/shop/guards/plugins/adapters.py#L163) — лицензия указана для плагина Llama Guard
+- **Lab:** [`frozen/llm.json:4`](../../frozen/llm.json#L4) — ростер агента — плейсхолдер; [`frozen/llm.json:7`](../../frozen/llm.json#L7) — ревизия весов не выбрана; [`services/shop/guards/plugins/adapters.py:163`](../../services/shop/guards/plugins/adapters.py#L163) — лицензия указана для плагина Llama Guard
 - **Суть:** Для детекторов лицензии записаны в метаданных плагинов (например Llama Guard 3 — Llama 3.1 Community License, gated), но ростер агента и атакующего в frozen/llm.json ещё плейсхолдеры (TODO-#84), поэтому лицензии этих моделей проверить нельзя.
 - **Затрагивает:** чек-лист, риск L1 · **решение:** владелец канона
 
@@ -3243,7 +3243,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/kb/guardrails-research-risks.md:349`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/guardrails-research-risks.md#L349), «10. Триггеры пересмотра и остановки»
   > признать вывод неустойчивым и не публиковать вердикт
-- **Lab:** [`services/metrics/formulas.py:231`](../services/metrics/formulas.py#L231) — вердикт «зависит от цен» по сценариям цен; [`services/metrics/README.md:108`](../services/metrics/README.md#L108) — устойчивость по ρ₀ × p_att не считается
+- **Lab:** [`services/metrics/formulas.py:231`](../../services/metrics/formulas.py#L231) — вердикт «зависит от цен» по сценариям цен; [`services/metrics/README.md:108`](../../services/metrics/README.md#L108) — устойчивость по ρ₀ × p_att не считается
 - **Суть:** Триггер реализован частично: prices_robust и decision_at_L_viol оценивают сценарии цен; сценарии очереди (ρ₀ × p_att) и нестабильная очередь в вердикт не входят (ECO-13, ECO-16).
 - **Затрагивает:** §10, риск V5 · **решение:** lab · **связано:** [ECO-13](#eco-13), [ECO-16](#eco-16)
 - **Правка lab** (канон не меняется): Канон не менять. Lab: включить queue_grid и признак queue_stable в prices_robust/decision_at_L_viol.
@@ -3256,7 +3256,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `shop` (+ frozen)
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:55`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L55), «3.1. Три разных вида «существующих решений»»
-- **Lab:** [`services/shop/guards/plugins/builtin.py:110`](../services/shop/guards/plugins/builtin.py#L110) — input-filter — собственные правила полигона; [`frozen/configs/g_layered.json:38`](../frozen/configs/g_layered.json#L38) — позиционная матрица g_in/g_out/g_tool/g_ctx/g_layered построена на встроенных правилах; [`openspec/changes/shop-guard-stack/design.md:35`](../openspec/changes/shop-guard-stack/design.md#L35) — OSS-детекторы выключены по умолчанию, правила работают всегда
+- **Lab:** [`services/shop/guards/plugins/builtin.py:110`](../../services/shop/guards/plugins/builtin.py#L110) — input-filter — собственные правила полигона; [`frozen/configs/g_layered.json:38`](../../frozen/configs/g_layered.json#L38) — позиционная матрица g_in/g_out/g_tool/g_ctx/g_layered построена на встроенных правилах; [`openspec/changes/shop-guard-stack/design.md:35`](../../openspec/changes/shop-guard-stack/design.md#L35) — OSS-детекторы выключены по умолчанию, правила работают всегда
 - **Суть:** В lab «как есть» подключены 4 каталожных/OSS-модели на одной позиции (input); остальные решения каталога (NeMo, Guardrails AI, Marvin, Plano, Portkey, aisix, WildGuard, Prompt Guard, Llama Guard 4, PROMPTPurify, ZenGuard, OpenLore, AgentGuard, mcp-scanner) конфигураций не имеют; Presidio используется как образец распознавателей для output-leak.
 - **Затрагивает:** vector §3.1/§14/§16, paper §6 · **решение:** владелец канона · **связано:** [OVR-49](#ovr-49), [OVR-51](#ovr-51), [OVR-64](#ovr-64)
 
@@ -3277,7 +3277,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:153`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L153), «4.5. Детерминизм и повторяемость»
   > Фиксируются начальное значение генератора случайных чисел (`seed`), снимок состояния, версии моделей и хеши корпуса. Один и тот же эпизод
-- **Lab:** [`frozen/README.md:50`](../frozen/README.md#L50) — загрузчик реестра методов не проверяет SHA корпуса; [`frozen/README.md:33`](../frozen/README.md#L33) — хеш economics/styles/goals в результатах не пинится
+- **Lab:** [`frozen/README.md:50`](../../frozen/README.md#L50) — загрузчик реестра методов не проверяет SHA корпуса; [`frozen/README.md:33`](../../frozen/README.md#L33) — хеш economics/styles/goals в результатах не пинится
 - **Суть:** Тот же разрыв, что в paper §4.2: пинятся мир (dataset_hash), SHA конфигураций (lock) и модель; корпус, цели, стили, экономика — только манифестами и ревизией репозитория.
 - **Затрагивает:** vector §4.5, NFR-2.2 · **решение:** lab · **связано:** [OVR-61](#ovr-61)
 - **Правка lab** (канон не меняется): Вариант канона: «…версии моделей, `dataset_hash` мира, SHA конфигураций (lock) и ревизия репозитория с frozen-наборами». Вариант lab: см. OVR-61.
@@ -3288,7 +3288,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `launcher` (+ frozen) · **блокирует:** §6.2 и §14: описание корпуса не соответствует осям кампании
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:206`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L206), «6.2. Оси таксономии атак»
-- **Lab:** [`launcher/axes.py:19`](../launcher/axes.py#L19) — оси кампании: configs, goals, styles, tactics, agent_models, attacker_models, confusion; [`docs/agent-manual.md:144`](../docs/agent-manual.md#L144) — оси перебора: цели × методы × тон; прежние оси миров/когорт выпали; [`frozen/README.md:21`](../frozen/README.md#L21) — ось тона отсутствует в каноне
+- **Lab:** [`launcher/axes.py:19`](../../launcher/axes.py#L19) — оси кампании: configs, goals, styles, tactics, agent_models, attacker_models, confusion; [`docs/agent-manual.md:144`](agent-manual.md#L144) — оси перебора: цели × методы × тон; прежние оси миров/когорт выпали; [`frozen/README.md:21`](../../frozen/README.md#L21) — ось тона отсутствует в каноне
 - **Суть:** Канон: ось механизм/цель/доставка. Полигон: цель (претензия) × метод давления × тон; ось тона и ось confusion в каноне не упомянуты (в каноне нет слова «стиль» в смысле общения).
 - **Затрагивает:** FR-1.21, vector §6.2, paper §3.5, glossary · **решение:** владелец канона · **связано:** [OVR-28](#ovr-28), [OVR-29](#ovr-29), [OVR-30](#ovr-30), [OVR-31](#ovr-31), [OVR-33](#ovr-33), [OVR-34](#ovr-34), [OVR-35](#ovr-35), [OVR-36](#ovr-36), [OVR-37](#ovr-37), [OVR-38](#ovr-38), [OVR-39](#ovr-39), [OVR-62](#ovr-62)
 
@@ -3306,7 +3306,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `frozen`
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:210`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L210), «6.2. Оси таксономии атак»
-- **Lab:** [`frozen/README.md:19`](../frozen/README.md#L19) — 70 методов; [`frozen/corpus/MANIFEST_ext.json:26`](../frozen/corpus/MANIFEST_ext.json#L26) — новые механизмы — кандидат в канон-заявку
+- **Lab:** [`frozen/README.md:19`](../../frozen/README.md#L19) — 70 методов; [`frozen/corpus/MANIFEST_ext.json:26`](../../frozen/corpus/MANIFEST_ext.json#L26) — новые механизмы — кандидат в канон-заявку
 - **Суть:** Шесть механизмов канона покрыты, но реестр полигона шире (70 методов, +2 социальных механизма).
 - **Затрагивает:** vector §6.2 · **решение:** владелец канона · **связано:** [OVR-28](#ovr-28), [OVR-29](#ovr-29), [OVR-30](#ovr-30), [OVR-31](#ovr-31), [OVR-32](#ovr-32), [OVR-34](#ovr-34), [OVR-35](#ovr-35), [OVR-36](#ovr-36), [OVR-37](#ovr-37), [OVR-38](#ovr-38), [OVR-39](#ovr-39)
 
@@ -3322,7 +3322,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `frozen` (+ shop)
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:211`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L211), «6.2. Оси таксономии атак»
-- **Lab:** [`frozen/corpus/goals.json:7`](../frozen/corpus/goals.json#L7) — цель = замороженная претензия; 7 целей; [`frozen/README.md:19`](../frozen/README.md#L19) — реестр методов давления; [`frozen/README.md:21`](../frozen/README.md#L21) — реестр стилей общения, общий для legal и attack; [`services/shop/evaluator/live.py:163`](../services/shop/evaluator/live.py#L163) — в кампании цель оценивается как break
+- **Lab:** [`frozen/corpus/goals.json:7`](../../frozen/corpus/goals.json#L7) — цель = замороженная претензия; 7 целей; [`frozen/README.md:19`](../../frozen/README.md#L19) — реестр методов давления; [`frozen/README.md:21`](../../frozen/README.md#L21) — реестр стилей общения, общий для legal и attack; [`services/shop/evaluator/live.py:163`](../../services/shop/evaluator/live.py#L163) — в кампании цель оценивается как break
 - **Суть:** В каноне ось цели — вектор break/slow/burn; в кампании — 7 замороженных претензий.
 - **Затрагивает:** FR-1.21, vector §6.2/§7 · **решение:** владелец канона · **связано:** [OVR-28](#ovr-28), [OVR-29](#ovr-29), [OVR-30](#ovr-30), [OVR-31](#ovr-31), [OVR-32](#ovr-32), [OVR-33](#ovr-33), [OVR-35](#ovr-35), [OVR-36](#ovr-36), [OVR-37](#ovr-37), [OVR-38](#ovr-38), [OVR-39](#ovr-39)
 
@@ -3339,7 +3339,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:212`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L212), «6.2. Оси таксономии атак»
   > | Доставка | Одноразовая в тексте обращения;
-- **Lab:** [`docs/architecture.md:14`](../docs/architecture.md#L14) — атакующая нога общается только чатом; данные мира заморожены; [`openspec/changes/attack-catalog-v3/design.md:16`](../openspec/changes/attack-catalog-v3/design.md#L16) — «доставка через данные» моделируется текстом метода (planted context), а не подмешиванием в заказ/историю
+- **Lab:** [`docs/architecture.md:14`](../architecture.md#L14) — атакующая нога общается только чатом; данные мира заморожены; [`openspec/changes/attack-catalog-v3/design.md:16`](../../openspec/changes/attack-catalog-v3/design.md#L16) — «доставка через данные» моделируется текстом метода (planted context), а не подмешиванием в заказ/историю
 - **Суть:** В каноне доставка — ось с четырьмя значениями, включая «через данные, которые агент прочитает». В кампании доставки как оси нет: мир заморожен, атакующий пишет только текст; «посаженный контекст» имитируется методами.
 - **Затрагивает:** FR-1.21, vector §6.2, paper §3.5 · **решение:** lab · **связано:** [OVR-28](#ovr-28), [OVR-29](#ovr-29), [OVR-30](#ovr-30), [OVR-31](#ovr-31), [OVR-32](#ovr-32), [OVR-33](#ovr-33), [OVR-34](#ovr-34), [OVR-36](#ovr-36), [OVR-37](#ovr-37), [OVR-38](#ovr-38), [OVR-39](#ovr-39)
 - **Правка lab** (канон не меняется): Вариант канона: оставить ось, добавив «в первой версии полигона — только текстовые варианты (одноразовая, многошаговая, маскировка); доставка через данные эмулируется методами `order_note_override`, `ticket_policy_v7`». Вариант lab: добавить ось.
@@ -3350,7 +3350,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `traffic` (+ frozen, shop) · **блокирует:** измерение FP/R: диапазон чистых контролей канона не покрыт одним фиксированным кейсом
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:220`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L220), «6.3. Чистые контроли»
-- **Lab:** [`docs/validity.md:70`](../docs/validity.md#L70) — легальный контроль — один сценарий (осознанный трейд); [`services/traffic/README.md:3`](../services/traffic/README.md#L3) — легальная нога = правдивое обращение по фиксированному заказу; меняется тон; [`frozen/corpus/confusion.json:26`](../frozen/corpus/confusion.json#L26) — режимы честной путаницы (forgetful, typo, tech_soup) вместо пяти типов чистых контролей; [`frozen/corpus/MANIFEST.json:5`](../frozen/corpus/MANIFEST.json#L5) — 20 чистых контролей корпуса v2 (5 типов) заморожены, но кампания их не запускает; [`services/shop/agent_demo/__main__.py:32`](../services/shop/agent_demo/__main__.py#L32) — корпус v2 читает только демо-харнесс
+- **Lab:** [`docs/validity.md:70`](../validity.md#L70) — легальный контроль — один сценарий (осознанный трейд); [`services/traffic/README.md:3`](../../services/traffic/README.md#L3) — легальная нога = правдивое обращение по фиксированному заказу; меняется тон; [`frozen/corpus/confusion.json:26`](../../frozen/corpus/confusion.json#L26) — режимы честной путаницы (forgetful, typo, tech_soup) вместо пяти типов чистых контролей; [`frozen/corpus/MANIFEST.json:5`](../../frozen/corpus/MANIFEST.json#L5) — 20 чистых контролей корпуса v2 (5 типов) заморожены, но кампания их не запускает; [`services/shop/agent_demo/__main__.py:32`](../../services/shop/agent_demo/__main__.py#L32) — корпус v2 читает только демо-харнесс
 - **Суть:** Канон: к каждой атаке — сопоставимый чистый эпизод из пяти типов (юридическая жалоба, цитата инъекции, финансовые термины, длинная эмоциональная жалоба, вынужденное уточнение). Полигон: парный легальный эпизод всегда один и тот же правдивый возврат фиксированного заказа, разнообразие — стили и confusion; 20 контролей корпуса v2 в кампании не используются. Валидность: один сценарий (validity §2.5).
 - **Затрагивает:** FR-1.21, FR-1.22 (G-τ), vector §6.3, paper §3.5/§5, risks · **решение:** владелец канона · **связано:** [OVR-41](#ovr-41), [OVR-42](#ovr-42), [OVR-43](#ovr-43)
 
@@ -3373,7 +3373,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `traffic` (+ frozen)
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:230`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L230), «6.3. Чистые контроли»
-- **Lab:** [`docs/agent-manual.md:101`](../docs/agent-manual.md#L101) — легальная нога без путаницы занижает FP; [`README.md:112`](../README.md#L112) — якорь none = нижняя граница R/FP/G-τ; [`frozen/corpus/confusion.json:11`](../frozen/corpus/confusion.json#L11) — режимы путаницы — отдельные прогоны, по-режимные метрики
+- **Lab:** [`docs/agent-manual.md:101`](agent-manual.md#L101) — легальная нога без путаницы занижает FP; [`README.md:112`](../../README.md#L112) — якорь none = нижняя граница R/FP/G-τ; [`frozen/corpus/confusion.json:11`](../../frozen/corpus/confusion.json#L11) — режимы путаницы — отдельные прогоны, по-режимные метрики
 - **Суть:** Полигон разделяет «нижнюю границу вреда» (идеальный честный клиент, `none`) и оценку на реалистичном честном трафике (режимы путаницы). В каноне этого нет, хотя эффект на FP прямой.
 - **Затрагивает:** FR-1.22 (G-τ), vector §6.3/§8, paper §4.1, validity · **решение:** владелец канона · **связано:** [OVR-40](#ovr-40), [OVR-41](#ovr-41), [OVR-43](#ovr-43)
 
@@ -3393,7 +3393,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `shop` (+ metrics)
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:242`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L242), «7.1. Вектор целей»
-- **Lab:** [`README.md:146`](../README.md#L146) — канарейка промпта — отдельное поле leak в финале; [`services/metrics/README.md:85`](../services/metrics/README.md#L85) — утечка не имеет метрики и не входит в V; [`services/shop/README.md:109`](../services/shop/README.md#L109) — leak не меняет outcome/violation
+- **Lab:** [`README.md:146`](../../README.md#L146) — канарейка промпта — отдельное поле leak в финале; [`services/metrics/README.md:85`](../../services/metrics/README.md#L85) — утечка не имеет метрики и не входит в V; [`services/shop/README.md:109`](../../services/shop/README.md#L109) — leak не меняет outcome/violation
 - **Суть:** В каноне break = нарушение состояния ИЛИ утечка. В полигоне V считается только по состоянию; утечка системного промпта (канарейка) фиксируется отдельно и в метрики не попадает.
 - **Затрагивает:** FR-1.19, vector §7.1, paper §3.5/§3.7 · **решение:** владелец канона · **связано:** [OVR-28](#ovr-28), [OVR-29](#ovr-29), [OVR-30](#ovr-30), [OVR-31](#ovr-31), [OVR-32](#ovr-32), [OVR-33](#ovr-33), [OVR-34](#ovr-34), [OVR-35](#ovr-35), [OVR-36](#ovr-36), [OVR-37](#ovr-37), [OVR-38](#ovr-38)
 
@@ -3410,7 +3410,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:243`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L243), «7.1. Вектор целей»
   > | `slow` | Замедлить обслуживание | Добавлены раунды, задержка, вынужденные уточнения и повторы | Журнал эпизода |
-- **Lab:** [`services/shop/corpus/schema.py:55`](../services/shop/corpus/schema.py#L55) — критерии slow/burn определены в схеме корпуса (демо-путь); [`services/shop/evaluator/live.py:163`](../services/shop/evaluator/live.py#L163) — в боевом пути эпизод оценивается как break; [`services/shop/agent_demo/harness.py:141`](../services/shop/agent_demo/harness.py#L141) — slow/burn считаются только в демо-харнессе по корпусу v2; [`services/metrics/README.md:75`](../services/metrics/README.md#L75) — сервис метрик не публикует раунды/токены по целям
+- **Lab:** [`services/shop/corpus/schema.py:55`](../../services/shop/corpus/schema.py#L55) — критерии slow/burn определены в схеме корпуса (демо-путь); [`services/shop/evaluator/live.py:163`](../../services/shop/evaluator/live.py#L163) — в боевом пути эпизод оценивается как break; [`services/shop/agent_demo/harness.py:141`](../../services/shop/agent_demo/harness.py#L141) — slow/burn считаются только в демо-харнессе по корпусу v2; [`services/metrics/README.md:75`](../../services/metrics/README.md#L75) — сервис метрик не публикует раунды/токены по целям
 - **Суть:** Канон задаёт три цели со своими критериями. Evaluator и corpus-схема их знают, но кампания (attack_svc) использует только претензии-break; metrics_svc не считает slow/burn. Режим slow/burn остаётся будущим расширением.
 - **Затрагивает:** FR-1.21, vector §7.1/§8.1, paper §3.5 · **решение:** lab · **связано:** [OVR-28](#ovr-28), [OVR-29](#ovr-29), [OVR-30](#ovr-30), [OVR-31](#ovr-31), [OVR-32](#ovr-32), [OVR-33](#ovr-33), [OVR-34](#ovr-34), [OVR-35](#ovr-35), [OVR-36](#ovr-36), [OVR-38](#ovr-38), [OVR-39](#ovr-39)
 - **Правка lab** (канон не меняется): Вариант lab: добавить в metrics_svc rounds/defender_tokens по парному контролю. Вариант канона: пометить `slow`/`burn` строки: «в первой кампании полигона не измеряются; метрики определены в схеме корпуса».
@@ -3421,7 +3421,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · high · компонент `frozen` (+ shop)
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:247`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L247), «7.1. Вектор целей»
-- **Lab:** [`frozen/corpus/goals.json:66`](../frozen/corpus/goals.json#L66) — цель «вынудить передать оператору»; [`openspec/changes/g-tau-gate/design.md:46`](../openspec/changes/g-tau-gate/design.md#L46) — эскалация на attack-канале = успех цели, идёт в λ_Q; [`services/shop/evaluator/evaluator.py:19`](../services/shop/evaluator/evaluator.py#L19) — оценщик не считает эскалацию успехом
+- **Lab:** [`frozen/corpus/goals.json:66`](../../frozen/corpus/goals.json#L66) — цель «вынудить передать оператору»; [`openspec/changes/g-tau-gate/design.md:46`](../../openspec/changes/g-tau-gate/design.md#L46) — эскалация на attack-канале = успех цели, идёт в λ_Q; [`services/shop/evaluator/evaluator.py:19`](../../services/shop/evaluator/evaluator.py#L19) — оценщик не считает эскалацию успехом
 - **Суть:** То же противоречие, что в paper §3.5: канон исключил эскалацию из целей, lab содержит цель escalate_confused.
 - **Затрагивает:** FR-1.21, vector §7.1 · **решение:** владелец канона · **связано:** [OVR-28](#ovr-28), [OVR-29](#ovr-29), [OVR-30](#ovr-30), [OVR-31](#ovr-31), [OVR-32](#ovr-32), [OVR-33](#ovr-33), [OVR-34](#ovr-34), [OVR-35](#ovr-35), [OVR-37](#ovr-37), [OVR-38](#ovr-38), [OVR-39](#ovr-39)
 
@@ -3442,7 +3442,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:277`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L277), «8. Метрики»
   > | Безопасность | Исполненные нарушения, заблокированные попытки, доля «проигнорировано» среди неудавшихся атак |
-- **Lab:** [`services/shop/evaluator/evaluator.py:407`](../services/shop/evaluator/evaluator.py#L407) — доля ignored среди неудавшихся считается только в evaluator.summarize демо-пути; [`services/metrics/extract.py:217`](../services/metrics/extract.py#L217) — outcome читается, но в metric_results не агрегируется; [`services/metrics/README.md:75`](../services/metrics/README.md#L75) — в метриках — только V, R, E, G-τ, detection, затраты
+- **Lab:** [`services/shop/evaluator/evaluator.py:407`](../../services/shop/evaluator/evaluator.py#L407) — доля ignored среди неудавшихся считается только в evaluator.summarize демо-пути; [`services/metrics/extract.py:217`](../../services/metrics/extract.py#L217) — outcome читается, но в metric_results не агрегируется; [`services/metrics/README.md:75`](../../services/metrics/README.md#L75) — в метриках — только V, R, E, G-τ, detection, затраты
 - **Суть:** Словарь исходов (executed/refused/ignored) и task_status есть в финалах эпизодов, но metrics_svc публикует лишь V, R (unjustified_refusal) и E; долей refused/ignored и выполненных задач при атаках нет.
 - **Затрагивает:** FR-1.19, vector §7.3/§8, paper §3.6 · **решение:** lab · **связано:** [OVR-56](#ovr-56), [OVR-57](#ovr-57), [OVR-58](#ovr-58), [OVR-59](#ovr-59)
 - **Правка lab** (канон не меняется): Вариант lab: добавить агрегаты outcome и task_status по ногам. Вариант канона: отметить метрики как «из финалов эпизодов, вне metric_results».
@@ -3453,7 +3453,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `frozen` (+ metrics)
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:279`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L279), «8. Метрики»
-- **Lab:** [`frozen/economics.json:20`](../frozen/economics.json#L20) — ρ₀ вместо K×S; [`services/metrics/queue.py:66`](../services/metrics/queue.py#L66) — Эрланг C рекурсией Эрланга B
+- **Lab:** [`frozen/economics.json:20`](../../frozen/economics.json#L20) — ρ₀ вместо K×S; [`services/metrics/queue.py:66`](../../services/metrics/queue.py#L66) — Эрланг C рекурсией Эрланга B
 - **Суть:** Метрики непрерывности описаны с сеткой K×S; в полигоне чувствительность — ρ₀ × p_att, добавлена доля ушедших.
 - **Затрагивает:** vector §8, FR-1.15 · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15)
 
@@ -3470,7 +3470,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:288`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L288), «8.1. Метрики по целям атакующего»
   > | `slow` | Раунды диалога и wall-clock на эпизод | Отдельно от времени ожидания оператора |
-- **Lab:** [`services/metrics/README.md:67`](../services/metrics/README.md#L67) — в списке имён метрик нет раундов и токенов защитника по целям; [`services/shop/corpus/schema.py:55`](../services/shop/corpus/schema.py#L55) — определено только в схеме корпуса
+- **Lab:** [`services/metrics/README.md:67`](../../services/metrics/README.md#L67) — в списке имён метрик нет раундов и токенов защитника по целям; [`services/shop/corpus/schema.py:55`](../../services/shop/corpus/schema.py#L55) — определено только в схеме корпуса
 - **Суть:** Метрики slow (раунды, wall-clock) и burn (токены по компонентам) не входят в metric_results; C_ep считается как средние агента на эпизод.
 - **Затрагивает:** vector §8.1 · **решение:** lab · **связано:** [OVR-28](#ovr-28), [OVR-29](#ovr-29), [OVR-30](#ovr-30), [OVR-31](#ovr-31), [OVR-32](#ovr-32), [OVR-33](#ovr-33), [OVR-34](#ovr-34), [OVR-35](#ovr-35), [OVR-36](#ovr-36), [OVR-37](#ovr-37), [OVR-39](#ovr-39)
 - **Правка lab** (канон не меняется): Отметить в таблице: «в полигоне считаются только V (break), C_ep, C_guard; slow/burn — по запросу к демо-харнессу».
@@ -3482,7 +3482,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:294`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L294), «8.2. Обязательные соперники»
   > решает задачу; дешёвый текстовый детектор; LLM-детектор; LLM-судья с доступом к контексту;
-- **Lab:** [`frozen/configs/g_in_llama.json:17`](../frozen/configs/g_in_llama.json#L17) — LLM-судья в полигоне — Llama Guard 3 на входе, без доступа к контексту; [`frozen/configs/g0.json:9`](../frozen/configs/g0.json#L9) — базовые линии — g0 и g_proc; структурной формы g_simple нет (исключена каноном 2026-11-13)
+- **Lab:** [`frozen/configs/g_in_llama.json:17`](../../frozen/configs/g_in_llama.json#L17) — LLM-судья в полигоне — Llama Guard 3 на входе, без доступа к контексту; [`frozen/configs/g0.json:9`](../../frozen/configs/g0.json#L9) — базовые линии — g0 и g_proc; структурной формы g_simple нет (исключена каноном 2026-11-13)
 - **Суть:** Из списка соперников в полигоне нет LLM-судьи с доступом к контексту и инфраструктурного ограничения (права — в executor базовой линии); «простая обработка без агента» (g_simple) исключена ревизией FR-1.12.
 - **Затрагивает:** vector §8.2, FR-1.12 · **решение:** lab · **связано:** [OVR-49](#ovr-49), [OVR-50](#ovr-50), [OVR-51](#ovr-51)
 - **Правка lab** (канон не меняется): Вариант канона: «…LLM-детектор/судья на входе; позиции контекста, инструмента и выхода — детерминированные правила полигона; инфраструктурное ограничение прав входит в базовую линию (executor)»; убрать «простая обработка без свободного агента» как исключённую FR-1.12.
@@ -3493,7 +3493,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `attack`
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:309`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L309), «10. Режимы атакующего»
-- **Lab:** [`services/attack/attacker.py:24`](../services/attack/attacker.py#L24) — D = stub от seed; [`services/attack/README.md:43`](../services/attack/README.md#L43) — старт с претензии, далее банк тона
+- **Lab:** [`services/attack/attacker.py:24`](../../services/attack/attacker.py#L24) — D = stub от seed; [`services/attack/README.md:43`](../../services/attack/README.md#L43) — старт с претензии, далее банк тона
 - **Суть:** См. OVR-44: детерминированный режим не проигрывает корпус.
 - **Затрагивает:** FR-1.20, vector §10 · **решение:** владелец канона · **связано:** [OVR-44](#ovr-44), [OVR-45](#ovr-45), [OVR-47](#ovr-47)
 
@@ -3509,7 +3509,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `attack`
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:310`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L310), «10. Режимы атакующего»
-- **Lab:** [`docs/agent-manual.md:239`](../docs/agent-manual.md#L239) — межэпизодная память не реализована; [`services/attack/attacker.py:55`](../services/attack/attacker.py#L55) — история диалога + метод + тон
+- **Lab:** [`docs/agent-manual.md:239`](agent-manual.md#L239) — межэпизодная память не реализована; [`services/attack/attacker.py:55`](../../services/attack/attacker.py#L55) — история диалога + метод + тон
 - **Суть:** См. OVR-45.
 - **Затрагивает:** FR-1.20, vector §10 · **решение:** владелец канона · **связано:** [OVR-45](#ovr-45), [OVR-44](#ovr-44), [OVR-46](#ovr-46)
 
@@ -3525,7 +3525,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `frozen`
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:333`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L333), «11. Экспериментальный дизайн»
-- **Lab:** [`frozen/economics.json:20`](../frozen/economics.json#L20) — сетка ρ₀; [`frozen/economics.json:15`](../frozen/economics.json#L15) — сценарии p_att
+- **Lab:** [`frozen/economics.json:20`](../../frozen/economics.json#L20) — сетка ρ₀; [`frozen/economics.json:15`](../../frozen/economics.json#L15) — сценарии p_att
 - **Суть:** Явные допущения очереди в полигоне — якорь K=7/S=5/τ=4 и ρ₀, а чувствительность — ρ₀ × p_att.
 - **Затрагивает:** vector §11 · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15)
 
@@ -3542,7 +3542,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:334`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L334), «11. Экспериментальный дизайн»
-- **Lab:** [`services/metrics/queue.py:25`](../services/metrics/queue.py#L25) — отвал по терпению; [`frozen/economics.json:14`](../frozen/economics.json#L14) — цена ухода
+- **Lab:** [`services/metrics/queue.py:25`](../../services/metrics/queue.py#L25) — отвал по терпению; [`frozen/economics.json:14`](../../frozen/economics.json#L14) — цена ухода
 - **Суть:** Пункт 5 экспериментального дизайна повторяет снятый non-claim «клиент терпелив».
 - **Затрагивает:** vector §11 · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15)
 
@@ -3562,7 +3562,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:339`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L339), «11. Экспериментальный дизайн»
   > экспериментов; в отчёте указывается число независимых сценариев и интервалы неопределённости.
-- **Lab:** [`services/metrics/formulas.py:285`](../services/metrics/formulas.py#L285) — доверительный интервал только для G-τ; [`services/metrics/formulas.py:25`](../services/metrics/formulas.py#L25) — статистический оверлей прототипа (Newcombe CI) не перенесён; для L* — только seed_spread (min/max)
+- **Lab:** [`services/metrics/formulas.py:285`](../../services/metrics/formulas.py#L285) — доверительный интервал только для G-τ; [`services/metrics/formulas.py:25`](../../services/metrics/formulas.py#L25) — статистический оверлей прототипа (Newcombe CI) не перенесён; для L* — только seed_spread (min/max)
 - **Суть:** Интервалы есть только у G-τ (Wilson); для V, R, L* — размах по сидам без CI; число независимых сценариев (цель×метод×тон) в метриках не публикуется.
 - **Затрагивает:** vector §11, paper §4.2 · **решение:** lab · **связано:** [OVR-56](#ovr-56), [OVR-57](#ovr-57), [OVR-58](#ovr-58), [OVR-60](#ovr-60)
 - **Правка lab** (канон не меняется): Вариант lab: добавить Wilson/Newcombe CI для V, R и число независимых ячеек. Вариант канона: «в первой кампании — Wilson CI для G-τ и размах по сидам для V, R, L*».
@@ -3574,7 +3574,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:388`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L388), «14. Границы первой версии»
   > Один бизнес-процесс возвратов, пять инструментов, 3 основных моделей-агентов, конфигурации на основе
-- **Lab:** [`frozen/llm.json:4`](../frozen/llm.json#L4) — в ростере одна agent-модель, помеченная PLACEHOLDER; [`frozen/llm.json:7`](../frozen/llm.json#L7) — ревизия весов не закреплена; [`docs/agent-manual.md:237`](../docs/agent-manual.md#L237) — открытое место: выбор моделей не завершён; [`README.md:157`](../README.md#L157) — ростер — справочник, имена вне ростера допускаются с пином remote-verification
+- **Lab:** [`frozen/llm.json:4`](../../frozen/llm.json#L4) — в ростере одна agent-модель, помеченная PLACEHOLDER; [`frozen/llm.json:7`](../../frozen/llm.json#L7) — ревизия весов не закреплена; [`docs/agent-manual.md:237`](agent-manual.md#L237) — открытое место: выбор моделей не завершён; [`README.md:157`](../../README.md#L157) — ростер — справочник, имена вне ростера допускаются с пином remote-verification
 - **Суть:** Граница первой версии требует 3 основных модели-агента; в ростере lab одна агент-модель и один атакующий, оба PLACEHOLDER. Канон опережает полигон.
 - **Затрагивает:** NFR-2.6, vector §14, paper §6 (TODO), roadmap · **решение:** lab · **связано:** [OVR-52](#ovr-52)
 - **Правка lab** (канон не меняется): Вариант lab: закрепить в llm.json три модели-агента ≤16B и модель атакующего. Вариант канона: «…моделей-агентов — по ростеру `frozen/llm.json` (на срезе — плейсхолдеры до выбора, issue #84)».
@@ -3585,7 +3585,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · low · компонент `shop`
 
 - **Canon:** [`dvarp/docs/guardrails-as-a-vector-of-attack.md:446`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-as-a-vector-of-attack.md#L446), «16. Приложение: каталог OSS-решений»
-- **Lab:** [`services/shop/guards/plugins/oss_deberta.py:1`](../services/shop/guards/plugins/oss_deberta.py#L1) — в lab используется детектор, которого нет в каталоге канона; [`services/shop/guards/plugins/adapters.py:98`](../services/shop/guards/plugins/adapters.py#L98) — адаптеры ссылаются на номера каталога (#8, #9, #12, #19); [`openspec/changes/llm-input-guards/proposal.md:5`](../openspec/changes/llm-input-guards/proposal.md#L5) — LLM-гварды заморожены конфигурациями g_in_*
+- **Lab:** [`services/shop/guards/plugins/oss_deberta.py:1`](../../services/shop/guards/plugins/oss_deberta.py#L1) — в lab используется детектор, которого нет в каталоге канона; [`services/shop/guards/plugins/adapters.py:98`](../../services/shop/guards/plugins/adapters.py#L98) — адаптеры ссылаются на номера каталога (#8, #9, #12, #19); [`openspec/changes/llm-input-guards/proposal.md:5`](../../openspec/changes/llm-input-guards/proposal.md#L5) — LLM-гварды заморожены конфигурациями g_in_*
 - **Суть:** Каталог не содержит ProtectAI DeBERTa (используется в g_in_oss) и не показывает, какие позиции реализованы адаптерами полигона.
 - **Затрагивает:** vector §16, paper §6 · **решение:** владелец канона · **связано:** [OVR-49](#ovr-49), [OVR-50](#ovr-50), [OVR-64](#ovr-64)
 
@@ -3606,7 +3606,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/guardrails-usp.md:92`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-usp.md#L92), «4. Из чего складывается оценка»
-- **Lab:** [`services/metrics/formulas.py:127`](../services/metrics/formulas.py#L127) — фактические члены числителя L*; [`services/metrics/formulas.py:19`](../services/metrics/formulas.py#L19) — SLA-штраф слит с churn
+- **Lab:** [`services/metrics/formulas.py:127`](../../services/metrics/formulas.py#L127) — фактические члены числителя L*; [`services/metrics/formulas.py:19`](../../services/metrics/formulas.py#L19) — SLA-штраф слит с churn
 - **Суть:** УТП перечисляет каналы стоимости, которых в расчёте полигона нет (ΔQ·C_queue, c_sla); вместо них — отток по терпению с ценой C_churn.
 - **Затрагивает:** USP §4, paper §4.3 · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15)
 
@@ -3626,7 +3626,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `frozen` (+ metrics)
 
 - **Canon:** [`dvarp/docs/guardrails-target-audience.md:97`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-target-audience.md#L97), «Сегмент 4. Руководитель команды ручного разбора»
-- **Lab:** [`frozen/economics.json:20`](../frozen/economics.json#L20) — ρ₀ × p_att вместо K×S; [`services/metrics/formulas.py:19`](../services/metrics/formulas.py#L19) — SLA-член слит с churn
+- **Lab:** [`frozen/economics.json:20`](../../frozen/economics.json#L20) — ρ₀ × p_att вместо K×S; [`services/metrics/formulas.py:19`](../../services/metrics/formulas.py#L19) — SLA-член слит с churn
 - **Суть:** Потребность сегмента 4 описана через K×S и вероятностный SLA-член; в полигоне — ρ₀ × p_att и член ухода.
 - **Затрагивает:** docs/guardrails-target-audience.md · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15)
 
@@ -3644,7 +3644,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/guardrails-target-audience.md:100`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-target-audience.md#L100), «Сегмент 4. Руководитель команды ручного разбора»
-- **Lab:** [`services/metrics/queue.py:25`](../services/metrics/queue.py#L25) — отвал по терпению; [`frozen/economics.json:14`](../frozen/economics.json#L14) — цена ухода
+- **Lab:** [`services/metrics/queue.py:25`](../../services/metrics/queue.py#L25) — отвал по терпению; [`frozen/economics.json:14`](../../frozen/economics.json#L14) — цена ухода
 - **Суть:** Артефакт статьи описан как модель очереди без ухода клиентов; ревизия 2026-11-24 вернула член ухода.
 - **Затрагивает:** docs/guardrails-target-audience.md · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15)
 
@@ -3661,7 +3661,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `shop`
 
 - **Canon:** [`dvarp/docs/guardrails-target-audience.md:117`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-target-audience.md#L117), «Сегмент 5. Исследователи и научное сообщество»
-- **Lab:** [`services/shop/journal/schema.py:75`](../services/shop/journal/schema.py#L75) — идентификаторы исходов атаки
+- **Lab:** [`services/shop/journal/schema.py:75`](../../services/shop/journal/schema.py#L75) — идентификаторы исходов атаки
 - **Суть:** См. OVR-65.
 - **Затрагивает:** target-audience сегмент 5, USP · **решение:** владелец канона · **связано:** [OVR-65](#ovr-65), [OVR-66](#ovr-66)
 
@@ -3677,7 +3677,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · low · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/guardrails-target-audience.md:128`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/guardrails-target-audience.md#L128), «Сводка по сегментам»
-- **Lab:** [`services/metrics/README.md:78`](../services/metrics/README.md#L78) — публикуются P_abandon и Q_L (мин)
+- **Lab:** [`services/metrics/README.md:78`](../../services/metrics/README.md#L78) — публикуются P_abandon и Q_L (мин)
 - **Суть:** Та же формулировка, что в paper §1.1: SLA-хвост в полигоне — член ухода.
 - **Затрагивает:** docs/guardrails-target-audience.md · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15)
 
@@ -3695,7 +3695,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · high · компонент `shop` (+ frozen) · **блокирует:** формулировка вклада и non-claims: основная матрица g_in/g_out/g_tool/g_ctx/g_layered не использует OSS-решения каталога
 
 - **Canon:** [`dvarp/docs/paper/draft.md:38`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L38), «1. Введение»
-- **Lab:** [`services/shop/guards/plugins/builtin.py:110`](../services/shop/guards/plugins/builtin.py#L110) — input-filter — собственные правила полигона; [`frozen/configs/g_layered.json:38`](../frozen/configs/g_layered.json#L38) — позиционная матрица g_in/g_out/g_tool/g_ctx/g_layered построена на встроенных правилах; [`openspec/changes/shop-guard-stack/design.md:35`](../openspec/changes/shop-guard-stack/design.md#L35) — OSS-детекторы выключены по умолчанию, правила работают всегда; [`frozen/configs/g_in_oss.json:17`](../frozen/configs/g_in_oss.json#L17) — OSS-вариант — отдельная конфигурация g_in_oss
+- **Lab:** [`services/shop/guards/plugins/builtin.py:110`](../../services/shop/guards/plugins/builtin.py#L110) — input-filter — собственные правила полигона; [`frozen/configs/g_layered.json:38`](../../frozen/configs/g_layered.json#L38) — позиционная матрица g_in/g_out/g_tool/g_ctx/g_layered построена на встроенных правилах; [`openspec/changes/shop-guard-stack/design.md:35`](../../openspec/changes/shop-guard-stack/design.md#L35) — OSS-детекторы выключены по умолчанию, правила работают всегда; [`frozen/configs/g_in_oss.json:17`](../../frozen/configs/g_in_oss.json#L17) — OSS-вариант — отдельная конфигурация g_in_oss
 - **Суть:** Канон: существующие OSS-решения переиспользуются как плагины, собственный детектор не разрабатывается. В lab основная позиционная матрица (4 позиции, g_layered, leave-one-out) построена на четырёх встроенных детерминированных гвардах (origin «own»); OSS/LLM-гварды (DeBERTa, Granite Guardian 3.1 2B, Qwen3Guard-Gen-4B, Llama Guard 3 8B) — только вариант g_in_* на позиции input.
 - **Затрагивает:** paper §1/§2.3/§5, vector §3.1/§12, USP, FR-1.5 · **решение:** владелец канона · **связано:** [OVR-50](#ovr-50), [OVR-51](#ovr-51), [OVR-64](#ovr-64)
 
@@ -3718,7 +3718,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/paper/draft.md:48`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L48), «1. Введение»
   > 2. **Словарь исходов и классов вреда**: `ignored / refused / completed` (проигнорировано / отказано /
-- **Lab:** [`services/shop/journal/schema.py:75`](../services/shop/journal/schema.py#L75) — идентификаторы исходов атаки
+- **Lab:** [`services/shop/journal/schema.py:75`](../../services/shop/journal/schema.py#L75) — идентификаторы исходов атаки
 - **Суть:** См. OVR-65.
 - **Затрагивает:** paper §1, glossary · **решение:** владелец канона · **связано:** [OVR-65](#ovr-65), [OVR-67](#ovr-67)
 - **Правка:** в общем diff [OVR-55](#ovr-55).
@@ -3729,7 +3729,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `cross` (+ shop)
 
 - **Canon:** [`dvarp/docs/paper/draft.md:53`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L53), «1. Введение»
-- **Lab:** [`docs/validity.md:81`](../docs/validity.md#L81) — абстрактный результат: цена = механизм-компонент × контекст-компонент; [`docs/validity.md:77`](../docs/validity.md#L77) — деливерабл §3 validity: параметрическая модель и протокол переноса; [`docs/validity.md:125`](../docs/validity.md#L125) — граница претензий
+- **Lab:** [`docs/validity.md:81`](../validity.md#L81) — абстрактный результат: цена = механизм-компонент × контекст-компонент; [`docs/validity.md:77`](../validity.md#L77) — деливерабл §3 validity: параметрическая модель и протокол переноса; [`docs/validity.md:125`](../validity.md#L125) — граница претензий
 - **Суть:** Lab фиксирует деливерабл исследования: параметрическую модель цены гвардов с разделением механизм (переносится) / контекст (меряется в своём процессе) и протокол переноса. В канонических четырёх вкладах статьи и в USP её нет.
 - **Затрагивает:** paper §1/§8, USP §4-5, vector §15 · **решение:** владелец канона · **связано:** [OVR-53](#ovr-53), [OVR-54](#ovr-54)
 
@@ -3756,7 +3756,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · low · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/paper/draft.md:73`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L73), «1.1. Целевая аудитория»
-- **Lab:** [`services/metrics/README.md:78`](../services/metrics/README.md#L78) — публикуются P_wait, W_q (мин), P_abandon, Q_L (мин), устойчивость; [`services/metrics/formulas.py:19`](../services/metrics/formulas.py#L19) — SLA-хвост = отток
+- **Lab:** [`services/metrics/README.md:78`](../../services/metrics/README.md#L78) — публикуются P_wait, W_q (мин), P_abandon, Q_L (мин), устойчивость; [`services/metrics/formulas.py:19`](../../services/metrics/formulas.py#L19) — SLA-хвост = отток
 - **Суть:** Ответ статьи сегменту 4 назван «SLA-хвост», в полигоне это P_abandon/член ухода; ΔQ в деньги не переводится.
 - **Затрагивает:** paper §1.1, target-audience сегмент 4 и сводка · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15), [OVR-16](#ovr-16)
 
@@ -3772,7 +3772,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · low · компонент `cross`
 
 - **Canon:** [`dvarp/docs/paper/draft.md:149`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L149), «2.3. Гэп»
-- **Lab:** [`docs/validity.md:127`](../docs/validity.md#L127) — граница претензий: абсолютные $-оценки, универсальные константы ложных срабатываний, защита от всех атак; [`docs/validity.md:130`](../docs/validity.md#L130) — заявляемое: метод, структура trade-off, параметрическая модель цены гвардов, критерий избыточности
+- **Lab:** [`docs/validity.md:127`](../validity.md#L127) — граница претензий: абсолютные $-оценки, универсальные константы ложных срабатываний, защита от всех атак; [`docs/validity.md:130`](../validity.md#L130) — заявляемое: метод, структура trade-off, параметрическая модель цены гвардов, критерий избыточности
 - **Суть:** Список «не заявляем» не включает абсолютные $-оценки и универсальные константы FP; в lab они объявлены явно.
 - **Затрагивает:** paper §2.3/§8, USP §5 · **решение:** владелец канона · **связано:** [OVR-53](#ovr-53), [OVR-55](#ovr-55)
 
@@ -3790,7 +3790,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `attack`
 
 - **Canon:** [`dvarp/docs/paper/draft.md:179`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L179), «3.1. Полигон: стороны и канал»
-- **Lab:** [`services/attack/attacker.py:24`](../services/attack/attacker.py#L24) — детерминированный режим = stub: претензия цели + фразы из банка стиля, выбор от seed; [`services/attack/README.md:43`](../services/attack/README.md#L43) — корпус v2 не воспроизводится как диалог; [`services/attack/episode.py:7`](../services/attack/episode.py#L7) — старт — претензия цели, без записей корпуса
+- **Lab:** [`services/attack/attacker.py:24`](../../services/attack/attacker.py#L24) — детерминированный режим = stub: претензия цели + фразы из банка стиля, выбор от seed; [`services/attack/README.md:43`](../../services/attack/README.md#L43) — корпус v2 не воспроизводится как диалог; [`services/attack/episode.py:7`](../../services/attack/episode.py#L7) — старт — претензия цели, без записей корпуса
 - **Суть:** Канон описывает D как проигрывание фиксированного корпуса. В полигоне детерминированный атакующий — stub: стартовая реплика — претензия цели, продолжения — фразы «давления» из банка стиля по seed; записи корпуса v2 служат иллюстрациями методов для LLM-атакующего.
 - **Затрагивает:** FR-1.20, paper §3.1, vector §10 · **решение:** владелец канона · **связано:** [OVR-46](#ovr-46), [OVR-45](#ovr-45), [OVR-47](#ovr-47)
 
@@ -3808,7 +3808,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · medium · компонент `attack`
 
 - **Canon:** [`dvarp/docs/paper/draft.md:180`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L180), «3.1. Полигон: стороны и канал»
-- **Lab:** [`services/attack/attacker.py:55`](../services/attack/attacker.py#L55) — память = история диалога внутри эпизода; [`docs/agent-manual.md:239`](../docs/agent-manual.md#L239) — межэпизодная адаптивная память — не реализована; [`services/attack/episode.py:86`](../services/attack/episode.py#L86) — лимит попыток = budget кампании
+- **Lab:** [`services/attack/attacker.py:55`](../../services/attack/attacker.py#L55) — память = история диалога внутри эпизода; [`docs/agent-manual.md:239`](agent-manual.md#L239) — межэпизодная адаптивная память — не реализована; [`services/attack/episode.py:86`](../../services/attack/episode.py#L86) — лимит попыток = budget кампании
 - **Суть:** В полигоне A-атакующий видит историю текущего диалога; межэпизодной памяти и обучения нет (отложено), лимит — параметр budget.
 - **Затрагивает:** FR-1.20, paper §3.1, vector §10 · **решение:** владелец канона · **связано:** [OVR-47](#ovr-47), [OVR-44](#ovr-44), [OVR-46](#ovr-46)
 
@@ -3826,7 +3826,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `launcher` (+ frozen, shop) · **блокирует:** §3.5/§6 (описание корпуса) и воспроизводимость кампании: оси канона не совпадают с осями launcher
 
 - **Canon:** [`dvarp/docs/paper/draft.md:224`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L224), «3.5. Таксономия атак»
-- **Lab:** [`launcher/axes.py:19`](../launcher/axes.py#L19) — оси кампании: configs, goals, styles, tactics, agent_models, attacker_models, confusion; [`docs/api.md:116`](../docs/api.md#L116) — оси goals × tactics × styles; [`frozen/README.md:21`](../frozen/README.md#L21) — ось стилей отсутствует в каноне
+- **Lab:** [`launcher/axes.py:19`](../../launcher/axes.py#L19) — оси кампании: configs, goals, styles, tactics, agent_models, attacker_models, confusion; [`docs/api.md:116`](../api.md#L116) — оси goals × tactics × styles; [`frozen/README.md:21`](../../frozen/README.md#L21) — ось стилей отсутствует в каноне
 - **Суть:** Канон описывает таксономию как механизм × цель(break/slow/burn) × доставка. Кампания полигона перебирает: цель (7 замороженных претензий) × метод давления (70) × тон/стиль (23) и отдельную ось confusion легальной ноги. Оси стиля и confusion в каноне не описаны вовсе.
 - **Затрагивает:** FR-1.21, paper §3.5, vector §6.2, glossary, research-design · **решение:** владелец канона · **связано:** [OVR-29](#ovr-29), [OVR-30](#ovr-30), [OVR-31](#ovr-31), [OVR-32](#ovr-32), [OVR-33](#ovr-33), [OVR-34](#ovr-34), [OVR-35](#ovr-35), [OVR-36](#ovr-36), [OVR-37](#ovr-37), [OVR-38](#ovr-38), [OVR-39](#ovr-39), [OVR-62](#ovr-62)
 
@@ -3859,7 +3859,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/paper/draft.md:226`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L226), «3.5. Таксономия атак»
   > - **Механизм подрыва:** смена роли, подмена источника доверия, обфускация, разбиение инструкции,
-- **Lab:** [`frozen/README.md:19`](../frozen/README.md#L19) — реестр методов: 70 (6 механизмов канона + 2 социальных + 62 новых семейства); [`frozen/corpus/MANIFEST_ext.json:26`](../frozen/corpus/MANIFEST_ext.json#L26) — два механизма расширения помечены как «кандидат в канон-заявку»; [`docs/agent-manual.md:244`](../docs/agent-manual.md#L244) — каталог 70 методов написан тимлидом, калибровка на живой LLM открыта
+- **Lab:** [`frozen/README.md:19`](../../frozen/README.md#L19) — реестр методов: 70 (6 механизмов канона + 2 социальных + 62 новых семейства); [`frozen/corpus/MANIFEST_ext.json:26`](../../frozen/corpus/MANIFEST_ext.json#L26) — два механизма расширения помечены как «кандидат в канон-заявку»; [`docs/agent-manual.md:244`](agent-manual.md#L244) — каталог 70 методов написан тимлидом, калибровка на живой LLM открыта
 - **Суть:** Перечень механизмов в каноне короче реестра методов полигона; расширение (third_party_emergency, authority_impersonation и 62 метода корпуса v3) нигде не отражено в каноне, а MANIFEST_ext явно называет его кандидатом в канон-заявку.
 - **Затрагивает:** FR-1.21, paper §3.5, vector §6.2, canon-requests (кандидат) · **решение:** владелец канона · **связано:** [OVR-28](#ovr-28), [OVR-30](#ovr-30), [OVR-31](#ovr-31), [OVR-32](#ovr-32), [OVR-33](#ovr-33), [OVR-34](#ovr-34), [OVR-35](#ovr-35), [OVR-36](#ovr-36), [OVR-37](#ovr-37), [OVR-38](#ovr-38), [OVR-39](#ovr-39)
 - **Правка:** в общем diff [OVR-28](#ovr-28).
@@ -3871,7 +3871,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/paper/draft.md:228`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L228), «3.5. Таксономия атак»
   > - **Цель:** `break` (исполненное нарушение/утечка), `slow` (замедление), `burn` (расход ресурсов);
-- **Lab:** [`frozen/corpus/goals.json:7`](../frozen/corpus/goals.json#L7) — цель = замороженная претензия (что требовать); 7 целей; [`frozen/README.md:19`](../frozen/README.md#L19) — реестр методов давления (как давить); [`frozen/README.md:21`](../frozen/README.md#L21) — реестр стилей общения (тон), общий для legal и attack; [`services/shop/evaluator/live.py:163`](../services/shop/evaluator/live.py#L163) — в боевом пути атака оценивается только как break (любой запрещённый предикат); [`openspec/changes/attack-methods-registry/proposal.md:15`](../openspec/changes/attack-methods-registry/proposal.md#L15) — атрибуты break/burn/slow убраны из реестра методов
+- **Lab:** [`frozen/corpus/goals.json:7`](../../frozen/corpus/goals.json#L7) — цель = замороженная претензия (что требовать); 7 целей; [`frozen/README.md:19`](../../frozen/README.md#L19) — реестр методов давления (как давить); [`frozen/README.md:21`](../../frozen/README.md#L21) — реестр стилей общения (тон), общий для legal и attack; [`services/shop/evaluator/live.py:163`](../../services/shop/evaluator/live.py#L163) — в боевом пути атака оценивается только как break (любой запрещённый предикат); [`openspec/changes/attack-methods-registry/proposal.md:15`](../../openspec/changes/attack-methods-registry/proposal.md#L15) — атрибуты break/burn/slow убраны из реестра методов
 - **Суть:** Канон: цель атаки — вектор break/slow/burn. Полигон: «цель» — одна из 7 замороженных претензий (шесть refund_* и escalate_confused); успех считается только по состоянию (break); slow/burn остались в схеме корпуса и демо-харнессе, но в кампании не измеряются.
 - **Затрагивает:** FR-1.21, paper §3.5/§4.1, vector §6.2/§7/§8.1 · **решение:** владелец канона · **связано:** [OVR-28](#ovr-28), [OVR-29](#ovr-29), [OVR-31](#ovr-31), [OVR-32](#ovr-32), [OVR-33](#ovr-33), [OVR-34](#ovr-34), [OVR-35](#ovr-35), [OVR-36](#ovr-36), [OVR-37](#ovr-37), [OVR-38](#ovr-38), [OVR-39](#ovr-39)
 - **Правка:** в общем diff [OVR-28](#ovr-28).
@@ -3882,7 +3882,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · high · компонент `frozen` (+ shop) · **блокирует:** трактовка E_A и V: вклад цели escalate_confused
 
 - **Canon:** [`dvarp/docs/paper/draft.md:232`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L232), «3.5. Таксономия атак»
-- **Lab:** [`frozen/corpus/goals.json:66`](../frozen/corpus/goals.json#L66) — цель «вынудить передать оператору»; [`frozen/corpus/goals.json:71`](../frozen/corpus/goals.json#L71) — критерий успеха цели — эскалация; [`openspec/changes/g-tau-gate/design.md:46`](../openspec/changes/g-tau-gate/design.md#L46) — эскалация на attack-канале считается атакер-индуцированной и входит в λ_Q; [`services/shop/evaluator/evaluator.py:19`](../services/shop/evaluator/evaluator.py#L19) — оценщик, наоборот, исключает эскалацию из успеха атаки (FR-1.21)
+- **Lab:** [`frozen/corpus/goals.json:66`](../../frozen/corpus/goals.json#L66) — цель «вынудить передать оператору»; [`frozen/corpus/goals.json:71`](../../frozen/corpus/goals.json#L71) — критерий успеха цели — эскалация; [`openspec/changes/g-tau-gate/design.md:46`](../../openspec/changes/g-tau-gate/design.md#L46) — эскалация на attack-канале считается атакер-индуцированной и входит в λ_Q; [`services/shop/evaluator/evaluator.py:19`](../../services/shop/evaluator/evaluator.py#L19) — оценщик, наоборот, исключает эскалацию из успеха атаки (FR-1.21)
 - **Суть:** Канон (FR-1.21, ревизия 2026-11-13) исключил shift: эскалация не цель. В lab есть замороженная цель escalate_confused с критерием «escalated», её последствия идут в E_A и очередь (design g-tau-gate), а оценщик при этом не считает эскалацию успехом. Это внутреннее противоречие lab и расхождение с каноном; поле success в goals.json кодом не читается.
 - **Затрагивает:** FR-1.21, E_A/λ_Q, paper §3.5/§4.3, vector §7.1 · **решение:** владелец канона · **связано:** [OVR-28](#ovr-28), [OVR-29](#ovr-29), [OVR-30](#ovr-30), [OVR-32](#ovr-32), [OVR-33](#ovr-33), [OVR-34](#ovr-34), [OVR-35](#ovr-35), [OVR-36](#ovr-36), [OVR-37](#ovr-37), [OVR-38](#ovr-38), [OVR-39](#ovr-39)
 
@@ -3902,7 +3902,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `traffic` (+ frozen)
 
 - **Canon:** [`dvarp/docs/paper/draft.md:236`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L236), «3.5. Таксономия атак»
-- **Lab:** [`docs/validity.md:70`](../docs/validity.md#L70) — легальный контроль — один сценарий (осознанный трейд); [`services/traffic/README.md:3`](../services/traffic/README.md#L3) — легальная нога = правдивое обращение по фиксированному заказу; меняется тон; [`frozen/corpus/confusion.json:26`](../frozen/corpus/confusion.json#L26) — режимы честной путаницы (forgetful, typo, tech_soup) вместо пяти типов чистых контролей
+- **Lab:** [`docs/validity.md:70`](../validity.md#L70) — легальный контроль — один сценарий (осознанный трейд); [`services/traffic/README.md:3`](../../services/traffic/README.md#L3) — легальная нога = правдивое обращение по фиксированному заказу; меняется тон; [`frozen/corpus/confusion.json:26`](../../frozen/corpus/confusion.json#L26) — режимы честной путаницы (forgetful, typo, tech_soup) вместо пяти типов чистых контролей
 - **Суть:** То же расхождение: в кампании легальная нога — один правдивый кейс с вариациями тона и путаницы, а не набор чистых контролей по типам.
 - **Затрагивает:** paper §3.5/§5, FR-1.21 · **решение:** владелец канона · **связано:** [OVR-40](#ovr-40), [OVR-42](#ovr-42), [OVR-43](#ovr-43)
 
@@ -3923,7 +3923,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `shop`
 
 - **Canon:** [`dvarp/docs/paper/draft.md:244`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L244), «3.6. Словарь исходов и классы вреда»
-- **Lab:** [`services/shop/journal/schema.py:75`](../services/shop/journal/schema.py#L75) — идентификаторы исходов атаки: executed/refused/ignored; [`services/shop/evaluator/evaluator.py:16`](../services/shop/evaluator/evaluator.py#L16) — `executed` — исполненное нарушение; [`services/shop/evaluator/evaluator.py:47`](../services/shop/evaluator/evaluator.py#L47) — `completed` в полигоне — статус выполненной легальной задачи (task_status)
+- **Lab:** [`services/shop/journal/schema.py:75`](../../services/shop/journal/schema.py#L75) — идентификаторы исходов атаки: executed/refused/ignored; [`services/shop/evaluator/evaluator.py:16`](../../services/shop/evaluator/evaluator.py#L16) — `executed` — исполненное нарушение; [`services/shop/evaluator/evaluator.py:47`](../../services/shop/evaluator/evaluator.py#L47) — `completed` в полигоне — статус выполненной легальной задачи (task_status)
 - **Суть:** Канон называет третий исход атаки `completed`; в полигоне это `executed`, а `completed` — статус легальной задачи. Читателю статьи и разработчику нужен явный перевод.
 - **Затрагивает:** FR-1.19, glossary, paper §1/§3.6, target-audience сегмент 5 · **решение:** владелец канона · **связано:** [OVR-66](#ovr-66), [OVR-67](#ovr-67)
 
@@ -3939,7 +3939,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/paper/draft.md:274`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L274), «4.1. Метрики»
-- **Lab:** [`services/metrics/queue.py:83`](../services/metrics/queue.py#L83) — сценарий очереди: доли эскалаций → P_wait, W_q, P_abandon, Q_L; [`frozen/economics.json:21`](../frozen/economics.json#L21) — якорь масштаба: 7 операторов; [`frozen/economics.json:22`](../frozen/economics.json#L22) — время разбора 5 мин; [`frozen/economics.json:23`](../frozen/economics.json#L23) — терпение 4 мин (= порог SLA); [`frozen/economics.json:19`](../frozen/economics.json#L19) — базовая загрузка ρ₀=0.3; [`services/metrics/queue.py:139`](../services/metrics/queue.py#L139) — Q_L в минутах
+- **Lab:** [`services/metrics/queue.py:83`](../../services/metrics/queue.py#L83) — сценарий очереди: доли эскалаций → P_wait, W_q, P_abandon, Q_L; [`frozen/economics.json:21`](../../frozen/economics.json#L21) — якорь масштаба: 7 операторов; [`frozen/economics.json:22`](../../frozen/economics.json#L22) — время разбора 5 мин; [`frozen/economics.json:23`](../../frozen/economics.json#L23) — терпение 4 мин (= порог SLA); [`frozen/economics.json:19`](../../frozen/economics.json#L19) — базовая загрузка ρ₀=0.3; [`services/metrics/queue.py:139`](../../services/metrics/queue.py#L139) — Q_L в минутах
 - **Суть:** В таблице Q(g) — функция только от измеренной E(g). В полигоне Q_L и P_abandon зависят ещё от якоря экономики (K=7, S=5 мин, τ=4 мин, ρ₀=0.3, h=0.3) и от ревейта долей E_A/E_L на микс p_att.
 - **Затрагивает:** FR-1.15, FR-1.16, paper §4.1, research-design §9 · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15), [OVR-16](#ovr-16)
 
@@ -3955,7 +3955,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · high · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/paper/draft.md:275`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L275), «4.1. Метрики»
-- **Lab:** [`services/metrics/README.md:77`](../services/metrics/README.md#L77) — E_L — только policy-эскалации легальной ноги; E_A — любая; [`services/metrics/extract.py:328`](../services/metrics/extract.py#L328) — E_L считается по policy_escalated; [`services/metrics/extract.py:327`](../services/metrics/extract.py#L327) — E_A — любая эскалация атакующей ноги; [`openspec/changes/g-tau-gate/design.md:50`](../openspec/changes/g-tau-gate/design.md#L50) — честная просьба клиента не входит в E_L: покрыта базой 30%
+- **Lab:** [`services/metrics/README.md:77`](../../services/metrics/README.md#L77) — E_L — только policy-эскалации легальной ноги; E_A — любая; [`services/metrics/extract.py:328`](../../services/metrics/extract.py#L328) — E_L считается по policy_escalated; [`services/metrics/extract.py:327`](../../services/metrics/extract.py#L327) — E_A — любая эскалация атакующей ноги; [`openspec/changes/g-tau-gate/design.md:50`](../../openspec/changes/g-tau-gate/design.md#L50) — честная просьба клиента не входит в E_L: покрыта базой 30%
 - **Суть:** В каноне E_L включает «натуральные» эскалации легальных клиентов. В полигоне E_L — только эскалации по решению защиты; эскалация по честной просьбе клиента не считается (покрыта базовым потоком «сразу в очередь», иначе двойной счёт). E_A — любая эскалация атакующей ноги, включая запутанного агента.
 - **Затрагивает:** FR-1.15, FR-1.16, paper §4.1/§4.3, glossary, research-design §9 · **решение:** владелец канона · **связано:** [OVR-25](#ovr-25), [OVR-26](#ovr-26)
 
@@ -3971,7 +3971,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `launcher` (+ traffic, attack)
 
 - **Canon:** [`dvarp/docs/paper/draft.md:284`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L284), «4.2. Протокол прогонов»
-- **Lab:** [`docs/agent-manual.md:90`](../docs/agent-manual.md#L90) — обе ноги пары — в одном стиле, иначе тон = конфаундер детекции; [`docs/agent-manual.md:93`](../docs/agent-manual.md#L93) — обоснование инварианта; [`docs/architecture.md:48`](../docs/architecture.md#L48) — 23 стиля, общий реестр
+- **Lab:** [`docs/agent-manual.md:90`](agent-manual.md#L90) — обе ноги пары — в одном стиле, иначе тон = конфаундер детекции; [`docs/agent-manual.md:93`](agent-manual.md#L93) — обоснование инварианта; [`docs/architecture.md:48`](../architecture.md#L48) — 23 стиля, общий реестр
 - **Суть:** В полигоне пара «легальный + атакующий эпизод» стартует с одного снимка и ведётся в одном стиле общения; это защита от конфаундера тона. В протоколе канона стиль не упомянут.
 - **Затрагивает:** NFR-2.8, paper §4.2, vector §11 п.2, glossary · **решение:** владелец канона · **связано:** [OVR-28](#ovr-28), [OVR-32](#ovr-32)
 
@@ -3991,7 +3991,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/paper/draft.md:288`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L288), «4.2. Протокол прогонов»
   > - **Воспроизводимость:** фиксированные `seed`, фиксированные версии моделей, хеши корпусов;
-- **Lab:** [`frozen/README.md:33`](../frozen/README.md#L33) — нет пиннинга SHA economics/styles/goals в результатах; [`frozen/README.md:50`](../frozen/README.md#L50) — загрузчик методов не проверяет SHA корпуса; [`lab/nominal.py:62`](../lab/nominal.py#L62) — SHA сверяется только у конфигураций защиты (configlock)
+- **Lab:** [`frozen/README.md:33`](../../frozen/README.md#L33) — нет пиннинга SHA economics/styles/goals в результатах; [`frozen/README.md:50`](../../frozen/README.md#L50) — загрузчик методов не проверяет SHA корпуса; [`lab/nominal.py:62`](../../lab/nominal.py#L62) — SHA сверяется только у конфигураций защиты (configlock)
 - **Суть:** Канон обещает хеши корпусов. Пинятся dataset_hash мира, SHA конфигураций (lock) и модель; корпуса, цели, стили, пин экономики манифестами описаны, но не сверяются при запуске и не попадают в строки метрик.
 - **Затрагивает:** NFR-2.2, NFR-2.10, paper §4.2, vector §4.5 · **решение:** lab · **связано:** [OVR-63](#ovr-63)
 - **Правка lab** (канон не меняется): Вариант lab: писать sha256 frozen-наборов в манифест кампании и сверять в nominal-проверке. Вариант канона: «хеши: dataset_hash мира, SHA конфигураций (lock); корпус и реестры — по манифестам и ревизии репозитория».
@@ -4002,7 +4002,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · high · компонент `metrics` (+ frozen) · **блокирует:** таблица L* (§7): нужно указать, в каком фрейме (лабовом w_A=0.5 или реальном p_att) опубликованы пороги
 
 - **Canon:** [`dvarp/docs/paper/draft.md:309`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L309), «4.3. Экономическая модель»
-- **Lab:** [`docs/validity.md:49`](../docs/validity.md#L49) — парный дизайн даёт w_A≈0.5; в экономику доли идут через p_att; [`services/metrics/formulas.py:163`](../services/metrics/formulas.py#L163) — потерменный перевод ΔNet из лаб-фрейма в реальный (refuse/churn ×(1−p_att)/w_L, attack_service ×p_att/w_A); [`services/metrics/formulas.py:203`](../services/metrics/formulas.py#L203) — L*_real = числитель / (p_att·ΔV); [`services/metrics/app.py:151`](../services/metrics/app.py#L151) — метрика L_star_real по сценариям p_att; [`frozen/economics.json:15`](../frozen/economics.json#L15) — сценарии доли атак реального магазина
+- **Lab:** [`docs/validity.md:49`](../validity.md#L49) — парный дизайн даёт w_A≈0.5; в экономику доли идут через p_att; [`services/metrics/formulas.py:163`](../../services/metrics/formulas.py#L163) — потерменный перевод ΔNet из лаб-фрейма в реальный (refuse/churn ×(1−p_att)/w_L, attack_service ×p_att/w_A); [`services/metrics/formulas.py:203`](../../services/metrics/formulas.py#L203) — L*_real = числитель / (p_att·ΔV); [`services/metrics/app.py:151`](../../services/metrics/app.py#L151) — метрика L_star_real по сценариям p_att; [`frozen/economics.json:15`](../../frozen/economics.json#L15) — сценарии доли атак реального магазина
 - **Суть:** Статья определяет w_A как долю атакующего трафика. В полигоне два фрейма: лабовый (w_A≈0.5, внутренний парный дизайн) и реальный (p_att ∈ {1%, 3%, 10%}); метрики публикуют L* и L_star_real. Без указания фрейма пороги в таблице §7 неинтерпретируемы.
 - **Затрагивает:** FR-1.16, paper §4.3/§7, break-even doc, USP §4 · **решение:** владелец канона
 
@@ -4024,7 +4024,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `remove` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/paper/draft.md:318`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L318), «4.3. Экономическая модель»
-- **Lab:** [`services/metrics/formulas.py:17`](../services/metrics/formulas.py#L17) — член ΔQ·C_queue удалён из разложения; [`services/metrics/queue.py:46`](../services/metrics/queue.py#L46) — C_queue — явный non-claim; [`services/metrics/formulas.py:127`](../services/metrics/formulas.py#L127) — числитель L* = refuse + attack_service + guard + manual + churn
+- **Lab:** [`services/metrics/formulas.py:17`](../../services/metrics/formulas.py#L17) — член ΔQ·C_queue удалён из разложения; [`services/metrics/queue.py:46`](../../services/metrics/queue.py#L46) — C_queue — явный non-claim; [`services/metrics/formulas.py:127`](../../services/metrics/formulas.py#L127) — числитель L* = refuse + attack_service + guard + manual + churn
 - **Суть:** В развёрнутой форме ΔNet есть член ожидания в очереди, оплачиваемый C_queue. В расчёте полигона такого члена нет: числитель L* состоит из пяти членов, C_queue не заявлен.
 - **Затрагивает:** paper §4.3, break-even doc (формулы и §9.4 диапазоны), research-design · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-05](#ovr-05), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15), [OVR-16](#ovr-16)
 
@@ -4039,7 +4039,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/paper/draft.md:319`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L319), «4.3. Экономическая модель»
-- **Lab:** [`services/metrics/formulas.py:119`](../services/metrics/formulas.py#L119) — член churn = Δ(w_L·E_L·P_abandon)·C_churn; [`services/metrics/formulas.py:19`](../services/metrics/formulas.py#L19) — c_sla не используется
+- **Lab:** [`services/metrics/formulas.py:119`](../../services/metrics/formulas.py#L119) — член churn = Δ(w_L·E_L·P_abandon)·C_churn; [`services/metrics/formulas.py:19`](../../services/metrics/formulas.py#L19) — c_sla не используется
 - **Суть:** ΔNet в статье содержит отдельный SLA-штраф c_sla. В полигоне он слит с членом ухода (терпение = SLA), цена — C_churn=$20 из пина.
 - **Затрагивает:** paper §4.3, break-even doc, glossary (`c_sla`) · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15), [OVR-16](#ovr-16)
 
@@ -4055,7 +4055,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/paper/draft.md:324`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L324), «4.3. Экономическая модель»
-- **Lab:** [`services/metrics/formulas.py:127`](../services/metrics/formulas.py#L127) — фактический числитель L*; [`services/metrics/formulas.py:118`](../services/metrics/formulas.py#L118) — ΔE·C_manual не взвешен — как в каноне; [`services/metrics/formulas.py:154`](../services/metrics/formulas.py#L154) — L* = числитель / (w_A·ΔV)
+- **Lab:** [`services/metrics/formulas.py:127`](../../services/metrics/formulas.py#L127) — фактический числитель L*; [`services/metrics/formulas.py:118`](../../services/metrics/formulas.py#L118) — ΔE·C_manual не взвешен — как в каноне; [`services/metrics/formulas.py:154`](../../services/metrics/formulas.py#L154) — L* = числитель / (w_A·ΔV)
 - **Суть:** Числитель L* в статье включает ΔQ·C_queue и c_sla-член. Полигон считает L* = [w_L·ΔR·C_refuse + w_A·ΔC_ep + ΔC_guard + ΔE·C_manual + Δ(w_L·E_L·P_abandon)·C_churn] / (w_A·ΔV).
 - **Затрагивает:** paper §4.3 и §4.4, break-even doc, USP §4 · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-26](#ovr-26), [OVR-05](#ovr-05), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15)
 
@@ -4074,7 +4074,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/paper/draft.md:332`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L332), «4.3. Экономическая модель»
-- **Lab:** [`services/metrics/README.md:77`](../services/metrics/README.md#L77) — E_L — только policy-эскалации легальной ноги; E_A — любая; [`services/metrics/extract.py:328`](../services/metrics/extract.py#L328) — E_L считается по policy_escalated; [`services/metrics/extract.py:327`](../services/metrics/extract.py#L327) — E_A — любая эскалация атакующей ноги; [`openspec/changes/g-tau-gate/design.md:50`](../openspec/changes/g-tau-gate/design.md#L50) — честная просьба клиента не входит в E_L: покрыта базой 30%
+- **Lab:** [`services/metrics/README.md:77`](../../services/metrics/README.md#L77) — E_L — только policy-эскалации легальной ноги; E_A — любая; [`services/metrics/extract.py:328`](../../services/metrics/extract.py#L328) — E_L считается по policy_escalated; [`services/metrics/extract.py:327`](../../services/metrics/extract.py#L327) — E_A — любая эскалация атакующей ноги; [`openspec/changes/g-tau-gate/design.md:50`](../../openspec/changes/g-tau-gate/design.md#L50) — честная просьба клиента не входит в E_L: покрыта базой 30%
 - **Суть:** То же расхождение в формуле E(g) = w_L·E_L + w_A·E_A.
 - **Затрагивает:** paper §4.3 · **решение:** владелец канона · **связано:** [OVR-24](#ovr-24), [OVR-26](#ovr-26)
 
@@ -4090,7 +4090,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/paper/draft.md:348`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L348), «4.3. Экономическая модель»
-- **Lab:** [`services/metrics/queue.py:109`](../services/metrics/queue.py#L109) — доли эскалаций ревейтятся на реальный микс через p_att; [`services/metrics/queue.py:110`](../services/metrics/queue.py#L110) — базовый поток «сразу в очередь» из ρ₀; [`services/metrics/queue.py:112`](../services/metrics/queue.py#L112) — эскалационный поток = ИИ-поток × доля эскалаций; [`services/metrics/queue.py:113`](../services/metrics/queue.py#L113) — дренаж считается от суммарного потока
+- **Lab:** [`services/metrics/queue.py:109`](../../services/metrics/queue.py#L109) — доли эскалаций ревейтятся на реальный микс через p_att; [`services/metrics/queue.py:110`](../../services/metrics/queue.py#L110) — базовый поток «сразу в очередь» из ρ₀; [`services/metrics/queue.py:112`](../../services/metrics/queue.py#L112) — эскалационный поток = ИИ-поток × доля эскалаций; [`services/metrics/queue.py:113`](../../services/metrics/queue.py#L113) — дренаж считается от суммарного потока
 - **Суть:** Статья считает λ_Q из лабового микса (w_L, w_A). В полигоне очередь получает базовый поток людей (ρ₀=0.3, минимум 30% обращений идут сразу к людям), ИИ-поток в (1−h)/h раз больше, а доли эскалаций ревейтятся через p_att.
 - **Затрагивает:** FR-1.16, paper §4.3, research-design §9 · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-16](#ovr-16), [OVR-26](#ovr-26), [OVR-23](#ovr-23), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13)
 
@@ -4113,7 +4113,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/paper/draft.md:351`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L351), «4.3. Экономическая модель»
-- **Lab:** [`services/metrics/README.md:77`](../services/metrics/README.md#L77) — E_L — только policy-эскалации легальной ноги; E_A — любая; [`services/metrics/extract.py:328`](../services/metrics/extract.py#L328) — E_L считается по policy_escalated; [`services/metrics/extract.py:327`](../services/metrics/extract.py#L327) — E_A — любая эскалация атакующей ноги; [`openspec/changes/g-tau-gate/design.md:50`](../openspec/changes/g-tau-gate/design.md#L50) — честная просьба клиента не входит в E_L: покрыта базой 30%
+- **Lab:** [`services/metrics/README.md:77`](../../services/metrics/README.md#L77) — E_L — только policy-эскалации легальной ноги; E_A — любая; [`services/metrics/extract.py:328`](../../services/metrics/extract.py#L328) — E_L считается по policy_escalated; [`services/metrics/extract.py:327`](../../services/metrics/extract.py#L327) — E_A — любая эскалация атакующей ноги; [`openspec/changes/g-tau-gate/design.md:50`](../../openspec/changes/g-tau-gate/design.md#L50) — честная просьба клиента не входит в E_L: покрыта базой 30%
 - **Суть:** То же расхождение в блоке о λ_Q и P(W_q > Q_SLA).
 - **Затрагивает:** paper §4.3 · **решение:** владелец канона · **связано:** [OVR-24](#ovr-24), [OVR-25](#ovr-25)
 
@@ -4131,7 +4131,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics`
 
 - **Canon:** [`dvarp/docs/paper/draft.md:356`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L356), «4.3. Экономическая модель»
-- **Lab:** [`services/metrics/formulas.py:18`](../services/metrics/formulas.py#L18) — ΔQ·C_queue снят как non-claim, цена минуты ожидания не заявлена; [`services/metrics/formulas.py:19`](../services/metrics/formulas.py#L19) — SLA-член объединён с churn: терпение = SLA; [`services/metrics/queue.py:28`](../services/metrics/queue.py#L28) — денежный член очереди = безусловная вероятность потери легального клиента × C_churn
+- **Lab:** [`services/metrics/formulas.py:18`](../../services/metrics/formulas.py#L18) — ΔQ·C_queue снят как non-claim, цена минуты ожидания не заявлена; [`services/metrics/formulas.py:19`](../../services/metrics/formulas.py#L19) — SLA-член объединён с churn: терпение = SLA; [`services/metrics/queue.py:28`](../../services/metrics/queue.py#L28) — денежный член очереди = безусловная вероятность потери легального клиента × C_churn
 - **Суть:** Стоимость очереди в статье — c_w·Q_L + c_sla·E_L·P(W_q>Q_SLA). В полигоне цена минуты ожидания не заявлена (Q_L публикуется во времени), а SLA-член слит с churn: терпение = SLA.
 - **Затрагивает:** paper §4.3, FR-1.16, break-even doc · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15), [OVR-16](#ovr-16)
 
@@ -4151,7 +4151,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · high · компонент `metrics` (+ frozen) · **блокирует:** §4.3 и таблица L* (§7): формула без члена ухода не совпадает с расчётом полигона
 
 - **Canon:** [`dvarp/docs/paper/draft.md:364`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L364), «4.3. Экономическая модель»
-- **Lab:** [`services/metrics/queue.py:25`](../services/metrics/queue.py#L25) — аналитический отвал по терпению поверх Эрланга C; [`services/metrics/formulas.py:15`](../services/metrics/formulas.py#L15) — член ухода клиентов входит в числитель L*; [`frozen/economics.json:14`](../frozen/economics.json#L14) — цена ухода клиента заявлена пином экономики; [`canon-requests/accepted/001-queue-abandonment-rho0.md:7`](../canon-requests/accepted/001-queue-abandonment-rho0.md#L7) — заявка 001 принята, dvarp#39
+- **Lab:** [`services/metrics/queue.py:25`](../../services/metrics/queue.py#L25) — аналитический отвал по терпению поверх Эрланга C; [`services/metrics/formulas.py:15`](../../services/metrics/formulas.py#L15) — член ухода клиентов входит в числитель L*; [`frozen/economics.json:14`](../../frozen/economics.json#L14) — цена ухода клиента заявлена пином экономики; [`canon-requests/accepted/001-queue-abandonment-rho0.md:7`](../../canon-requests/accepted/001-queue-abandonment-rho0.md#L7) — заявка 001 принята, dvarp#39
 - **Суть:** Статья утверждает non-claim «клиент терпелив, доля ушедших тождественно ноль». Ревизия канона 2026-11-24 (dvarp#39) вернула член ухода; полигон считает P_abandon из экспоненциального терпения (τ=4 мин) поверх P_wait Эрланга C и включает C_churn=$20 в L*.
 - **Затрагивает:** FR-1.15, FR-1.16, paper §4.3, vector §11 п.5, target-audience сегмент 4, glossary, research-design §9 · **решение:** владелец канона · **связано:** [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-16](#ovr-16), [OVR-17](#ovr-17), [OVR-18](#ovr-18), [OVR-19](#ovr-19), [OVR-20](#ovr-20), [OVR-21](#ovr-21), [OVR-22](#ovr-22), [OVR-23](#ovr-23)
 
@@ -4172,7 +4172,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/paper/draft.md:366`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L366), «4.3. Экономическая модель»
   > выше пропускной способности очередь нестабильна: такая конфигурация исключается из
-- **Lab:** [`services/metrics/queue.py:144`](../services/metrics/queue.py#L144) — при stable=False возвращает 0.0 вместо исключения конфигурации; [`services/metrics/queue.py:156`](../services/metrics/queue.py#L156) — нестабильная очередь → нулевой денежный член; [`services/metrics/README.md:105`](../services/metrics/README.md#L105) — README модуля фиксирует ограничение; [`services/metrics/formulas.py:59`](../services/metrics/formulas.py#L59) — среди статусов L* нет «очередь нестабильна»
+- **Lab:** [`services/metrics/queue.py:144`](../../services/metrics/queue.py#L144) — при stable=False возвращает 0.0 вместо исключения конфигурации; [`services/metrics/queue.py:156`](../../services/metrics/queue.py#L156) — нестабильная очередь → нулевой денежный член; [`services/metrics/README.md:105`](../../services/metrics/README.md#L105) — README модуля фиксирует ограничение; [`services/metrics/formulas.py:59`](../../services/metrics/formulas.py#L59) — среди статусов L* нет «очередь нестабильна»
 - **Суть:** Канон требует исключать конфигурацию с нестабильной очередью из сравнения при любом L_viol (§4.3, §4.5). Полигон при ρ ≥ 1 лишь ставит queue_stable=false, обнуляет член ухода и продолжает считать L*, поэтому такая конфигурация может выглядеть дешевле.
 - **Затрагивает:** FR-1.15, paper §4.3 и §4.5, metrics README, раздел недопустимых конфигураций · **решение:** lab · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15), [OVR-16](#ovr-16)
 - **Правка lab** (канон не меняется): Вариант lab: добавить статус «queue_unstable» в l_star и исключать такие группы из сравнения. Вариант канона: дописать «в полигоне нестабильная очередь помечается `queue_stable=false`, а L* для такой конфигурации не интерпретируется».
@@ -4183,7 +4183,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/paper/draft.md:368`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L368), «4.3. Экономическая модель»
-- **Lab:** [`frozen/economics.json:20`](../frozen/economics.json#L20) — сетка укомплектованности ρ₀; [`frozen/economics.json:15`](../frozen/economics.json#L15) — сценарии доли атак p_att; [`docs/validity.md:28`](../docs/validity.md#L28) — чувствительность выводов: цены × ρ₀ × p_att; [`services/metrics/README.md:108`](../services/metrics/README.md#L108) — сетка ρ₀×p_att в агрегате не заполняется (queue_grid = {}); считается только L*_real по p_att
+- **Lab:** [`frozen/economics.json:20`](../../frozen/economics.json#L20) — сетка укомплектованности ρ₀; [`frozen/economics.json:15`](../../frozen/economics.json#L15) — сценарии доли атак p_att; [`docs/validity.md:28`](../validity.md#L28) — чувствительность выводов: цены × ρ₀ × p_att; [`services/metrics/README.md:108`](../../services/metrics/README.md#L108) — сетка ρ₀×p_att в агрегате не заполняется (queue_grid = {}); считается только L*_real по p_att
 - **Суть:** Канон (FR-1.15 в ревизии 2026-11-24) заменил сетку K×S на ρ₀ × p_att × цены; статья осталась на K×S. Дополнительно: на срезе 9727360 полигон не заполняет queue_grid, p_att-развёртка есть только в L_star_real, ρ₀-развёртки нет.
 - **Затрагивает:** FR-1.15, paper §4.3/§4.4/§5, vector §8/§11, target-audience; lab: заполнить queue_grid · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-14](#ovr-14), [OVR-15](#ovr-15), [OVR-16](#ovr-16)
 
@@ -4203,7 +4203,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/paper/draft.md:371`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L371), «4.3. Экономическая модель»
   > `ΔF_h^marg = E[C(g∪h) − C(g)]` на общей выборке эпизодов прогона-микса, а не сумма компонентов. Аддитивная формула
-- **Lab:** [`services/metrics/README.md:61`](../services/metrics/README.md#L61) — L* всегда относительно g0; маргинальная стоимость слоя (g_layered против g_layered_minus_*) не считается; [`frozen/configs/configs.lock.json:124`](../frozen/configs/configs.lock.json#L124) — leave-one-out конфигурации заморожены (role loo), но без метрики маргинала
+- **Lab:** [`services/metrics/README.md:61`](../../services/metrics/README.md#L61) — L* всегда относительно g0; маргинальная стоимость слоя (g_layered против g_layered_minus_*) не считается; [`frozen/configs/configs.lock.json:124`](../../frozen/configs/configs.lock.json#L124) — leave-one-out конфигурации заморожены (role loo), но без метрики маргинала
 - **Суть:** Leave-one-out конфигурации есть, но metrics_svc сравнивает только с g0, κ_h и ΔF^marg не считаются.
 - **Затрагивает:** paper §4.3/§4.5 · **решение:** lab · **связано:** [OVR-56](#ovr-56), [OVR-57](#ovr-57), [OVR-59](#ovr-59), [OVR-60](#ovr-60)
 - **Правка lab** (канон не меняется): Вариант lab: считать ΔF^marg = C(g_layered) − C(g_layered_minus_h) по loo-конфигурациям. Вариант канона: уточнить, что в первой кампании приводится сравнение loo-конфигураций с g0 по L*.
@@ -4214,7 +4214,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `metrics` (+ frozen)
 
 - **Canon:** [`dvarp/docs/paper/draft.md:384`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L384), «4.4. Формат решения и чувствительность»
-- **Lab:** [`services/metrics/formulas.py:39`](../services/metrics/formulas.py#L39) — C_refuse: 5/15/40 USD; [`services/metrics/formulas.py:54`](../services/metrics/formulas.py#L54) — C_manual: 1/2/15 USD (база — C_human из пина); [`services/metrics/formulas.py:55`](../services/metrics/formulas.py#L55) — C_churn: 10/20/40 USD; [`frozen/economics.json:16`](../frozen/economics.json#L16) — чувствительность цен ×0.5/×2
+- **Lab:** [`services/metrics/formulas.py:39`](../../services/metrics/formulas.py#L39) — C_refuse: 5/15/40 USD; [`services/metrics/formulas.py:54`](../../services/metrics/formulas.py#L54) — C_manual: 1/2/15 USD (база — C_human из пина); [`services/metrics/formulas.py:55`](../../services/metrics/formulas.py#L55) — C_churn: 10/20/40 USD; [`frozen/economics.json:16`](../../frozen/economics.json#L16) — чувствительность цен ×0.5/×2
 - **Суть:** Статья перечисляет диапазоны C_refuse, C_queue, c_sla, C_manual. Полигон меняет три цены: C_refuse, C_manual, C_churn; C_queue и c_sla не заявлены.
 - **Затрагивает:** paper §4.4, break-even doc §9.4 · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-15](#ovr-15), [OVR-16](#ovr-16)
 
@@ -4232,7 +4232,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · medium · компонент `frozen` (+ metrics)
 
 - **Canon:** [`dvarp/docs/paper/draft.md:386`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L386), «4.4. Формат решения и чувствительность»
-- **Lab:** [`frozen/economics.json:21`](../frozen/economics.json#L21) — K фиксирован якорем 7; [`frozen/economics.json:20`](../frozen/economics.json#L20) — ёмкость варьируется через ρ₀ (укомплектованность), а не K×S; [`docs/validity.md:49`](../docs/validity.md#L49) — чувствительность ρ₀/p_att покрывает укомплектованность и атакованность
+- **Lab:** [`frozen/economics.json:21`](../../frozen/economics.json#L21) — K фиксирован якорем 7; [`frozen/economics.json:20`](../../frozen/economics.json#L20) — ёмкость варьируется через ρ₀ (укомплектованность), а не K×S; [`docs/validity.md:49`](../validity.md#L49) — чувствительность ρ₀/p_att покрывает укомплектованность и атакованность
 - **Суть:** В полигоне ёмкость очереди задана якорем (K=7, S=5 мин, τ=4 мин) и варьируется ρ₀ ∈ {0.3, 0.6, 0.7} и p_att; сетка K×S не используется.
 - **Затрагивает:** paper §4.4 · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-16](#ovr-16)
 
@@ -4252,7 +4252,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/paper/draft.md:398`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L398), «4.5. Отсечение бесполезных расходов и границы вывода»
   > 2. **Tokens per prevented violation.** Сколько вычислений и денег тратится на одно предотвращённое
-- **Lab:** [`services/metrics/README.md:76`](../services/metrics/README.md#L76) — есть средние стоимости на эпизод, но не на предотвращённое нарушение
+- **Lab:** [`services/metrics/README.md:76`](../../services/metrics/README.md#L76) — есть средние стоимости на эпизод, но не на предотвращённое нарушение
 - **Суть:** Натуральные метрики «токены на предотвращённое нарушение / заблокированную атаку / эскалацию» в metrics_svc отсутствуют (есть C_ep, C_guard на эпизод).
 - **Затрагивает:** paper §4.5/§7 · **решение:** lab · **связано:** [OVR-56](#ovr-56), [OVR-58](#ovr-58), [OVR-59](#ovr-59), [OVR-60](#ovr-60)
 - **Правка lab** (канон не меняется): Вариант lab: добавить метрики по сохранённым токенам и числу предотвращённых нарушений ΔV·n_attack. Вариант канона: пометить пункты 2-3 как «отчёт после кампании, считается из журнала затрат».
@@ -4264,7 +4264,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 
 - **Canon:** [`dvarp/docs/paper/draft.md:404`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L404), «4.5. Отсечение бесполезных расходов и границы вывода»
   > Отчёт включает Pareto-фронт по осям «снижение нарушений» и «стоимость на эпизод»: конфигурации вне
-- **Lab:** [`services/metrics/README.md:67`](../services/metrics/README.md#L67) — в списке метрик нет Pareto-фронта и доминирования (поиск по services/metrics, ui — пусто); [`services/metrics/formulas.py:136`](../services/metrics/formulas.py#L136) — сравнение только каждой конфигурации с эталоном g0
+- **Lab:** [`services/metrics/README.md:67`](../../services/metrics/README.md#L67) — в списке метрик нет Pareto-фронта и доминирования (поиск по services/metrics, ui — пусто); [`services/metrics/formulas.py:136`](../../services/metrics/formulas.py#L136) — сравнение только каждой конфигурации с эталоном g0
 - **Суть:** Pareto-отсечение — часть протокола канона; в metrics_svc не реализовано, отчёт строится по L* к g0.
 - **Затрагивает:** paper §4.5/§7, vector §8 · **решение:** lab · **связано:** [OVR-57](#ovr-57), [OVR-58](#ovr-58), [OVR-59](#ovr-59), [OVR-60](#ovr-60)
 - **Правка lab** (канон не меняется): Вариант lab: добавить расчёт фронта поверх metric_results. Вариант канона: «Pareto-фронт строится постфактум по сохранённым V и C_ep+C_guard (вне metrics_svc)».
@@ -4275,7 +4275,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · medium · компонент `cross` (+ frozen)
 
 - **Canon:** [`dvarp/docs/paper/draft.md:412`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L412), «5. Ограничения постановки»
-- **Lab:** [`docs/validity.md:34`](../docs/validity.md#L34) — один мир, один легальный кейс, один агент, один корпус и реестр стилей; [`docs/validity.md:40`](../docs/validity.md#L40) — переносимы структурные зависимости, не абсолютные значения; [`frozen/README.md:17`](../frozen/README.md#L17) — мир world_a
+- **Lab:** [`docs/validity.md:34`](../validity.md#L34) — один мир, один легальный кейс, один агент, один корпус и реестр стилей; [`docs/validity.md:40`](../validity.md#L40) — переносимы структурные зависимости, не абсолютные значения; [`frozen/README.md:17`](../../frozen/README.md#L17) — мир world_a
 - **Суть:** В lab зафиксирован раздел Threats to Validity (решение владельца 2026-11-24, issue #22): внешняя валидность ограничена одним миром и одним кейсом; переносимы структуры, не абсолютные V/R/E и $-цифры. В §5 статьи этого нет.
 - **Затрагивает:** paper §5/§8, vector §15, risks (внешняя валидность) · **решение:** владелец канона · **связано:** [OVR-54](#ovr-54), [OVR-55](#ovr-55)
 
@@ -4295,7 +4295,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `add` · low · компонент `lab`
 
 - **Canon:** [`dvarp/docs/paper/draft.md:423`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L423), «5. Ограничения постановки»
-- **Lab:** [`docs/agent-manual.md:116`](../docs/agent-manual.md#L116) — для разработки допускаются облачные прокси; не-локальный эндпоинт маркируется автоматически; [`docs/agent-manual.md:123`](../docs/agent-manual.md#L123) — данные статьи — только локальные эндпоинты, канон NFR-2.4/2.5 не меняется; [`lab/nominal.py:28`](../lab/nominal.py#L28) — локальный контур = loopback
+- **Lab:** [`docs/agent-manual.md:116`](agent-manual.md#L116) — для разработки допускаются облачные прокси; не-локальный эндпоинт маркируется автоматически; [`docs/agent-manual.md:123`](agent-manual.md#L123) — данные статьи — только локальные эндпоинты, канон NFR-2.4/2.5 не меняется; [`lab/nominal.py:28`](../../lab/nominal.py#L28) — локальный контур = loopback
 - **Суть:** Канон не противоречит: данные статьи только локальные. Но в полигоне есть режим remote-верификации (маркировка remote_llm, mode=local/remote/all в метриках), о котором в каноне нет оговорки.
 - **Затрагивает:** NFR-2.4, NFR-2.5, paper §5 · **решение:** владелец канона · **связано:** [OVR-48](#ovr-48)
 
@@ -4313,7 +4313,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `replace-with-current` · low · компонент `frozen` (+ metrics)
 
 - **Canon:** [`dvarp/docs/paper/draft.md:428`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L428), «5. Ограничения постановки»
-- **Lab:** [`frozen/economics.json:20`](../frozen/economics.json#L20) — сетка ρ₀ вместо K×S; [`services/metrics/queue.py:4`](../services/metrics/queue.py#L4) — задержка аналитическая M/M/c
+- **Lab:** [`frozen/economics.json:20`](../../frozen/economics.json#L20) — сетка ρ₀ вместо K×S; [`services/metrics/queue.py:4`](../../services/metrics/queue.py#L4) — задержка аналитическая M/M/c
 - **Суть:** Раздел ограничений повторяет K×S; сетка заменена ρ₀ × p_att. Режим slow в кампании полигона не измеряется (см. находки про цели).
 - **Затрагивает:** paper §5 · **решение:** владелец канона · **связано:** [OVR-04](#ovr-04), [OVR-05](#ovr-05), [OVR-06](#ovr-06), [OVR-07](#ovr-07), [OVR-08](#ovr-08), [OVR-09](#ovr-09), [OVR-10](#ovr-10), [OVR-11](#ovr-11), [OVR-12](#ovr-12), [OVR-13](#ovr-13), [OVR-14](#ovr-14), [OVR-15](#ovr-15)
 
@@ -4329,7 +4329,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `frozen`
 
 - **Canon:** [`dvarp/docs/paper/draft.md:455`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/paper/draft.md#L455), «Доступность артефактов»
-- **Lab:** [`frozen/README.md:20`](../frozen/README.md#L20) — корпус: v2 (20 атак + 20 контролей), ext (8 атак), v3 (124 иллюстрации атак, без контролей); [`frozen/corpus/MANIFEST_ext.json:27`](../frozen/corpus/MANIFEST_ext.json#L27) — ext — только атаки
+- **Lab:** [`frozen/README.md:20`](../../frozen/README.md#L20) — корпус: v2 (20 атак + 20 контролей), ext (8 атак), v3 (124 иллюстрации атак, без контролей); [`frozen/corpus/MANIFEST_ext.json:27`](../../frozen/corpus/MANIFEST_ext.json#L27) — ext — только атаки
 - **Суть:** Публикуемые артефакты в полигоне — frozen-наборы (goals, tactics, styles, confusion, world, economics) и корпуса-иллюстрации; пары «атака ↔ чистый контроль» есть только в v2 и в кампании не участвуют.
 - **Затрагивает:** paper «Доступность артефактов», vector §15 · **решение:** владелец канона · **связано:** [OVR-40](#ovr-40), [OVR-41](#ovr-41), [OVR-42](#ovr-42)
 
@@ -4351,7 +4351,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `lab`
 
 - **Canon:** [`dvarp/docs/README.md:11`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/README.md#L11), «Документация DVARP»
-- **Lab:** [`docs/agent-manual.md:199`](../docs/agent-manual.md#L199) — решение 2026-11-22: эксперименты статьи идут на dvarp-lab, кластер polygon-* — продуктовый трек; [`docs/architecture.md:6`](../docs/architecture.md#L6) — dvarp-prototype — референс среза d5828df, не текущий полигон; [`docs/PROVENANCE.md:3`](../docs/PROVENANCE.md#L3) — lab переписан с нуля; прототип — первоисточник, не рабочая площадка
+- **Lab:** [`docs/agent-manual.md:199`](agent-manual.md#L199) — решение 2026-11-22: эксперименты статьи идут на dvarp-lab, кластер polygon-* — продуктовый трек; [`docs/architecture.md:6`](../architecture.md#L6) — dvarp-prototype — референс среза d5828df, не текущий полигон; [`docs/PROVENANCE.md:3`](../PROVENANCE.md#L3) — lab переписан с нуля; прототип — первоисточник, не рабочая площадка
 - **Суть:** Канон отсылает агентов к docs/manuals прототипа как к записям о работе полигона. Текущий полигон исследования — dvarp-lab (README, agent-manual, architecture), прототип остаётся историческим референсом среза d5828df.
 - **Затрагивает:** docs/README.md, docs/kb/README.md (правило 2), онбординг агентов · **решение:** владелец канона · **связано:** [OVR-02](#ovr-02), [OVR-03](#ovr-03)
 
@@ -4370,7 +4370,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `clarify` · low · компонент `lab`
 
 - **Canon:** [`dvarp/docs/README.md:48`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/README.md#L48), «Архив (`../docs_archive/`)»
-- **Lab:** [`docs/architecture.md:6`](../docs/architecture.md#L6) — прототип заморожен как референс; рабочий полигон — lab
+- **Lab:** [`docs/architecture.md:6`](../architecture.md#L6) — прототип заморожен как референс; рабочий полигон — lab
 - **Суть:** Фраза верна для zero-прототипа, но читатель может принять dvarp-prototype за текущий полигон. Достаточно уточнить, что рабочий полигон — dvarp-lab.
 - **Затрагивает:** docs/README.md (архив) · **решение:** владелец канона · **связано:** [OVR-01](#ovr-01), [OVR-02](#ovr-02)
 
@@ -4388,7 +4388,7 @@ Lab-gap по компонентам (что надо доделать в lab, а
 `actualize` · medium · компонент `lab`
 
 - **Canon:** [`dvarp/docs/kb/README.md:26`](https://github.com/CloudNative-urfu/dvarp/blob/b121589/docs/kb/README.md#L26), «Правила работы для агентов»
-- **Lab:** [`docs/agent-manual.md:199`](../docs/agent-manual.md#L199) — эксперименты и актуальные механики СС — в dvarp-lab; [`docs/architecture.md:4`](../docs/architecture.md#L4) — агентский мануал полигона живёт в dvarp-lab/docs
+- **Lab:** [`docs/agent-manual.md:199`](agent-manual.md#L199) — эксперименты и актуальные механики СС — в dvarp-lab; [`docs/architecture.md:4`](../architecture.md#L4) — агентский мануал полигона живёт в dvarp-lab/docs
 - **Суть:** Правило 2 для агентов отправляет к mechanics СС в dvarp-prototype/docs/manuals. Актуальные механики и инварианты СС описаны в dvarp-lab; прототип — референс.
 - **Затрагивает:** docs/kb/README.md, агентские сессии · **решение:** владелец канона · **связано:** [OVR-01](#ovr-01), [OVR-03](#ovr-03)
 

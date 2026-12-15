@@ -1,8 +1,8 @@
 # Мануал агента dvarp-lab: структура, потоки, критичные инварианты
 
-Актуально на срез: происхождение подсистем — [PROVENANCE.md](PROVENANCE.md) (карта вклада); схема v3 (фильтрация/расчёт L* разделены, UI-блок). Обновлять при изменении механики.
-Схема полигона: [docs/architecture.md](architecture.md) (v3). Контракты эндпоинтов: [docs/api.md](api.md).
-Общая архитектура: [docs/architecture.md](architecture.md).
+Актуально на срез: происхождение подсистем — [PROVENANCE.md](../PROVENANCE.md) (карта вклада); схема v3 (фильтрация/расчёт L* разделены, UI-блок). Обновлять при изменении механики.
+Схема полигона: [docs/architecture.md](../architecture.md) (v3). Контракты эндпоинтов: [docs/api.md](../api.md).
+Общая архитектура: [docs/architecture.md](../architecture.md).
 
 ## Зачем эта репа
 

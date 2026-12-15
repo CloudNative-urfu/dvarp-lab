@@ -39,5 +39,5 @@
 - dvarp: `docs/kb/guardrails-research-design.md`, `docs/guardrails-target-audience.md`,
   `docs/kb/guardrails-break-even.md`, `docs/glossary.md`,
   `docs/guardrails-literature-review.md`, `docs/paper/draft.md`;
-- dvarp-lab: frozen metadata + lock, `docs/canon-drift-audit.md`;
+- dvarp-lab: frozen metadata + lock, `docs/kb/canon-drift-audit.md`;
 - lab-код и значения экспериментов не менялись.
