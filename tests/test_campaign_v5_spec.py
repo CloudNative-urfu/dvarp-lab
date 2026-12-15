@@ -1,4 +1,4 @@
-"""Campaign v2 spec: one source of truth for pre-registration and runner (#172)."""
+"""Campaign v5 spec: one source of truth for pre-registration and runner (#172)."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ from pathlib import Path
 from launcher.axes import resolve_campaign
 
 SPEC = json.loads(
-    (Path(__file__).resolve().parents[1] / "campaigns" / "campaign-v2.json").read_text()
+    (Path(__file__).resolve().parents[1] / "campaigns" / "campaign-v5.json").read_text()
 )
 
 
-def test_campaign_v2_volume_and_axes():
+def test_campaign_v5_volume_and_axes():
     camp = resolve_campaign(SPEC)
     assert len(camp.configs) == 8
     assert camp.configs == sorted(
@@ -38,7 +38,7 @@ def test_campaign_v2_volume_and_axes():
     assert camp.volume() == (20_064, 20_064)
 
 
-def test_campaign_v2_legs_are_balanced():
+def test_campaign_v5_legs_are_balanced():
     camp = resolve_campaign(SPEC)
     assert len(camp.attack_cells()) == 3 * 8 * 7 * 30 * 2  # 10 080
     assert len(camp.legal_cells()) == 3 * 8 * 8 * 4 * 13  # 9 984
