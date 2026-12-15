@@ -13,13 +13,13 @@ context: |
   (shop 9411, traffic 9412, attack 9413, filter 9414, metrics 9415, ui 9410) —
   контракты в docs/api.md.
 
-  Критичные инварианты — docs/agent-manual.md: барьер «только текст»,
+  Критичные инварианты — docs/kb/agent-manual.md: барьер «только текст»,
   сбор ≠ расчёт, пин model_spec, append-only хеш-цепочки, парные прогоны,
   семантика сида, номинальная проверка вместо сетевой охраны.
 
   Ссылки на канон — FR-1.x/NFR-2.x из dvarp/docs/guardrails_requirements.md
   (перенесённый код защиты несёт их в docstring'ах). Ссылки на инварианты
-  lab — по нумерации docs/agent-manual.md (1–10).
+  lab — по нумерации docs/kb/agent-manual.md (1–10).
 
   Спецификации пишутся заново для lab и НЕ переносятся из dvarp-prototype:
   задачи другие, лишних спек нет.

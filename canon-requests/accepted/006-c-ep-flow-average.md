@@ -36,6 +36,6 @@
   `docs/kb/guardrails-research-design.md`, `docs/paper/draft.md`,
   `docs/glossary.md`;
 - dvarp-lab: `services/metrics/{extract,formulas,app}.py`,
-  `services/metrics/README.md`, `docs/api.md`, `docs/canon-drift-audit.md`;
+  `services/metrics/README.md`, `docs/api.md`, `docs/kb/canon-drift-audit.md`;
 - сырые данные и `frozen/` не меняются; метрики пересчитываются из сохранённых
   `raw.events`.

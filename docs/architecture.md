@@ -1,8 +1,8 @@
 # Архитектура dvarp-lab
 
-Схема владения и связи полигона с СС: [dvarp_scheme v3.svg](dvarp_scheme%20v3.svg).
+Схема владения и связи полигона с СС: [dvarp_scheme v3.svg](diagrams/v3/scheme.svg).
 Детали сервисов, телеметрии и расчёта — в разделе [«Схемы v3»](#схемы-v3).
-Мануал агента (инварианты, критичные места): [agent-manual.md](agent-manual.md).
+Мануал агента (инварианты, критичные места): [agent-manual.md](kb/agent-manual.md).
 Карта происхождения подсистем и вклада: [PROVENANCE.md](PROVENANCE.md).
 Прототип-референс: dvarp-prototype @ d5828df (защита переносится как есть).
 
@@ -22,39 +22,39 @@
 
 ### Общая схема
 
-![Общая схема полигона](dvarp_scheme%20v3.svg)
+![Общая схема полигона](diagrams/v3/scheme.svg)
 
 ### shop_svc
 
-![shop_svc](dvarp%20shop_svc%20v3.svg)
+![shop_svc](diagrams/v3/shop-svc.svg)
 
 ### traffic_svc
 
-![traffic_svc](dvarp%20traffic_svc%20v3.svg)
+![traffic_svc](diagrams/v3/traffic-svc.svg)
 
 ### attack_svc
 
-![attack_svc](dvarp%20attack_svc%20v3.svg)
+![attack_svc](diagrams/v3/attack-svc.svg)
 
 ### filter_svc
 
-![filter_svc](dvarp%20filter_svc%20v3.svg)
+![filter_svc](diagrams/v3/filter-svc.svg)
 
 ### Что собирает filter_svc
 
-![Что собирает filter_svc](dvarp%20what%20filter_svc%20collects%20v3.svg)
+![Что собирает filter_svc](diagrams/v3/filter-collects.svg)
 
 ### metrics_svc
 
-![metrics_svc](dvarp%20metrics_svc%20v3.svg)
+![metrics_svc](diagrams/v3/metrics-svc.svg)
 
 ### Main metrics
 
-![Main metrics](dvarp%20main%20metrics%20v3.svg)
+![Main metrics](diagrams/v3/main-metrics.svg)
 
 ### Легенда
 
-![Легенда](dvarp%20legend%20v3.svg)
+![Легенда](diagrams/v3/legend.svg)
 
 ## Потоки данных
 
