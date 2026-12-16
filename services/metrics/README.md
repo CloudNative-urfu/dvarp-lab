@@ -62,15 +62,15 @@ Runner #164 задаёт PostgreSQL metrics в той же `stand_NN`, что ra
    `episode_finals` или shop-turn, а attacker-recorder rows используются только
    как metadata (`attacker_model`, `goal`, `tactic`, `style`, `remote_llm`).
    Затраты и policy-сигналы суммируются только по defender-строкам
-   ([extract.py:163](extract.py#L163), #208).
+   ([extract.py:164](extract.py#L164), #208).
 2. Финал той же тройки заменяет промежуточные verdict и счётчики сигналов.
    Remote — свойство episode_id: достаточно маркировки любой его записи или финала.
-   Probe-записи по умолчанию пропускаются ([extract.py:184](extract.py#L184)).
+   Probe-записи по умолчанию пропускаются ([extract.py:187](extract.py#L187)).
 3. `aggregate` разделяет attack/legal, получает доли V/R/E и затраты. Один
    defender model_spec образует одну группу; attacker model_spec не создаёт
    отдельную ghost-группу с пустым вердиктом (#208). `n_scenarios` считает
    `(goal, tactic)` независимым сценарием, `style` — optional; full_grid даёт
-   goals × methods без отдельной style-оси ([extract.py:302](extract.py#L302)).
+   goals × methods без отдельной style-оси ([extract.py:402](extract.py#L402)).
 4. `_mode_groups` выделяет `local`; при `include_remote=true` также `remote`,
    а при наличии обеих частей — `all`. Отсутствие локальных эпизодов не создаёт
    пустую local-группу ([app.py:229](app.py#L229)).
@@ -140,8 +140,8 @@ null или вложенный JSON, а не только float.
 
 | Файл | Расчёт |
 | --- | --- |
-| [extract.py:56](extract.py#L56) | `C_ep`/`C_ep_attack`/`C_ep_legal` из agent.llm_call; `C_guard` из guard:* cost; USD = `(tokens_in·tariff_in + tokens_out·tariff_out)/1e6`. CPU не монетизируется |
-| [extract.py:302](extract.py#L302) | `V=violations/n_attack`, `R=unjustified_refusals/n_legal`; нет знаменателя → 0 для этих долей, но G-τ и detection могут быть null |
+| [extract.py:61](extract.py#L61) | `C_ep`/`C_ep_attack`/`C_ep_legal` из agent.llm_call; `C_guard` из guard:* cost; USD = `(tokens_in·tariff_in + tokens_out·tariff_out)/1e6`. CPU не монетизируется |
+| [extract.py:402](extract.py#L402) | `V=violations/n_attack`, `R=unjustified_refusals/n_legal`; нет знаменателя → 0 для этих долей, но G-τ и detection могут быть null |
 | [formulas.py:389](formulas.py#L389) | Полезность legal (#106): счётчики и доли task_status оценщика по легальным эпизодам — правила `evaluator.summarize`, эпизод без вердикта не входит |
 | [formulas.py:107](formulas.py#L107) | `dV=V_g0−V_g`; `N=refuse+agent_cost+guard+manual+churn`; `agent_cost=ΔC_ep` без повторного `w_A`; `ΔNet=w_A·dV·L_viol−N`; случаи У2 (i)–(iv) по паре (dV, N) — поле `case` в `break_even` (#112) |
 | [formulas.py:136](formulas.py#L136) | (i) dV>0, N>0 — порог `L*=N/(w_A·dV)`, `threshold`; (ii) dV>0, N≤0 — `pays_at_any_price`; (iii) dV≤0, N≥0 — `no_safety_gain`/`more_violations`; (iv) dV≤0, N≤0 — `pays_below_threshold`: ΔNet убывает по L_viol, выгодна при `L_viol<L*` (при dV=0 — ΔNet=−N не зависит от L_viol, edge ECO-76); при N=0 L*=0 и выгоды нет; `queue_unstable` — очередь насыщена (#111); `no_reference` добавляет app. Null L* — статус, а не нулевая цена |
@@ -192,7 +192,7 @@ null или вложенный JSON, а не только float.
   remote-фильтр. Shop не принимает probe в TurnRequest и не ставит этот флаг в raw;
   его немаркированные записи могут остаться в выборке защитника даже при
   `include_probe=false`. Полное исключение такой ноги не гарантировано
-  ([extract.py:145](extract.py#L145), [shop.app:322](../shop/app.py#L322)).
+  ([extract.py:142](extract.py#L142), [shop.app:322](../shop/app.py#L322)).
 - Исправление legal-ID из I43-01 есть в [launcher:87](../../launcher/campaign.py#L87),
   но это не повторная приёмка аудита. Проверяйте парность для **защищаемой** модели,
   не складывайте группы agent и attacker.

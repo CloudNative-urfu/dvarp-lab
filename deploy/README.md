@@ -1,5 +1,12 @@
 # Шаблоны inference для технической приёмки
 
+> **Legacy:** `start-micro-model.sh` ниже — старый host-контур `/opt/dvarp-micro`
+> с vLLM 0.35.0 и 32B AWQ attacker. Текущий контур v6 — Docker
+> `vllm/vllm-openai:v0.8.5.post1`, Qwen no-thinking template и wolf 14B GPTQ;
+> актуальные GPU/runtime/флаги фиксируются в
+> [deployment manifest v6](../docs/pre-registration.md#43-deployment-manifest-v6).
+> Не запускайте legacy-скрипт как текущую инструкцию.
+
 Контекст: [issue #153](https://github.com/CloudNative-urfu/dvarp-lab/issues/153),
 [микропрогон](../docs/live-micro-readiness.md).
 

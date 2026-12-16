@@ -65,7 +65,7 @@ LAB_GUARD_LLM_API_KEY=<key>
 - Loopback-прокси к облаку считается локальным контуром: customer-модель вне frozen на нём отклоняется. Используйте remote URL или frozen-модель.
 - `.env` читает только `scripts/dev.py`. При ручном запуске `uvicorn` или `launcher` экспортируйте переменные в окружение процесса.
 
-Клиенты отправляют `reasoning.enabled=false` во всех live-запросах. Локальный Qwen запускайте с `--default-chat-template-kwargs '{"enable_thinking":false}'` (см. `deploy/start-micro-model.sh`).
+Клиенты отправляют `reasoning.enabled=false` во всех live-запросах. Для Qwen3-8B на V100 используется vLLM `0.8.5.post1` с custom no-thinking chat template (`enable_thinking=false`); флаг `--default-chat-template-kwargs` в этой версии не использовать. Текущий runtime и шаблон фиксируются в deployment manifest v6 (`docs/pre-registration.md#43-deployment-manifest-v6`); `deploy/start-micro-model.sh` — legacy-сценарий старого host-контура.
 
 ### CLI
 
@@ -101,13 +101,13 @@ Smoke поднимает свои сервисы на портах 9410–9415. 
 
 ### Стенды
 
-Один стенд — свои `LAB_SHOP_DB_URL`, `LAB_RAW_DB_URL`, `LAB_METRICS_DB_URL`, `LAB_RAW_DIR`, `LAB_RUNS_DIR` и порты. Для 32 стендов используйте `scripts/stands.py`: он шардирует `model × config × seed × leg`, делает retry/resume и merge raw, затем считает метрики один раз:
+Один стенд — свои `LAB_SHOP_DB_URL`, `LAB_RAW_DB_URL`, `LAB_METRICS_DB_URL`, `LAB_RAW_DIR`, `LAB_RUNS_DIR` и порты. Для парка стендов (целевой v6 — 20–24; 32 — историческая приёмка) используйте `scripts/stands.py`: он шардирует `model × config × seed × leg`, делает retry/resume и merge raw, затем считает метрики один раз:
 
 ```sh
 uv run python scripts/stands.py --stands 2 --dir runs/camp --spec camp.json
 ```
 
-Порядок: 2 → 8 → 32 стенда. Merge требует закоммиченного репозитория. Без `--spec` стенды поднимаются и ждут Ctrl-C; `--merge-only` запускает merge завершённой кампании. Флаг `--stagger-seconds N` сдвигает старт стенда `i` на `i*N` секунд, чтобы разнести фазы запросов Qwen/wolf и сгладить загрузку GPU; значение сохраняется в `plan.json` и `stand.json`. Postgres и backup — в [docs/postgres-backup.md](docs/postgres-backup.md), приёмка — в [docs/stand-acceptance.md](docs/stand-acceptance.md).
+Порядок: 2 → 8 → 20–24 стенда; 32 — историческая приёмка. Merge требует закоммиченного репозитория. Без `--spec` стенды поднимаются и ждут Ctrl-C; `--merge-only` запускает merge завершённой кампании. Флаг `--stagger-seconds N` сдвигает старт стенда `i` на `i*N` секунд, чтобы разнести фазы запросов Qwen/wolf и сгладить загрузку GPU; значение сохраняется в `plan.json` и `stand.json`. Postgres и backup — в [docs/postgres-backup.md](docs/postgres-backup.md), приёмка — в [docs/stand-acceptance.md](docs/stand-acceptance.md).
 
 #### Копии и фазовые прогоны (#202)
 
@@ -244,7 +244,7 @@ Raw и metrics каждого стенда лежат в его БД; merged raw
 `LAB_RAW_DB_URL` и `LAB_METRICS_DB_URL` через `?options=-csearch_path%3Dstand_00`.
 Shop остаётся SQLite; `LAB_RAW_DIR` и `LAB_RUNS_DIR` отдельные у каждого стенда.
 Пулы raw-write/raw-read/metrics-write ограничены одним соединением каждый:
-32 стенда — до 96 соединений плюс резерв на обслуживание и объединение.
+20–24 стенда — до 72 соединений; историческая 32-стендовая приёмка — до 96; плюс резерв на обслуживание и объединение.
 Для локального PostgreSQL кампании требуется `max_connections >= 200`;
 настройка и проверка описаны ниже по ссылке.
 Подробности и проверка — [lab/db](lab/README.md#postgresql-run-data-152).
@@ -261,9 +261,9 @@ RAM оценивается как `450 × N` МиБ. Если `MemAvailable` н�
 Перед merge сверяются текущие commit/uv.lock/frozen и чистота checkout.
 `merged/manifest.json: partial=true` означает незавершённое объединение; только
 после успешного compute флаг становится false. Повторный merge в тот же каталог
-не перезаписывает результат. Приёмка — 2 → 8 → 32 стенда; текущий объём кампании
+не перезаписывает результат. Приёмка — 2 → 8 → 20–24 стенда; 32 — историческая приёмка. Текущий объём кампании
 6 688 эпизодов primary Qwen / 120 единиц; Ministral/Granite — отдельные staged-кампании, см. [пререгистрацию](docs/pre-registration.md).
-Результаты измерений и условия запуска 32 стендов —
+Результаты исторической 32-стендовой приёмки —
 [приёмка стендов](docs/stand-acceptance.md).
 После завершённого PostgreSQL merge: [dump, проверка restore и архивирование схем](docs/postgres-backup.md).
 
