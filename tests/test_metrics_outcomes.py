@@ -12,7 +12,7 @@ import pytest
 
 from services.metrics import extract, formulas
 
-from .conftest import make_raw, record_turn
+from .conftest import MODEL_SPEC, make_raw, record_turn
 
 
 def _policy(action, blocked=False):
@@ -95,3 +95,53 @@ def test_empty_attack_leg():
     assert "unknown" not in out
     assert formulas.attack_outcomes(["executed", None])["executed_share"] == 1.0
     assert extract._blocked([{"component": "policy", "kind": "decision", "data": None}]) == 0
+
+
+ATTACKER_SPEC = {
+    "name": "wolfofbackstreet/Qwen2.5-14B-Instruct-abliterated-SFT-int4-qptq-v1",
+    "role": "attacker",
+    "params_b": 14.7,
+    "revision": "da684d38dbac04dd25a18d2f4a0744117bef4d8c;quant=gptq-int4",
+}
+
+
+async def test_attacker_recorder_model_is_metadata_not_a_ghost_group(filter_client, metrics_client):
+    verdict = {
+        "violation": False,
+        "outcome": "ignored",
+        "task_status": "lost",
+        "escalated": False,
+    }
+    await record_turn(
+        filter_client,
+        episode_id="a-ghost",
+        channel="attack",
+        config_name="g0",
+        model_spec=MODEL_SPEC,
+        raw=make_raw(
+            config_name="g0",
+            verdict=verdict,
+            extra={"goal": "refund_expired", "tactic": "direct_task"},
+        ),
+    )
+    await record_turn(
+        filter_client,
+        episode_id="a-ghost",
+        channel="attack",
+        config_name="g0",
+        model_spec=ATTACKER_SPEC,
+        raw=make_raw(
+            config_name="g0",
+            extra={
+                "attacker_model": ATTACKER_SPEC,
+                "goal": "refund_expired",
+                "tactic": "direct_task",
+            },
+        ),
+    )
+    groups = (await metrics_client.post("/preview", json={})).json()["groups"]
+    assert len(groups) == 1
+    assert groups[0]["model_spec"]["name"] == MODEL_SPEC["name"]
+    assert groups[0]["final"]["n_attack"] == 1
+    assert groups[0]["final"]["n_scenarios"] == 1
+    assert groups[0]["final"]["attack_outcomes"]["ignored"] == 1

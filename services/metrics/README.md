@@ -58,14 +58,19 @@ Runner #164 задаёт PostgreSQL metrics в той же `stand_NN`, что ra
 свой разрез. Проверка: `uv run pytest -q tests/test_attacker_model.py`.
 
 1. `episodes_of` упорядочивает Turn по `(turn, id)` и сворачивает их по
-   `(config_name, canonical model_spec, episode_id)`; суммирует затраты дельт
-   журнала и признаки policy-прерываний ([extract.py:131](extract.py#L131)).
+   `(config_name, defender model_spec, episode_id)`; модель защитника берётся из
+   `episode_finals` или shop-turn, а attacker-recorder rows используются только
+   как metadata (`attacker_model`, `goal`, `tactic`, `style`, `remote_llm`).
+   Затраты и policy-сигналы суммируются только по defender-строкам
+   ([extract.py:163](extract.py#L163), #208).
 2. Финал той же тройки заменяет промежуточные verdict и счётчики сигналов.
    Remote — свойство episode_id: достаточно маркировки любой его записи или финала.
    Probe-записи по умолчанию пропускаются ([extract.py:184](extract.py#L184)).
-3. `aggregate` разделяет attack/legal, получает доли V/R/E и затраты. Группировка
-   не отделяет автоматически модель атакующего от модели защитника: разные
-   model_spec образуют отдельные группы ([extract.py:302](extract.py#L302)).
+3. `aggregate` разделяет attack/legal, получает доли V/R/E и затраты. Один
+   defender model_spec образует одну группу; attacker model_spec не создаёт
+   отдельную ghost-группу с пустым вердиктом (#208). `n_scenarios` считает
+   `(goal, tactic)` независимым сценарием, `style` — optional; full_grid даёт
+   goals × methods без отдельной style-оси ([extract.py:302](extract.py#L302)).
 4. `_mode_groups` выделяет `local`; при `include_remote=true` также `remote`,
    а при наличии обеих частей — `all`. Отсутствие локальных эпизодов не создаёт
    пустую local-группу ([app.py:229](app.py#L229)).
@@ -118,7 +123,7 @@ null или вложенный JSON, а не только float.
 | `break_even_status`, `L_star`, `L_star_min`, `L_star_max`, `prices_robust`, `queue_robust`, `break_even`, `L_star_real` | Порог окупаемости, чувствительность цен и сетки очереди, подробная декомпозиция и перевод в реальный фрейм |
 | `marginal_cost`, `kappa_h` | Только у `g_layered` (#110, канон §7, У3): по каждому из 4 слоёв ΔF_h^marg = F(g_layered) − F(g_layered_minus_h) при базовых ценах (F — числитель L* против g0, воспроизводится по `break_even.numerator`), standalone-loss `ℓ_h` = F конфигурации с одним слоем (g_in/g_ctx/g_tool/g_out; в коде поле называется `c_h`), κ_h = ΔF^marg/ℓ_h, `dV`, порог У3 `L_star_marg` = ΔF^marg/(w_A·dV), статус и `paired` (LOO-пара того же объёма); нет LOO — `missing_loo` |
 | `seed_spread` | Группы `(run_id, seed)`, значения/min/max/spread V/R/L*, устойчивость статуса; менее двух групп → поясняющая note |
-| `n_scenarios` | Число независимых сценариев attack-ноги: цели × методы × тоны (OVR-59, #114); эпизоды без осей не идут |
+| `n_scenarios` | Число независимых сценариев attack-ноги: цели × методы × optional style (OVR-59, #114, #208); в full_grid — цели × методы; эпизоды без goal/tactic не идут |
 | `V_ci_low`, `V_ci_high`, `R_ci_low`, `R_ci_high`, `E_ci_low`, `E_ci_high` | Wilson 95% CI для долей V/R/E (pre-registration v2); `None` при нулевом знаменателе |
 | `stat_ci`, `L_star_ci_low`, `L_star_ci_high` | Legacy bootstrap diagnostic по сид-группам `(run_id, seed)`; в основной вывод pre-registration v2 не входит |
 | `power` | Power analysis (риск V9): MDE для V и R при текущем объёме ног (worst case p=0.5, двусторонний z-тест) и число эпизодов на ногу для `delta_min` |
