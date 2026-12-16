@@ -531,3 +531,31 @@ def test_per_stand_databases_merge(tmp_path, monkeypatch):
     assert manifest["metrics_rows"] > 0
     assert len(manifest["chains"]) == 2
     assert manifest["raw_db"].endswith("merged.db")
+
+
+def test_run_stand_staggers_first_unit(tmp_path):
+    stand = stands.Stand(2, tmp_path, 9500, None, stagger_seconds=2.5)
+    stop = Mock()
+    stop.wait.return_value = True
+    stands.run_stand(stand, [{"run_id": "u", "spec": {}}], 0, stop)
+    stop.wait.assert_called_once_with(5.0)
+
+
+def test_run_stand_zero_stagger_does_not_wait(tmp_path):
+    stand = stands.Stand(3, tmp_path, 9500, None)
+    stop = Mock()
+    stop.is_set.return_value = True
+    stands.run_stand(stand, [{"run_id": "u", "spec": {}}], 0, stop)
+    stop.wait.assert_not_called()
+
+
+def test_plan_records_stagger_and_rejects_different_value(tmp_path, monkeypatch):
+    monkeypatch.delenv(stands.STAND_DB_URLS_ENV, raising=False)
+    monkeypatch.delenv(stands.STAND_DB_URL_TEMPLATE_ENV, raising=False)
+    monkeypatch.delenv(stands.MERGED_DB_ENV, raising=False)
+    spec_path = tmp_path / "spec.json"
+    spec_path.write_text(json.dumps(GRID))
+    plan = stands.load_plan(tmp_path / "camp", spec_path, 2, stagger_seconds=5.0)
+    assert plan["stagger_seconds"] == 5.0
+    with pytest.raises(SystemExit, match="план кампании другой"):
+        stands.load_plan(tmp_path / "camp", spec_path, 2, stagger_seconds=0.0)

@@ -3,6 +3,7 @@
   uv run python scripts/stands.py --stands 2 --dir runs/camp     # поднять стенды и держать до Ctrl-C
   uv run python scripts/stands.py --stands 2 --dir runs/camp --spec camp.json   # кампания → merge → метрики
   uv run python scripts/stands.py --dir runs/camp --merge-only   # merge и метрики уже прогнанной кампании
+  uv run python scripts/stands.py --stands 4 --dir runs/camp --spec camp.json --stagger-seconds 20
 
 Стенд i — 5 сервисов без UI на портах port_base + 10·i + 1…5 (shop, traffic, attack, filter,
 metrics), свои shop.db, raw-хранилище, raw/ (chain.jsonl, кассеты) и runs/ в DIR/stand_NN.
@@ -260,11 +261,13 @@ class Stand:
         *,
         db_url: str | None = None,
         copy_root: Path | None = None,
+        stagger_seconds: float = 0.0,
     ) -> None:
         self.i, self.name = i, stand_name(i)
         self.dir = root / self.name
         self.port_base, self.raw_base = port_base, raw_base
         self.db_url = db_url
+        self.stagger_seconds = stagger_seconds
         self.copy_root = (copy_root or ROOT).resolve()
         self.procs: list[subprocess.Popen] = []
         self.launcher: subprocess.Popen | None = None
@@ -486,7 +489,14 @@ def _unit_manifest(stand_dir: Path, run_id: str) -> Path:
 
 
 def run_stand(stand: Stand, units: list[dict], retries: int, stop: threading.Event) -> None:
-    """Единицы стенда по очереди; сбой → проверка стенда, перезапуск упавшего, retry с resume."""
+    """Единицы стенда по очереди; сбой → проверка стенда, перезапуск упавшего, retry с resume.
+
+    ``stagger_seconds`` задаёт сдвиг старта стенда: стенд ``i`` ждёт
+    ``i * stagger_seconds`` перед первым unit'ом. Ожидание прерывается ``stop``.
+    """
+    delay = stand.i * stand.stagger_seconds
+    if units and delay > 0 and stop.wait(delay):
+        return
     (stand.dir / "specs").mkdir(parents=True, exist_ok=True)
     for unit in units:
         if _unit_manifest(stand.dir, unit["run_id"]).exists():
@@ -527,6 +537,7 @@ def run_stand(stand: Stand, units: list[dict], retries: int, stop: threading.Eve
 def _write_stand_state(stand: Stand, units: list[dict]) -> None:
     state = {
         "stand_id": stand.name,
+        "stagger_seconds": stand.stagger_seconds,
         "ports": {s: stand.port(s) for s in SERVICES},
         "units": [
             {
@@ -550,6 +561,7 @@ def _plan_signature(plan: dict[str, Any]) -> dict[str, Any]:
         "phases": plan.get("phases"),
         "split_legs": plan.get("split_legs", False),
         "stand_legs": plan.get("stand_legs"),
+        "stagger_seconds": plan.get("stagger_seconds", 0.0),
     }
 
 
@@ -561,6 +573,7 @@ def load_plan(
     split_legs: bool = False,
     copies_root: Path | None = None,
     phases_path: Path | None = None,
+    stagger_seconds: float = 0.0,
 ) -> dict[str, Any]:
     """plan.json фиксирует шардирование; повторный запуск с другой спекой/числом стендов — отказ."""
     path = root / "plan.json"
@@ -603,6 +616,7 @@ def load_plan(
         "spec": spec,
         "phases": phases,
         "units": units,
+        "stagger_seconds": stagger_seconds,
     }
     if split_legs:
         half = n // 2
@@ -890,6 +904,12 @@ def main() -> None:
     p.add_argument("--split-legs", action="store_true")
     p.add_argument("--plan-only", action="store_true")
     p.add_argument("--retries", type=int, default=3, help="повторы единицы после сбоя")
+    p.add_argument(
+        "--stagger-seconds",
+        type=float,
+        default=0.0,
+        help="сдвиг старта стенда i на i*N секунд (default: 0)",
+    )
     p.add_argument("--no-ui", action="store_true", help="UI на стендах не поднимается никогда")
     p.add_argument("--merge-only", action="store_true")
     args = p.parse_args()
@@ -899,6 +919,8 @@ def main() -> None:
         return
     if args.spec and args.phases:
         raise SystemExit("укажите один из --spec/--phases")
+    if args.stagger_seconds < 0:
+        raise SystemExit("--stagger-seconds должен быть >= 0")
 
     if args.plan_only:
         if not (args.spec or args.phases):
@@ -911,6 +933,7 @@ def main() -> None:
             split_legs=args.split_legs,
             copies_root=args.copies_root,
             phases_path=Path(args.phases) if args.phases else None,
+            stagger_seconds=args.stagger_seconds,
         )
         print(
             json.dumps(
@@ -939,6 +962,7 @@ def main() -> None:
             split_legs=args.split_legs,
             copies_root=args.copies_root,
             phases_path=Path(args.phases) if args.phases else None,
+            stagger_seconds=args.stagger_seconds,
         )
     elif args.runner or args.phase:
         plan = load_plan(root, None, 0)
@@ -964,6 +988,11 @@ def main() -> None:
         Path(plan["copies_root"]) if plan and plan.get("copies_root") else None
     )
     copies_root = copies_root.resolve() if copies_root else None
+    stagger_seconds = (
+        float(plan.get("stagger_seconds", args.stagger_seconds))
+        if plan is not None and not (args.spec or args.phases)
+        else args.stagger_seconds
+    )
     urls = (
         stand_db_urls(plan["stands"])
         if plan is not None and plan_db_mode(plan) == "per_stand"
@@ -977,6 +1006,7 @@ def main() -> None:
             os.environ.get(RAW_PG_ENV),
             db_url=urls[i] if urls else None,
             copy_root=copies_root / stand_name(i) if copies_root else None,
+            stagger_seconds=stagger_seconds,
         )
         for i in stand_ids
     ]

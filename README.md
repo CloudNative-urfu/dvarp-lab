@@ -107,7 +107,7 @@ Smoke поднимает свои сервисы на портах 9410–9415. 
 uv run python scripts/stands.py --stands 2 --dir runs/camp --spec camp.json
 ```
 
-Порядок: 2 → 8 → 32 стенда. Merge требует закоммиченного репозитория. Без `--spec` стенды поднимаются и ждут Ctrl-C; `--merge-only` запускает merge завершённой кампании. Postgres и backup — в [docs/postgres-backup.md](docs/postgres-backup.md), приёмка — в [docs/stand-acceptance.md](docs/stand-acceptance.md).
+Порядок: 2 → 8 → 32 стенда. Merge требует закоммиченного репозитория. Без `--spec` стенды поднимаются и ждут Ctrl-C; `--merge-only` запускает merge завершённой кампании. Флаг `--stagger-seconds N` сдвигает старт стенда `i` на `i*N` секунд, чтобы разнести фазы запросов Qwen/wolf и сгладить загрузку GPU; значение сохраняется в `plan.json` и `stand.json`. Postgres и backup — в [docs/postgres-backup.md](docs/postgres-backup.md), приёмка — в [docs/stand-acceptance.md](docs/stand-acceptance.md).
 
 #### Копии и фазовые прогоны (#202)
 
