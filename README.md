@@ -109,6 +109,27 @@ uv run python scripts/stands.py --stands 2 --dir runs/camp --spec camp.json
 
 Порядок: 2 → 8 → 32 стенда. Merge требует закоммиченного репозитория. Без `--spec` стенды поднимаются и ждут Ctrl-C; `--merge-only` запускает merge завершённой кампании. Postgres и backup — в [docs/postgres-backup.md](docs/postgres-backup.md), приёмка — в [docs/stand-acceptance.md](docs/stand-acceptance.md).
 
+#### Копии и фазовые прогоны (#202)
+
+Для 8 копий `git worktree` на одном коммите и отдельных БД на стенд:
+
+```sh
+LAB_STANDS_DB_URL_TEMPLATE='postgresql+psycopg://u:p@127.0.0.1:5433/dvarp_s{stand:02d}' \
+LAB_STANDS_MERGED_DB_URL='postgresql+psycopg://u:p@127.0.0.1:5433/dvarp_merged' \
+uv run python scripts/stands.py --dir runs/v5-mini --copies-root /path/to/copies \
+  --phases campaigns/micro-v5-phases.json --stands 8 --phase qwen3-8b-attack
+```
+
+`copies-root` содержит `stand_00…stand_07` — полные git-копии на текущем коммите;
+сервисы и launcher запускаются из них, состояние остаётся в `--dir`.
+
+`--phase` поднимает все 8 стендов, выполняет только единицы фазы и гасит их; шесть
+фаз идут по порядку из `campaigns/micro-v5-phases.json`, после них — `--merge-only`.
+Raw и metrics каждого стенда лежат в его БД; merged raw+metrics — в
+`LAB_STANDS_MERGED_DB_URL`. Вместо списка URL можно задать
+`LAB_STANDS_DB_URL_TEMPLATE` с `{stand}`/`{stand:02d}`. Старый режим без
+`--copies-root`/`--phases` не меняется.
+
 ## Карта репозитория
 
 ### Верхний уровень
@@ -212,6 +233,8 @@ uv run python scripts/stands.py --stands 2 --dir runs/camp --spec camp.json
 | `LAB_RAW_CHAINS` | путь к manifest merge мультистенда: metrics проверяет per-stand цепочки вместо `LAB_RAW_DIR` (#164). |
 | `LAB_METRICS_DB_URL` | `sqlite:///./runs/metrics.db` — подключение к БД метрик. |
 | `LAB_STANDS_RAW_DB_URL`, `LAB_STANDS_METRICS_DB_URL` | только `scripts/stands.py`: Postgres `dvarp_raw` (схема на стенд, merge в `public`) и БД метрик merge; без них — SQLite в каталоге кампании. |
+| `LAB_STANDS_DB_URLS`, `LAB_STANDS_DB_URL_TEMPLATE` | только `scripts/stands.py` (#202): отдельная PostgreSQL/SQLite БД на стенд; `{stand}`/`{stand:02d}` в шаблоне. Raw и metrics стенда — одна БД. |
+| `LAB_STANDS_MERGED_DB_URL` | только `scripts/stands.py` (#202): отдельная БД для merged raw+metrics; не должна совпадать с рабочей БД стенда. |
 | `LAB_RUNS_DIR` | `runs` — корень каталогов манифестов кампаний. |
 
 Консоль UI при dev-запуске доступна на `http://127.0.0.1:9410`; отдельной переменной URL для неё
