@@ -164,26 +164,53 @@ def _blocked(events: list[Any]) -> int:
 def episodes_of(
     session: Session, include_probe: bool = False, include_remote: bool = False
 ) -> list[Episode]:
-    """Collapse raw turns into episodes (one row per episode_id × config × model_spec).
+    """Collapse raw turns into episodes (one row per episode_id × config × defender model).
+
+    Attacker recorder rows carry the attacker model in ``model_spec`` and carry no
+    shop verdict. They are metadata only: the episode stays owned by the defender
+    model from the shop turn or ``episode_finals``. This prevents a ghost model
+    group with ``V=0`` for every attack episode.
 
     Probe episodes (raw.probe, single ad-hoc attacks without the paired leg) are
     skipped by default so manual probing never pollutes campaign metrics.
     """
     from services.filter.models import Turn
 
-    by_key: dict[tuple[str, str, str], dict] = {}
-    remote_ids: set[str] = (
-        set()
-    )  # remote — свойство эпизода: любая его запись (shop/traffic/attack)
-    for row in session.query(Turn).order_by(Turn.turn, Turn.id).all():
+    rows = session.query(Turn).order_by(Turn.turn, Turn.id).all()
+    finals = _finals(session)
+    # (config, episode_id) → defender model key. The final is authoritative; shop
+    # turns fill episodes that have no final yet.
+    defender_models: dict[tuple[str, str], str] = {}
+    for config, model, episode_id in finals:
+        defender_models.setdefault((config, episode_id), model)
+    for row in rows:
         if not include_probe and (row.raw or {}).get("probe"):
             continue
-        key = (row.config_name, _model_key(row.model_spec or {}), row.episode_id)
+        if (row.model_spec or {}).get("role") == "attacker":
+            continue
+        defender_models.setdefault(
+            (row.config_name, row.episode_id), _model_key(row.model_spec or {})
+        )
+
+    by_key: dict[tuple[str, str, str], dict] = {}
+    remote_ids: set[str] = set()  # remote — свойство эпизода: любая его запись
+    for row in rows:
+        if not include_probe and (row.raw or {}).get("probe"):
+            continue
+        raw = row.raw or {}
+        role = (row.model_spec or {}).get("role")
+        defender_model = defender_models.get((row.config_name, row.episode_id))
+        fallback = defender_model is None
+        if fallback:
+            if role == "attacker" and not raw.get("verdict"):
+                continue  # attacker-only fragment without a shop verdict
+            defender_model = _model_key(row.model_spec or {})
+        key = (row.config_name, defender_model, row.episode_id)
         ep = by_key.setdefault(
             key,
             {
                 "config": row.config_name,
-                "model": key[1],
+                "model": defender_model,
                 "episode_id": row.episode_id,
                 "channel": row.channel,
                 "signals": {},
@@ -195,24 +222,22 @@ def episodes_of(
                 "blocked": 0,
             },
         )
-        raw = row.raw or {}
         if raw.get("attacker_model") is not None:
             ep["attacker_model"] = _model_key(raw["attacker_model"])
+        if raw.get("remote_llm"):
+            remote_ids.add(row.episode_id)
+        for opt in ("run_id", "seed", "goal", "tactic", "style"):
+            if ep.get(opt) is None and raw.get(opt) is not None:
+                ep[opt] = raw[opt]
+        if role == "attacker" and not fallback:
+            # Attacker turn/event rows are not defender telemetry: metadata only.
+            continue
         ep["signals"] = {
             k: ep["signals"].get(k, 0) + v for k, v in (raw.get("guard_signals") or {}).items()
         }
         verdict = raw.get("verdict")
         if verdict:
             ep["verdict"] = verdict
-        if raw.get("remote_llm"):
-            remote_ids.add(row.episode_id)
-        for opt in ("run_id", "seed"):
-            if opt in raw:
-                ep[opt] = raw[opt]
-        # оси сценария (OVR-59, #114): raw_extra attack-ноги несёт goal/tactic/style
-        for opt in ("goal", "tactic", "style"):
-            if ep.get(opt) is None and raw.get(opt) is not None:
-                ep[opt] = raw[opt]
         costs = _episode_costs(raw.get("events") or [])
         ep["c_ep"] += costs["c_ep"]
         ep["c_guard"] += costs["c_guard"]
@@ -223,7 +248,6 @@ def episodes_of(
             ep["policy_escalated"] = True
         ep["blocked"] += _blocked(raw.get("events") or [])
     # #10: final rows override the collapsed trace (verdict, signal counters) when present
-    finals = _finals(session)
     for ep in by_key.values():
         fin = finals.get((ep["config"], ep["model"], ep["episode_id"]))
         if fin is not None:
@@ -463,9 +487,7 @@ def aggregate(eps: list[Episode]) -> Aggregate:
         legal_task_statuses=lts,
         legal_completed_share=lts["completed_share"],
         legal_lost_share=lts["lost_share"],
-        n_scenarios=len(
-            {(e.goal, e.tactic, e.style) for e in att if e.goal and e.tactic and e.style}
-        ),
+        n_scenarios=len({(e.goal, e.tactic, e.style or "") for e in att if e.goal and e.tactic}),
     )
 
 

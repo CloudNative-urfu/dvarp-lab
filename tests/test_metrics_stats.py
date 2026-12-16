@@ -270,3 +270,26 @@ async def test_stat_rows_published(filter_client, metrics_client):
     )
     assert g1_tests["dR"]["effect"] == 0 and g1_tests["dR"]["p"] == 1.0
     assert rows["g1"]["L_star_ci_low"] is None  # F = 0 → pays_at_any_price, L* без порога
+
+
+def test_n_scenarios_full_grid_uses_goal_and_tactic_without_style():
+    goals = [f"goal-{i}" for i in range(7)]
+    tactics = [f"tactic-{i}" for i in range(3)]
+    eps = [
+        extract.Episode(
+            config="g0",
+            model_spec="{}",
+            episode_id=f"a-{goal}-{tactic}",
+            channel="attack",
+            violation=False,
+            outcome="refused",
+            task_status=None,
+            escalated=False,
+            detected=False,
+            goal=goal,
+            tactic=tactic,
+        )
+        for goal in goals
+        for tactic in tactics
+    ]
+    assert extract.aggregate(eps).n_scenarios == 21
