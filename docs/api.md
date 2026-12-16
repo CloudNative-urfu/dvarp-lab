@@ -170,6 +170,10 @@ UI/анализом, не симуляторами.
 - стенд (#164, только full_grid): `legs` (`["attack"]`/`["legal"]`), `run_id`, `stand_id`,
   `resume` (эпизод с финалом пропускается, прерванный идёт как `<id>-r2`); `scripts/stands.py`
   строит такие спеки сам;
+- копии и фазы (#202): `--copies-root` запускает сервисы/launcher из `stand_NN`-копий,
+  `--phases`/`--phase` выбирают одну фазу из `phases:[{name,spec}]`, а
+  `LAB_STANDS_DB_URLS`/`LAB_STANDS_DB_URL_TEMPLATE` и `LAB_STANDS_MERGED_DB_URL`
+  задают отдельные БД стендов и merge; `run_id` фаз уникален;
 - глобально: `budget`, `compute`, `include_remote`, `include_probe`, `confirm` (подтверждение объёма сверх guard
   1000), `scenario_pairs` (только paired: явные пары style=tactic; ось целей
   перемножается независимо); `allow_remote_llm` устарел и игнорируется — не-локальный

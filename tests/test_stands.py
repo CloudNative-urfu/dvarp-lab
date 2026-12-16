@@ -3,6 +3,7 @@
 import json
 import sys
 from copy import deepcopy
+from pathlib import Path
 from unittest.mock import MagicMock, Mock
 
 import httpx
@@ -363,3 +364,170 @@ def test_two_stand_merge_computes_and_preserves_chains(merge_campaign):
     assert manifest["metrics_rows"] > 0
     assert len(manifest["chains"]) == 2
     assert metrics._chain_defects() == []
+
+
+PHASES = Path(__file__).resolve().parents[1] / "campaigns" / "micro-v5-phases.json"
+
+
+def test_phase_plan_has_96_unique_units(tmp_path, monkeypatch):
+    monkeypatch.delenv(stands.RAW_PG_ENV, raising=False)
+    monkeypatch.delenv(stands.METRICS_DB_ENV, raising=False)
+    monkeypatch.delenv(stands.STAND_DB_URLS_ENV, raising=False)
+    monkeypatch.delenv(stands.STAND_DB_URL_TEMPLATE_ENV, raising=False)
+    monkeypatch.delenv(stands.MERGED_DB_ENV, raising=False)
+    plan = stands.load_plan(
+        tmp_path,
+        None,
+        8,
+        copies_root=tmp_path / "copies",
+        phases_path=PHASES,
+    )
+    assert len(plan["phases"]) == 6
+    assert len(plan["units"]) == sum(u["episodes"] for u in plan["units"]) == 96
+    assert len({u["run_id"] for u in plan["units"]}) == 96
+    assert {u["leg"] for u in plan["units"]} == {"attack", "legal"}
+    assert {u["phase"] for u in plan["units"]} == {p["name"] for p in plan["phases"]}
+    assert plan["copies_root"] == str((tmp_path / "copies").resolve())
+
+
+def test_phase_plan_rejects_duplicate_phase_names(tmp_path, monkeypatch):
+    monkeypatch.delenv(stands.RAW_PG_ENV, raising=False)
+    data = json.loads(PHASES.read_text())
+    data["phases"].append(deepcopy(data["phases"][0]))
+    path = tmp_path / "phases.json"
+    path.write_text(json.dumps(data))
+    with pytest.raises(SystemExit, match="повторяется"):
+        stands.load_plan(tmp_path, None, 8, phases_path=path)
+
+
+def test_per_stand_db_urls_and_plan_identity(tmp_path, monkeypatch):
+    monkeypatch.setenv(
+        stands.STAND_DB_URLS_ENV,
+        "\n".join(f"sqlite:///{tmp_path}/s{i}.db" for i in range(8)),
+    )
+    monkeypatch.setenv(stands.MERGED_DB_ENV, f"sqlite:///{tmp_path}/merged.db")
+    urls = stands.stand_db_urls(8)
+    plan = stands.load_plan(tmp_path / "camp", None, 8, phases_path=PHASES)
+    assert plan["db_mode"] == "per_stand"
+    assert plan["db_ids"] == [stands.db_identity(url) for url in urls]
+    assert plan["merged_db_id"] == stands.db_identity(f"sqlite:///{tmp_path}/merged.db")
+    stand = stands.Stand(0, tmp_path / "camp", 9500, None, db_url=urls[0])
+    env = stand.env()
+    assert env["LAB_RAW_DB_URL"] == urls[0] == env["LAB_METRICS_DB_URL"]
+
+
+def test_stand_db_url_template(tmp_path, monkeypatch):
+    monkeypatch.delenv(stands.STAND_DB_URLS_ENV, raising=False)
+    monkeypatch.setenv(
+        stands.STAND_DB_URL_TEMPLATE_ENV,
+        f"sqlite:///{tmp_path}/s{{stand:02d}}.db",
+    )
+    urls = stands.stand_db_urls(3)
+    assert urls == [f"sqlite:///{tmp_path}/s{i:02d}.db" for i in range(3)]
+
+
+def test_per_stand_plan_rejects_merged_equal_to_worker(tmp_path, monkeypatch):
+    url = f"sqlite:///{tmp_path}/same.db"
+    monkeypatch.setenv(stands.STAND_DB_URLS_ENV, url)
+    monkeypatch.setenv(stands.MERGED_DB_ENV, url)
+    with pytest.raises(SystemExit, match="совпадает"):
+        stands.load_plan(tmp_path, None, 1, phases_path=PHASES)
+
+
+def test_per_stand_databases_merge(tmp_path, monkeypatch):
+    for key in (
+        stands.RAW_PG_ENV,
+        stands.METRICS_DB_ENV,
+        stands.STAND_DB_URL_TEMPLATE_ENV,
+        "LAB_RAW_CHAINS",
+        "LAB_CHAIN_PIN",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    caches = []
+    for module, name in (
+        (store, "_engines"),
+        (metrics, "_raw_engines"),
+        (metrics, "_metrics_engines"),
+    ):
+        cache = {}
+        caches.append(cache)
+        monkeypatch.setattr(module, name, cache)
+    snapshot = stands.pins.manifest_pins()
+    snapshot["repo"]["dirty"] = False
+    monkeypatch.setattr(stands.pins, "manifest_pins", lambda: snapshot)
+    urls = [f"sqlite:///{tmp_path}/worker-{i}.db" for i in range(2)]
+    units = []
+    try:
+        for i, url in enumerate(urls):
+            stand = stands.Stand(i, tmp_path, 9500, None, db_url=url)
+            stand.dir.mkdir()
+            for key, value in stand.env().items():
+                if key.startswith("LAB_"):
+                    monkeypatch.setenv(key, value)
+            episode_id = f"ep-{i}"
+            filter_app.record(
+                filter_app.RecordRequest(
+                    episode_id=episode_id,
+                    record_id=f"record-{i}",
+                    config_name="g0",
+                    channel="legal",
+                    turn=0,
+                    text="товар",
+                    model_spec=MODEL_SPEC,
+                    raw={"remote_llm": False},
+                )
+            )
+            filter_app.finalize(
+                filter_app.FinalizeRequest(
+                    episode_id=episode_id,
+                    config_name="g0",
+                    channel="legal",
+                    model_spec=MODEL_SPEC,
+                    verdict={"task_status": "completed"},
+                )
+            )
+            run_id = f"run-{i}"
+            manifest = stands._unit_manifest(stand.dir, run_id)
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(
+                json.dumps(
+                    {
+                        **snapshot,
+                        "remote_llm": False,
+                        "cells": [{"leg": "legal", "episodes": [{"legal_episode_id": episode_id}]}],
+                    }
+                )
+            )
+            units.append(
+                {
+                    "run_id": run_id,
+                    "stand": i,
+                    "episodes": 1,
+                    "leg": "legal",
+                    "agent_model": MODEL_SPEC["name"],
+                }
+            )
+        merged_url = f"sqlite:///{tmp_path}/merged.db"
+        plan = {
+            "campaign": "per-stand",
+            "stands": 2,
+            "pg": True,
+            "db_mode": "per_stand",
+            "db_ids": [stands.db_identity(url) for url in urls],
+            "merged_db_id": stands.db_identity(merged_url),
+            "copies_root": None,
+            "units": units,
+        }
+        (tmp_path / "plan.json").write_text(json.dumps(plan))
+        monkeypatch.setenv(stands.STAND_DB_URLS_ENV, "\n".join(urls))
+        monkeypatch.setenv(stands.MERGED_DB_ENV, merged_url)
+        manifest = stands.merge(tmp_path)
+    finally:
+        for cache in caches:
+            for engine in cache.values():
+                engine.dispose()
+    assert manifest["db_mode"] == "per_stand"
+    assert manifest["episodes"] == {"attack": 0, "legal": 2, "total": 2}
+    assert manifest["metrics_rows"] > 0
+    assert len(manifest["chains"]) == 2
+    assert manifest["raw_db"].endswith("merged.db")
