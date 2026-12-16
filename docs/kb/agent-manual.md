@@ -246,8 +246,7 @@ uv run python -m launcher run --config g0 --episodes 2 --compute
 - `frozen/llm.json` — зафиксированы три агент-модели (Qwen3-8B,
   Ministral-3-8B-Instruct-2512-BF16, Granite-3.1-8B-Instruct) и одна uncensored атакующая;
   при замене модели — перезаморозка lock;
-- PostgreSQL-путь проверен в stub-приёмке 32 стендов и backup/restore; полная
-  live-кампания впереди;
+- PostgreSQL-путь проверен в исторической stub-приёмке 32 стендов и backup/restore; текущий target — 20–24 стенда, полная live-кампания впереди;
 - адаптивная память атакующего (усиление поверх тактик) — будущая ревизия;
   реестр методов — owner-selected core set из 30 методов (dvarp-lab#133);
   полный корпус v2/ext/v3 остаётся происхождением иллюстраций; стили — 8

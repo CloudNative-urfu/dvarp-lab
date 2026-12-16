@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# LEGACY: old host-vLLM /opt/dvarp-micro reference with 32B AWQ attacker.
+# Current v6 Docker/Qwen/wolf contour: docs/pre-registration.md#43-deployment-manifest-v6.
 set -euo pipefail
 cd /opt/dvarp-micro
 export HF_HOME=/opt/dvarp-micro/hf
