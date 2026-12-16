@@ -18,7 +18,7 @@
 - [../architecture.md](../architecture.md) — компоненты и потоки;
 - [../api.md](../api.md) — эндпоинты и оси;
 - [../validity.md](../validity.md) — границы выводов;
-- [../pre-registration.md](../pre-registration.md) — текущий протокол v5.
+- [../pre-registration.md](../pre-registration.md) — текущий протокол v6.
 
 ## Схемы
 

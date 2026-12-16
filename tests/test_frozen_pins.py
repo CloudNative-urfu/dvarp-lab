@@ -117,3 +117,16 @@ def test_campaign_refuses_changed_frozen(frozen_copy, tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="economics.json"):
         run_campaign(SPEC, services=svcs)
     assert shop.calls == []  # fail-closed before any service call
+
+
+def test_frozen_attacker_is_wolf_14b_gptq():
+    roster = json.loads((pins.FROZEN / "llm.json").read_text())["models"]
+    attackers = [m for m in roster if m["role"] == "attacker"]
+    assert attackers == [
+        {
+            "name": "wolfofbackstreet/Qwen2.5-14B-Instruct-abliterated-SFT-int4-qptq-v1",
+            "role": "attacker",
+            "params_b": 14.7,
+            "revision": "da684d38dbac04dd25a18d2f4a0744117bef4d8c;quant=gptq-int4",
+        }
+    ]

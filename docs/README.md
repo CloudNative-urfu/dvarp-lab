@@ -11,8 +11,8 @@
 | [architecture.md](architecture.md) | Компоненты, потоки данных, схемы v3. |
 | [api.md](api.md) | Контракты эндпоинтов и формат осей кампании. |
 | [validity.md](validity.md) | Граница претензий, угрозы валидности, переносимость. |
-| [pre-registration.md](pre-registration.md) | Пререгистрация кампании v5. |
-| [pre-registration-plan.md](pre-registration-plan.md) | Практический план кампании v5. |
+| [pre-registration.md](pre-registration.md) | Пререгистрация кампании v6. |
+| [pre-registration-plan.md](pre-registration-plan.md) | Практический план кампании v6. |
 | [stand-acceptance.md](stand-acceptance.md) | Приёмка PostgreSQL-стендов. |
 | [postgres-backup.md](postgres-backup.md) | Dump, restore и архивирование схем. |
 | [live-micro-readiness.md](live-micro-readiness.md) | Датированная live-микро-приёмка. |
