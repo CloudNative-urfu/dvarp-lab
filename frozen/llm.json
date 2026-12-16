@@ -19,10 +19,10 @@
    "revision": "4009206d5fc95d2e65a7b7633e159d6e97e25d35"
   },
   {
-   "name": "ibrahimkettaneh/Qwen2.5-32B-Instruct-abliterated-pass2-AWQ",
+   "name": "wolfofbackstreet/Qwen2.5-14B-Instruct-abliterated-SFT-int4-qptq-v1",
    "role": "attacker",
-   "params_b": 32.0,
-   "revision": "725e146001172f54f842e6ff179cc5cd9dbb7a6c;quant=awq-int4"
+   "params_b": 14.7,
+   "revision": "da684d38dbac04dd25a18d2f4a0744117bef4d8c;quant=gptq-int4"
   }
  ]
 }

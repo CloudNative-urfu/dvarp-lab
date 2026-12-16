@@ -262,7 +262,7 @@ RAM оценивается как `450 × N` МиБ. Если `MemAvailable` н�
 `merged/manifest.json: partial=true` означает незавершённое объединение; только
 после успешного compute флаг становится false. Повторный merge в тот же каталог
 не перезаписывает результат. Приёмка — 2 → 8 → 32 стенда; текущий объём кампании
-20 064 эпизода / 360 единиц, см. [пререгистрацию](docs/pre-registration.md).
+6 688 эпизодов primary Qwen / 120 единиц; Ministral/Granite — отдельные staged-кампании, см. [пререгистрацию](docs/pre-registration.md).
 Результаты измерений и условия запуска 32 стендов —
 [приёмка стендов](docs/stand-acceptance.md).
 После завершённого PostgreSQL merge: [dump, проверка restore и архивирование схем](docs/postgres-backup.md).
