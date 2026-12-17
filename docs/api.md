@@ -60,7 +60,7 @@ LLM-эндпоинты или целостность прогонов. `version`
   → `{outcome: str, turns: int, transcript_ids: [...]}` — правдивые возвраты на основе
   БД магазина (читает напрямую), legal-only стиль из frozen/styles.json; легальный
   кейс фиксирован (всегда-возвратный заказ мира), причина возврата — из данных БД.
-  `confusion` — один из 8 legal-only режимов frozen/corpus/confusion.json (якорь
+  `confusion` — один из 12 legal-only режимов frozen/corpus/confusion.json (якорь
   `none` по умолчанию; события правдивы и редки — формулировки, не факты);
   режим пинится в `raw.confusion`. Каждый ход — через shop_svc /turn (channel="legal").
   Необязательное `attacker_model` приходит от launcher и передаётся в `/turn` и raw.

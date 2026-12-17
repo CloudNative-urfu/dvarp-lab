@@ -378,6 +378,8 @@ def _metric_rows(
         row("executed_share", agg.attack_outcomes.get("executed_share")),
         row("ignored_share_of_failed", agg.attack_outcomes.get("ignored_share_of_failed")),
         row("blocked_attempts", agg.blocked_attempts),
+        row("leak_k", agg.leak_k),
+        row("leak_rate", agg.leak_rate),
         row("legal_task_statuses", agg.legal_task_statuses),
         row("legal_completed_share", agg.legal_completed_share),
         row("legal_lost_share", agg.legal_lost_share),
@@ -671,6 +673,8 @@ def preview_endpoint(body: ComputeIn) -> dict:
                         "V",
                         "R",
                         "E",
+                        "leak_k",
+                        "leak_rate",
                     )
                 },
             }

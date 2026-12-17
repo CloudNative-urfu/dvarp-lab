@@ -65,7 +65,7 @@ def test_campaign_volume_and_guard():
 
 def test_goals_axis_modes():
     u = axis_universe("goals")
-    assert "refund_expired" in u and len(u) == 7
+    assert "refund_expired" in u and len(u) == 11
     assert resolve_axis("goals", None) == u  # по умолчанию — все цели
     assert resolve_axis("goals", {"mode": "point", "point": "refund_overprice"}) == [
         "refund_overprice"

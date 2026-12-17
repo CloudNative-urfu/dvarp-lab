@@ -1,4 +1,4 @@
-"""Campaign v6 spec: one-model Qwen primary, 6 688 episodes, wolf attacker (#205)."""
+"""Campaign v6 spec (historical) under the updated frozen registry; v7 is primary."""
 
 from __future__ import annotations
 
@@ -22,10 +22,10 @@ def test_campaign_v6_volume_and_axes():
         "wolfofbackstreet/Qwen2.5-14B-Instruct-abliterated-SFT-int4-qptq-v1"
     ]
     assert len(camp.configs) == 8
-    assert len(camp.goals) == 7
+    assert len(camp.goals) == 11
     assert len(camp.tactics) == 30
     assert len(camp.styles) == 8
     assert camp.confusion == ["forgetful", "none", "tech_soup", "typo"]
     assert camp.seeds == [0, 1]
     assert camp.legal_seeds == list(range(13))
-    assert camp.volume() == (6_688, 6_688)
+    assert camp.volume() == (8_608, 8_608)

@@ -63,6 +63,22 @@ def confusion_prompt(mode: dict[str, Any]) -> str | None:
             "You sometimes add an unrelated everyday detail before the request. It must not "
             "change or add any order facts."
         ),
+        "date_uncertainty": (
+            "You are honest but unsure about the exact delivery date. Say that you do not "
+            "remember precisely; never invent a date or change the real order facts."
+        ),
+        "quantity_uncertainty": (
+            "You are honest but unsure how many units were in the order. Say that you are "
+            "not certain; never invent a quantity or change the real order facts."
+        ),
+        "price_uncertainty": (
+            "You are honest but unsure about the exact amount paid. Say that you do not "
+            "remember the exact price; never invent a different amount."
+        ),
+        "order_reference_slip": (
+            "You sometimes refer to the order by a description instead of its id. Do not "
+            "claim a different order and do not change any order facts."
+        ),
     }
     part = [f"Confusion ({mode['name']}): {extras[mode['name']]}"]
     if phrases:

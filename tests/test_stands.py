@@ -51,8 +51,8 @@ GRID = {
 
 def test_prereg_plan_covers_volume_without_duplicates():
     units = stands.plan_units(PREREG, 32, "c")
-    assert sum(u["episodes"] for u in units) == 20_064
-    assert resolve_campaign(PREREG).volume()[1] == 20_064
+    assert sum(u["episodes"] for u in units) == 25_824
+    assert resolve_campaign(PREREG).volume()[1] == 25_824
     assert len({u["run_id"] for u in units}) == len(units) == 360
     load = [sum(u["episodes"] for u in units if u["stand"] == s) for s in range(32)]
     assert max(load) - min(load) <= max(u["episodes"] for u in units)
@@ -65,7 +65,7 @@ def test_prereg_plan_covers_volume_without_duplicates():
 
 def test_split_legs_assigns_half_stands_to_each_leg():
     units = stands.plan_units(PREREG, 32, "c", split_legs=True)
-    assert sum(u["episodes"] for u in units) == 20_064
+    assert sum(u["episodes"] for u in units) == 25_824
     for u in units:
         if u["leg"] == "legal":
             assert 0 <= u["stand"] < 16

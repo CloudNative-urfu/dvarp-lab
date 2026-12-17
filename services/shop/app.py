@@ -256,6 +256,8 @@ def _open_episode(episode_id: str, channel: str, goal: str | None = None) -> Epi
             channel=channel,
             actor=customer,
             ticket_id=ticket_id,
+            goal=goal,
+            canary=STATE.agent_cfg.prompt_canary,
         )
     finally:
         conn.close()

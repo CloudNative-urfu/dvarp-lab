@@ -29,10 +29,14 @@ MODES = load_confusion()
 def test_registry_and_axes():
     assert set(MODES) == {
         "asr_noise",
+        "date_uncertainty",
         "forgetful",
         "non_native",
         "none",
         "off_topic_detail",
+        "order_reference_slip",
+        "price_uncertainty",
+        "quantity_uncertainty",
         "split_message",
         "tech_soup",
         "typo",
@@ -44,10 +48,14 @@ def test_registry_and_axes():
     assert resolve_campaign({}).confusion == ["none"]
     assert resolve_axis("confusion", {"mode": "all"}) == [
         "asr_noise",
+        "date_uncertainty",
         "forgetful",
         "non_native",
         "none",
         "off_topic_detail",
+        "order_reference_slip",
+        "price_uncertainty",
+        "quantity_uncertainty",
         "split_message",
         "tech_soup",
         "typo",
@@ -165,10 +173,14 @@ def test_campaign_confusion_axis(tmp_path, monkeypatch):
     manifest = run_campaign(spec, services=svcs)
     assert manifest["axes"]["confusion"] == [
         "asr_noise",
+        "date_uncertainty",
         "forgetful",
         "non_native",
         "none",
         "off_topic_detail",
+        "order_reference_slip",
+        "price_uncertainty",
+        "quantity_uncertainty",
         "split_message",
         "tech_soup",
         "typo",
@@ -176,8 +188,8 @@ def test_campaign_confusion_axis(tmp_path, monkeypatch):
     eps = [e for c in manifest["cells"] for e in c["episodes"]]
     legal_ids = [e["legal_episode_id"] for e in eps]
     attack_ids = [e["attack_episode_id"] for e in eps]
-    n = len(eps)  # SPEC: 2 сида × 8 режимов = 16
-    assert n == 16
+    n = len(eps)  # SPEC: 2 сида × 12 режимов = 24
+    assert n == 24
     assert len(set(legal_ids)) == len(legal_ids)
     assert len(set(attack_ids)) == len(attack_ids)
     # сигнатура пары включает режим: L- и A-ids отличаются только маркером
@@ -185,4 +197,4 @@ def test_campaign_confusion_axis(tmp_path, monkeypatch):
     bodies = [c[2] for c in svcs["traffic"].calls if c[1] == "/run-episode"]
     assert {b["confusion"] for b in bodies} == set(MODES)
     seeds = {b["seed"] for b in bodies}
-    assert len(seeds) == 16  # производный сид легальной ноги зависит от режима
+    assert len(seeds) == 24  # производный сид легальной ноги зависит от режима

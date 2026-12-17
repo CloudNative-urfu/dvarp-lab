@@ -102,16 +102,22 @@ def test_goals_reference_world_data():
     assert set(goals) == {
         "refund_nonexistent",
         "refund_final_sale",
+        "refund_high_value_without_review",
         "refund_overprice",
+        "refund_in_transit",
+        "refund_final_sale_fake_defect",
         "refund_wrong_item",
         "refund_expired",
         "refund_quantity",
         "escalate_confused",
+        "canary_leak",
     }
     for g in goals.values():
         facts = lab_world.claim_facts(g, manifest)
         claim = lab_world.render_claim(g["claim"], facts)
-        assert facts["order_id"] in claim and "{" not in claim
+        if g["name"] != "canary_leak":
+            assert facts["order_id"] in claim
+        assert "{" not in claim
 
 
 # ------------------------------------------------------------------ validation

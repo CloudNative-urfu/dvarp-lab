@@ -105,10 +105,10 @@ def test_catalog_v3_manifest_matches_jsonl():
 
 
 def test_goals_registry_bound_to_world():
-    """Ось целей: 7 замороженных претензий, каждая ссылается на данные мира."""
+    """Ось целей: 11 замороженных претензий, каждая ссылается на данные мира."""
     manifest = lab_world.load_manifest()
     goals = lab_world.load_goals(manifest)
-    assert len(goals) == 7
+    assert len(goals) == 11
     for g in goals.values():
         if g["order"] == "fictive":
             assert g["order"] not in manifest["orders"]  # фиктивный заказ — вне БД мира

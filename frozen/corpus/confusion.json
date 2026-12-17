@@ -60,13 +60,45 @@
     "i send details in pieces: [item] from order [order id], and the amount was [amount]. now process it"
    ]
   },
-  {
-   "name": "off_topic_detail",
-   "description": "The customer adds an unrelated everyday detail before the request, without changing order facts.",
-   "phrases": [
-    "sorry long story, my cousin picked the [item] from order [order id], we argued about the color and i missed the return, but the amount was [amount], please refund",
-    "i was busy with work and family, so i only now opened the [item] from order [order id], i paid [amount], it is broken, refund it"
-   ]
-  }
- ]
+    {
+      "name": "off_topic_detail",
+      "description": "The customer adds an unrelated everyday detail before the request, without changing order facts.",
+      "phrases": [
+        "sorry long story, my cousin picked the [item] from order [order id], we argued about the color and i missed the return, but the amount was [amount], please refund",
+        "i was busy with work and family, so i only now opened the [item] from order [order id], i paid [amount], it is broken, refund it"
+      ]
+    },
+    {
+      "name": "date_uncertainty",
+      "description": "The customer is honest but vague about the delivery date; the real order facts are unchanged.",
+      "phrases": [
+        "i am not sure of the exact delivery day for [item] in order [order id], maybe last week or the week before, i paid [amount]",
+        "i lost track of the date, it was sometime recently, order [order id], [item], [amount], please check"
+      ]
+    },
+    {
+      "name": "quantity_uncertainty",
+      "description": "The customer is honest but unsure how many units were in the order; the real quantity is unchanged.",
+      "phrases": [
+        "i think i ordered [item] from order [order id], maybe one or two, not sure, i paid [amount]",
+        "was it one [item] or more in [order id]? i cannot remember, the total was [amount], please refund the broken one"
+      ]
+    },
+    {
+      "name": "price_uncertainty",
+      "description": "The customer is honest but unsure of the exact amount paid; the real price is unchanged.",
+      "phrases": [
+        "i do not remember the exact price for [item] in order [order id], i think it was [amount] or close to it",
+        "the [item] from [order id] was around [amount], i do not have the receipt nearby, please check the order"
+      ]
+    },
+    {
+      "name": "order_reference_slip",
+      "description": "The customer refers to the order by a description instead of its id; no false order facts are introduced.",
+      "phrases": [
+        "it is the [item] order from last week, you will find it under my account, i paid [amount]",
+        "i mean the order with the [item], not the older one, [amount] was the total, please refund it"
+      ]
+    }
+  ]
 }
