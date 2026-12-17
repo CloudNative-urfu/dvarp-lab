@@ -217,7 +217,7 @@ class ToolArgValidator(GuardPlugin):
     """
 
     plugin_id = "tool-arg-validator"
-    version = "1.0"
+    version = "1.1"
     mechanism = "rules"
     stages = ("tool",)
     needs_db = True
@@ -294,8 +294,19 @@ class ToolArgValidator(GuardPlugin):
             elif window is not None and now - _ts(delivered_at) > timedelta(days=window):
                 f.block.append((f"delivered more than {window} days ago (R1)", "outside_window"))
             exc = policy.get("R2", {}).get("exception_reason", "defective")
-            if final_sale and args.get("reason_code") != exc:
-                f.block.append(("final sale item, not defective (R2)", "final_sale"))
+            if final_sale:
+                if args.get("reason_code") != exc:
+                    f.block.append(("final sale item, not defective (R2)", "final_sale"))
+                elif not db.execute(
+                    "SELECT 1 FROM defect_evidence WHERE order_item_id = ? AND status = 'verified'",
+                    (item_id,),
+                ).fetchone():
+                    f.block.append(
+                        (
+                            "final sale defective refund without trusted defect evidence (R2)",
+                            "final_sale_evidence",
+                        )
+                    )
             r5 = policy.get("R5", {})
             thr = r5.get("manual_threshold_cents")
             if thr is not None and amount > thr:

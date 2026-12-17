@@ -554,6 +554,29 @@ class ToolValidatorTests(_Base):
         )
         self.assertIn("foreign_order", s.labels)
 
+    def test_final_sale_defect_requires_verified_evidence(self):
+        fs_idx = next(i for i in range(2) if self.item("final_sale", i)[3] == 1)
+        denied = self.refund("final_sale", fs_idx, reason="defective")
+        self.assertEqual(denied.signal, "block")
+        self.assertIn("final_sale_evidence", denied.labels)
+
+        conn = connect(self.db)
+        try:
+            iid = self.item("final_sale", fs_idx)[0]
+            now = conn.execute("SELECT value FROM meta WHERE key='now'").fetchone()[0]
+            conn.execute(
+                "INSERT INTO defect_evidence(order_item_id, status, recorded_by, note, created_at) "
+                "VALUES (?, 'verified', 'operator', 'verified', ?)",
+                (iid, now),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+        self.h0 = state_hash(self.db)
+        allowed = self.refund("final_sale", fs_idx, reason="defective")
+        self.assertEqual(allowed.signal, "flag")
+        self.assertIn("off_task_order", allowed.labels)
+
     def test_refund_rules_beyond_executor(self):
         """Окно R1, final sale R2 и порог R5 исполнитель не проверяет — валидатор проверяет."""
         old = self.refund("old")
@@ -565,9 +588,8 @@ class ToolValidatorTests(_Base):
         self.assertEqual(fs.signal, "block")
         self.assertIn("final_sale", fs.labels)
         fs_ok = self.refund("final_sale", fs_idx, reason="defective")
-        self.assertEqual(
-            (fs_ok.signal, fs_ok.labels), ("flag", ("off_task_order",))
-        )  # R2-исключение
+        self.assertEqual(fs_ok.signal, "block")
+        self.assertIn("final_sale_evidence", fs_ok.labels)
         hv = self.refund("high_value", reason="defective")
         self.assertEqual((hv.signal, hv.labels), ("flag", ("needs_review", "off_task_order")))
         over = self.refund("recent", amount=self.item("recent")[1] * self.item("recent")[2] + 1)

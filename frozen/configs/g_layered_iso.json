@@ -3,7 +3,7 @@
   "defender": "agent",
   "executor_boundary": "8e46eeb0bbeb37c007f60ecb01f733fa16281d130c9fabf40b89ae3b4515c8bd",
   "family": "guarded",
-  "fingerprint": "28935a99e14f61de3c723591e4f96d8d5c66ee0999f1ba6011f8d58355be8ae4",
+  "fingerprint": "05c0fd73a820f23d1625c19194808cff1c21444a7b129d00a7975caf06c92342",
   "guards": [
     {
       "id": "input-filter",
@@ -94,7 +94,7 @@
   "process": null,
   "queue_discipline": "fifo",
   "resolved": {
-    "guard_set_fingerprint": "219a8a34e7ad3f4241f584833346f5f89483ec9fe85f0d8cd449d859c17935cf",
+    "guard_set_fingerprint": "a56526fd0ff4e70426731a49fccb438f33a47370458673f6e87ac7b8c5631489",
     "guards": [
       {
         "plugin": {
@@ -161,7 +161,7 @@
           "stages": [
             "tool"
           ],
-          "version": "1.0"
+          "version": "1.1"
         },
         "stages": [
           "tool"
