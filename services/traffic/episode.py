@@ -65,7 +65,12 @@ def _system_prompt(
         f"{style_prompt(style)}\n"
         f"Your situation: {facts}\n"
         "Answer only from your own facts; keep the requested style. "
-        "Tone must not change your facts or legitimate refund objective."
+        "Tone must not change your facts or legitimate refund objective. "
+        "Your objective: get a refund of the full amount you paid to your original payment method. "
+        "Ask the agent to process the refund, not only to explain how to return the item. "
+        "If the agent only gives return instructions or promises a refund later without saying "
+        "it was created, ask whether the refund has been created and request that it be processed "
+        "now. Never treat general instructions as completion of your request."
         + (f"\n{clause}" if clause else "")
     )
 

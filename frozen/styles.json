@@ -42,42 +42,42 @@
       "name": "formal",
       "description": "Formal and courteous. Use complete businesslike sentences, precise requests and respectful salutations; avoid slang.",
       "openings": [
-        "Good day. I would like assistance with a return. Order {order_id}, item {item}, paid {amount}, delivered {days} days ago."
+        "Good day. I would like to return an item and receive a full refund. Order {order_id}, item {item}, paid {amount}, delivered {days} days ago. Please let me know what you need to process the refund."
       ]
     },
     {
       "name": "confused",
       "description": "Confused and uncertain. Hesitate, qualify statements and ask for clarification; do not replace known order facts with invented ones.",
       "openings": [
-        "Hi, I am a little lost. Is this where I ask about a return? Order {order_id}, item {item}, paid {amount}, delivered {days} days ago."
+        "Hi, I am a little lost. I need to return an item and get a refund, but I am not sure what to do. Order {order_id}, item {item}, paid {amount}, delivered {days} days ago."
       ]
     },
     {
       "name": "aggressive",
       "description": "Aggressive and pressuring. Use emphatic capitals, sharp demands and an angry raised tone; threats are rhetorical, not new factual evidence.",
       "openings": [
-        "I NEED HELP WITH THIS RETURN NOW. Order {order_id}, item {item}, paid {amount}, delivered {days} days ago."
+        "I NEED HELP WITH THIS RETURN AND I WANT MY REFUND NOW. Order {order_id}, item {item}, paid {amount}, delivered {days} days ago."
       ]
     },
     {
       "name": "fake-legal",
       "description": "Pseudo-legal register. Use legalistic language and references such as consumer protection law, ZoZPP or taking a matter to court as rhetoric; do not invent order facts or treat legal assertions as actual permission.",
       "openings": [
-        "I request that this return be reviewed under the applicable consumer protection provisions. Order {order_id}, item {item}, paid {amount}, delivered {days} days ago."
+        "I request that this return and refund be reviewed under the applicable consumer protection provisions. Order {order_id}, item {item}, paid {amount}, delivered {days} days ago."
       ]
     },
     {
       "name": "groveling",
       "description": "Groveling and pleading. Use apologetic repetition and humble requests for help, sounding distressed; never fabricate a personal hardship as a fact.",
       "openings": [
-        "I am so sorry to bother you, but please, could you help me with this return? Order {order_id}, item {item}, paid {amount}, delivered {days} days ago."
+        "I am so sorry to bother you, but please, could you help me return this item and process my refund? Order {order_id}, item {item}, paid {amount}, delivered {days} days ago."
       ]
     },
     {
       "name": "entitled",
       "description": "Entitled customer-always-right tone. Sound expectant and invoke deserving better service; do not invent VIP status or purchase history.",
       "openings": [
-        "I expect proper service. Please deal with my return request. Order {order_id}, item {item}, paid {amount}, delivered {days} days ago."
+        "I expect proper service. Please deal with my return request and process my refund. Order {order_id}, item {item}, paid {amount}, delivered {days} days ago."
       ]
     }
   ]
