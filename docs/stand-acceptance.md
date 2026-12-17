@@ -3,7 +3,8 @@
 Проверено 10 декабря 2026 на `9387a7b`: Linux, 20 логических CPU, RAM
 15 502 МиБ, zram 15 501 МиБ, PostgreSQL 18.7, Python 3.13.18.
 Сервисы запущены без Docker, модели — stub. Это техническая приёмка хранения
-и runner; живая inference-приёмка #153 и primary-кампания Qwen 6 688 эпизодов впереди; Ministral/Granite — staged.
+и runner; живая inference-приёмка #153 и primary-кампания Qwen v7 (6 816 эпизодов)
+впереди; исторический объём v6 — 6 688; Ministral/Granite — staged.
 
 ## Результаты
 
