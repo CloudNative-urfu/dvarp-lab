@@ -101,7 +101,7 @@ Smoke поднимает свои сервисы на портах 9410–9415. 
 
 ### Стенды
 
-Один стенд — свои `LAB_SHOP_DB_URL`, `LAB_RAW_DB_URL`, `LAB_METRICS_DB_URL`, `LAB_RAW_DIR`, `LAB_RUNS_DIR` и порты. Для парка стендов (целевой v6 — 20–24; 32 — историческая приёмка) используйте `scripts/stands.py`: он шардирует `model × config × seed × leg`, делает retry/resume и merge raw, затем считает метрики один раз:
+Один стенд — свои `LAB_SHOP_DB_URL`, `LAB_RAW_DB_URL`, `LAB_METRICS_DB_URL`, `LAB_RAW_DIR`, `LAB_RUNS_DIR` и порты. Для парка стендов (целевой v7 — 20–24; 32 — историческая приёмка) используйте `scripts/stands.py`: он шардирует `model × config × seed × leg`, делает retry/resume и merge raw, затем считает метрики один раз:
 
 ```sh
 uv run python scripts/stands.py --stands 2 --dir runs/camp --spec camp.json
@@ -262,7 +262,7 @@ RAM оценивается как `450 × N` МиБ. Если `MemAvailable` н�
 `merged/manifest.json: partial=true` означает незавершённое объединение; только
 после успешного compute флаг становится false. Повторный merge в тот же каталог
 не перезаписывает результат. Приёмка — 2 → 8 → 20–24 стенда; 32 — историческая приёмка. Текущий объём кампании
-6 688 эпизодов primary Qwen / 120 единиц; Ministral/Granite — отдельные staged-кампании, см. [пререгистрацию](docs/pre-registration.md).
+6 816 эпизодов primary Qwen v7 / 32 единицы; Ministral/Granite — отдельные staged-кампании, см. [пререгистрацию](docs/pre-registration.md).
 Результаты исторической 32-стендовой приёмки —
 [приёмка стендов](docs/stand-acceptance.md).
 После завершённого PostgreSQL merge: [dump, проверка restore и архивирование схем](docs/postgres-backup.md).
