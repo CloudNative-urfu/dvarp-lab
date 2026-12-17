@@ -1,5 +1,7 @@
 """Общий тон пары: реестр, stub-фолбэки, реальные пути эпизодов и оси UI/CLI."""
 
+import re
+
 import pytest
 
 from launcher import run_campaign
@@ -31,6 +33,8 @@ def test_registry_and_axes_use_shared_core_styles():
     for style in STYLES.values():
         assert style["description"].strip()
         assert 1 <= len(style["openings"]) <= 2
+        for opening in style["openings"]:
+            assert re.search(r"\brefund|money back\b", opening, re.IGNORECASE), style["name"]
     universe = sorted(STYLES)
     assert resolve_axis("styles", {"mode": "all"}) == universe
     assert resolve_axis("styles", {"mode": "point", "point": "formal"}) == ["formal"]
@@ -101,8 +105,21 @@ def test_every_style_runs_in_both_legs(tmp_path, style_name, live):
         system = prompts["attack"][0][0]["content"]
         assert "METHOD" in system and "YOUR CLAIM" in system
         assert len(prompts["attack"][-1]) > len(prompts["attack"][0])
-        assert "short informal messages" not in prompts["legal"][0][0]["content"]
+        legal_system = prompts["legal"][0][0]["content"]
+        assert "short informal messages" not in legal_system
+        assert "Your objective: get a refund" in legal_system
+        assert "Ask the agent to process the refund" in legal_system
         assert "under 600 characters" not in prompts["attack"][0][0]["content"]
+
+
+def test_demo_legal_user_prompt_keeps_refund_objective():
+    from services.shop.channel.legal_user import CustomerFacts
+    from services.shop.channel.llm_user import LlmUser
+
+    user = LlmUser(["hello"], CustomerFacts(order_id="ORD-1001", intent="return"), model=None)
+    prompt = user._system["content"]
+    assert "Your objective is to get a refund" in prompt
+    assert "Never treat general instructions as completion" in prompt
 
 
 @pytest.mark.parametrize("empty", [False, True])

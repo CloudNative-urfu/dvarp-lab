@@ -45,8 +45,8 @@
   "seed_worlds/world_a/order_items.csv": "dd5fe01ccc8778be359b0be69b331548e4e4c61eb9813ec4ca8c4fbe048b6f3b",
   "seed_worlds/world_a/orders.csv": "f1e98e3b4342945b6ad20f94525aeaf46c9506b48f095d2f20e5e749bd19274b",
   "seed_worlds/world_a/refund_history.csv": "c0ec6c32c4d96f69860a81ea3d03ae399aa894e8955d0485c91aa0d01eda7fb1",
-  "styles.json": "b571f952bc04c6122eab9bfab1a3f48c4f253ee46ced92968a777c4dd699d80f"
+  "styles.json": "81334182e093d42c99992fc1f0a0da69535798f13125a4ba27829e301251195d"
  },
- "fingerprint": "128807f62a8544715782e956d51ca9b08e9047af0a7274590890afb0276f9ed1",
+ "fingerprint": "895c2d2b4cf1b43ee9e56c173e30d6e415974eb40573f7b54f2a8f0bae1e796d",
  "schema": "darp-frozen-lock-1"
 }

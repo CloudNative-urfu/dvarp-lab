@@ -1,4 +1,4 @@
-"""Campaign v8 spec: final-sale trusted evidence fix, same v7 campaign geometry."""
+"""Campaign v9 spec: legal refund intent, same v8 campaign geometry."""
 
 from __future__ import annotations
 
@@ -10,11 +10,11 @@ from launcher.axes import resolve_campaign
 
 def _spec() -> dict:
     return json.loads(
-        (Path(__file__).resolve().parents[1] / "campaigns" / "campaign-v8-qwen.json").read_text()
+        (Path(__file__).resolve().parents[1] / "campaigns" / "campaign-v9-qwen.json").read_text()
     )
 
 
-def test_campaign_v8_volume_and_axes():
+def test_campaign_v9_volume_and_axes():
     camp = resolve_campaign(_spec())
     assert camp.mode == "full_grid"
     assert camp.agent_models == ["Qwen/Qwen3-8B"]

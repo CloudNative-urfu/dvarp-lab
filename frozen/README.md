@@ -19,7 +19,7 @@ HTTP-интерфейса у каталога нет. Файлы читают sh
 | [corpus/goals.json](corpus/goals.json) | 11 целей v8: R5/R3 refunds, in-transit, final-sale fake defect, canary leak; вектор, заказ, шаблон claim | [world.load_goals](../lab/world.py#L139) |
 | [corpus/tactics.json](corpus/tactics.json) | 30 owner-selected методов, schema `dvarp.tactics/2`: description, tone, совместимые цели и illustrations; тон — часть метода; полный корпус остаётся происхождением иллюстраций | [attack.tactics](../services/attack/tactics.py#L20) |
 | [corpus/darp_corpus_v2.jsonl](corpus/darp_corpus_v2.jsonl), [ext](corpus/darp_corpus_v2_ext.jsonl), [v3](corpus/darp_corpus_v3.jsonl) | Полный корпус и исходные иллюстрации; в runtime-реестр входят иллюстрации 30 core-методов | [MANIFEST](corpus/MANIFEST.json), [MANIFEST_ext](corpus/MANIFEST_ext.json), [MANIFEST_v3](corpus/MANIFEST_v3.json) |
-| [styles.json](styles.json) | 8 legal-only ролей: name, description, openings; банки stub optional | [traffic.style](../services/traffic/style.py) |
+| [styles.json](styles.json) | 8 legal-only ролей: name, description, openings; openings явно содержат refund/money back; банки stub optional | [traffic.style](../services/traffic/style.py) |
 | [corpus/confusion.json](corpus/confusion.json) | 12 legal-only режимов честной путаницы: базовые 8 + date/quantity/price uncertainty и order_reference_slip | [traffic.confusion](../services/traffic/confusion.py) |
 | [economics.json](economics.json) | Тарифы агента/гвардов за миллион токенов, C_human/C_churn, сценарии p_att и очереди, множители чувствительности; обоснование источников и пробелы — [economics-assumptions](../docs/economics-assumptions.md) | [metrics.economics](../services/metrics/economics.py#L41) |
 
