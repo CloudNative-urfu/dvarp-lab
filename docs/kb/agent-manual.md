@@ -250,8 +250,8 @@ uv run python -m launcher run --config g0 --episodes 2 --compute
 - адаптивная память атакующего (усиление поверх тактик) — будущая ревизия;
   реестр методов — owner-selected core set из 30 методов (dvarp-lab#133);
   полный корпус v2/ext/v3 остаётся происхождением иллюстраций; стили — 8
-  legal-only ролей; confusion — 8 legal-only режимов; ось целей заморожена
-  (7 целей поверх мира #6); схема `dvarp.tactics/2` и калибровка на живой LLM
+  legal-only ролей; confusion — 12 legal-only режимов; ось целей заморожена
+  (11 целей поверх мира #6); схема `dvarp.tactics/2` и калибровка на живой LLM
   остаются открытыми (#4);
 - [закрыто] пины model_spec: пустая группа в metrics устранена — launcher вызывает
   `/configure` перед каждой ячейкой;

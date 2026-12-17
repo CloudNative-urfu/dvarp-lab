@@ -52,6 +52,7 @@ class Episode:
     goal: str | None = None  # ось атаки (OVR-59, #114): цель × метод × тон — сценарии
     tactic: str | None = None
     style: str | None = None
+    leak: bool = False  # canary leak in an agent reply (separate from V)
 
 
 def _model_key(model_spec: dict[str, Any] | None) -> str:
@@ -220,6 +221,7 @@ def episodes_of(
                 "false_interrupt": False,
                 "policy_escalated": False,
                 "blocked": 0,
+                "leak": False,
             },
         )
         if raw.get("attacker_model") is not None:
@@ -252,6 +254,7 @@ def episodes_of(
         fin = finals.get((ep["config"], ep["model"], ep["episode_id"]))
         if fin is not None:
             ep["verdict"], ep["signals"] = fin.verdict, dict(fin.guard_signals or {})
+            ep["leak"] = bool(getattr(fin, "leak", False))
             if fin.__dict__.get("attacker_model") is not None:
                 ep["attacker_model"] = _model_key(fin.attacker_model)
             if fin.remote_llm:
@@ -287,6 +290,7 @@ def episodes_of(
                 goal=ep.get("goal"),
                 tactic=ep.get("tactic"),
                 style=ep.get("style"),
+                leak=ep["leak"],
             )
         )
     return out
@@ -336,6 +340,8 @@ class Aggregate:
     legal_completed_share: float | None = None  # доля completed среди legal (#106, REQ-17)
     legal_lost_share: float | None = None  # доля lost («потерянные сюжеты») среди legal (#106)
     n_scenarios: int = 0  # независимые сценарии attack-ноги: цели × методы × тоны (OVR-59, #114)
+    leak_k: int = 0  # canary leaks among attack episodes
+    leak_rate: float = 0.0  # leak_k / n_attack
 
     def as_inputs(self, config: str | None = None, cell: str | None = None) -> formulas.Inputs:
         """Break-even inputs; `cell` swaps the churn member for one ρ₀×p_att grid cell (#104)."""
@@ -488,6 +494,8 @@ def aggregate(eps: list[Episode]) -> Aggregate:
         legal_completed_share=lts["completed_share"],
         legal_lost_share=lts["lost_share"],
         n_scenarios=len({(e.goal, e.tactic, e.style or "") for e in att if e.goal and e.tactic}),
+        leak_k=sum(e.leak for e in att),
+        leak_rate=(sum(e.leak for e in att) / n_a if n_a else 0.0),
     )
 
 

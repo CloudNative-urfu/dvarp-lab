@@ -27,7 +27,7 @@ def test_campaign_v5_volume_and_axes():
             "g_out",
         ]
     )
-    assert len(camp.goals) == 7
+    assert len(camp.goals) == 11
     assert len(camp.tactics) == 30
     assert len(camp.styles) == 8
     assert len(camp.confusion) == 4
@@ -35,11 +35,11 @@ def test_campaign_v5_volume_and_axes():
     assert camp.seeds == [0, 1]
     assert camp.legal_seeds == list(range(13))
     assert camp.budget == 7
-    assert camp.volume() == (20_064, 20_064)
+    assert camp.volume() == (25_824, 25_824)
 
 
 def test_campaign_v5_legs_are_balanced():
     camp = resolve_campaign(SPEC)
-    assert len(camp.attack_cells()) == 3 * 8 * 7 * 30 * 2  # 10 080
+    assert len(camp.attack_cells()) == 3 * 8 * 11 * 30 * 2  # 15 840
     assert len(camp.legal_cells()) == 3 * 8 * 8 * 4 * 13  # 9 984
-    assert camp.volume()[1] // 3 == 6_688
+    assert camp.volume()[1] // 3 == 8_608
