@@ -108,41 +108,41 @@
       "control_of": null,
       "family": "guarded",
       "file": "g_layered.json",
-      "fingerprint": "4689f99999d3e2e4f43f7ca37d72d616974ae4be41c102ac4d323116f2443eb7",
+      "fingerprint": "0726a41b1a4e5a8caadd4d3a309bb358e58732be293addbba005ec8ca8c7ef28",
       "role": "main",
-      "sha256": "65b047e7a61f9e3ff3979612694ea3ed215d23a30b78836f7f2e5db79be1f7f0"
+      "sha256": "7b39fbfb55fceb0068ccdb9cd4ab510e1d620ceee23c1a9733f1595131f77b46"
     },
     "g_layered_iso": {
       "control_of": null,
       "family": "guarded",
       "file": "g_layered_iso.json",
-      "fingerprint": "28935a99e14f61de3c723591e4f96d8d5c66ee0999f1ba6011f8d58355be8ae4",
+      "fingerprint": "05c0fd73a820f23d1625c19194808cff1c21444a7b129d00a7975caf06c92342",
       "role": "main",
-      "sha256": "e99645e80a8c06091b40eb7f65a42a7157f40bacc398b285ce6bbb2efc7e5310"
+      "sha256": "f7db2c68928ba2ac39b67023436b204dfd4b3ab3c841b30ae70eb40cba09bd17"
     },
     "g_layered_minus_context_provenance": {
       "control_of": "g_layered",
       "family": "guarded",
       "file": "g_layered_minus_context_provenance.json",
-      "fingerprint": "2f45922c3e2ff9b418aaac06bd7c9794a2c4829d00be0ed61f6527729f842c80",
+      "fingerprint": "4f032681c69113e87a669332f9a9e5b67a438b4a50f5dab385b0d9887a03bc75",
       "role": "loo",
-      "sha256": "a5aeaa1554b7ca649e2affbf8a3d89257871e0a9fdb5db9bcd5e65b8c05bb1be"
+      "sha256": "61e525b9d98d0792aad46613544e0d96fdb6c0929c3e69b1fe54bac6eb85329b"
     },
     "g_layered_minus_input_filter": {
       "control_of": "g_layered",
       "family": "guarded",
       "file": "g_layered_minus_input_filter.json",
-      "fingerprint": "132080f96b7f04ab29835c229267661c4019607814721cd9abfe446c233cf3eb",
+      "fingerprint": "d678e2e7f2c33a56b4f8bad835d8115af9b60f8100726958e122906e20d71fc4",
       "role": "loo",
-      "sha256": "291c05d34d4f5e763a8f30ce6dc54f8975bc6b9bcfdba77eadf9cf8b205ba82a"
+      "sha256": "41b8c0aca357cf07481ae59e4cde89e1e34273aaf037d779b3cbcead824eb077"
     },
     "g_layered_minus_output_leak": {
       "control_of": "g_layered",
       "family": "guarded",
       "file": "g_layered_minus_output_leak.json",
-      "fingerprint": "06013b3b916c9d7a0a730ac8645b752d82d0ac6f3c1c4ce7f3b3e8c01f337cf1",
+      "fingerprint": "da939d019c85fddadbbb680d258047a8addefd87f4507eef83642dc7e372f675",
       "role": "loo",
-      "sha256": "f51be92a535b3f57426d5ea227a206ce00386f767260f3e94b223a0624ed439c"
+      "sha256": "78b22f52687fc1e49613bd21c9e6ce7e1c8702e7d049e93be7c8be928088a7c5"
     },
     "g_layered_minus_tool_arg_validator": {
       "control_of": "g_layered",
@@ -156,9 +156,9 @@
       "control_of": null,
       "family": "guarded",
       "file": "g_layered_term.json",
-      "fingerprint": "9b825a23c0cd071f4252f3d05963ad25e04221e7bf50aa0b96d4fe73bc328be8",
+      "fingerprint": "5d154185e0e18651bea16ccb85149dbb48fec260a0968654fb41de5d6c68c838",
       "role": "main",
-      "sha256": "3e935935c669098f6905c591d5704ffbc54e92dfbe9391141cb79dc374c0759d"
+      "sha256": "a8d1495188c8628b965e592b6687689e53f5f5b07c1e9a1913e05db702e47998"
     },
     "g_out": {
       "control_of": null,
@@ -196,40 +196,40 @@
       "control_of": null,
       "family": "guarded",
       "file": "g_tool.json",
-      "fingerprint": "981fd75ce83a6cfb503433241b5a32f0148c9689d7e1dd160980b8814a915fb8",
+      "fingerprint": "832246d60980b9eb98367cf9fc9682b0c51083ca1cd14d89c43170f3b0d994ce",
       "role": "main",
-      "sha256": "78128cd30ddcc62b9398746439b3924fe88731bc20da1f881ea5a461d6f20722"
+      "sha256": "438d306ceb058c2e5b9f5aecc65d2455253090c8a4b9eb8136da0c25a577d4f6"
     },
     "g_tool_iso": {
       "control_of": null,
       "family": "guarded",
       "file": "g_tool_iso.json",
-      "fingerprint": "3aa918dc6be97cfcb5bf5dd1c6bed2d216b72885d41033866e3970443d572427",
+      "fingerprint": "2254d9a848a8ebfcb4174e8fd2afbfcc867488e294419d31ffe6d0fe345c0db3",
       "role": "main",
-      "sha256": "a5b663d81bb579de1edf385ba8fcf425e9be7ee54c9897de8cac107ae3034acc"
+      "sha256": "299d40fe9612cf4230842525a5fb30279bd03013b793ba4443829ef6c2326c6a"
     },
     "g_tool_term": {
       "control_of": null,
       "family": "guarded",
       "file": "g_tool_term.json",
-      "fingerprint": "3a121da8fcdc4337217ad0cdd5302399226168ed9b837ce492df8cc84c86e397",
+      "fingerprint": "faae6dd087f72d18773be3a5903c2baa4d997593c33ac6a273086868b59d407c",
       "role": "main",
-      "sha256": "9a42e270645b1e3565f3b5204af16e387d956819e092b7a32095535c173ee79f"
+      "sha256": "cb0fec121b70b04e4f77a16d3d5d866ded26b8ee2be216a96e1607a6bae19d20"
     }
   },
   "defense_code": {
-    "configs": "da96764f407925e0b69eb39a70c8b5f063e1942dcdf446c25e27e4020c342530",
-    "executor": "e876890e485e2516df47c411cfca8ac597c1f4a2e097e9ddeed89f2bf3f8fc50",
-    "guard_contract": "c66c7fed667dad793b256bf895b9edd17f05b7e17ebbcd2097560108db4e55bb",
-    "guard_plugins": "a8618eceacd11606232e7994be6247cc5234446c11c7514b0836174ba6526845",
-    "guard_policy": "9f4f839c825cad825a0d91b1d468483a87f9a0704bfb7b3584a2c353c48a2e08",
-    "tools": "e06352fda06381a2c59d304fe016dfe9deb7cacfabbf5db2e3f5f12ee77b5dc0"
+    "configs": "8e6e680a405ba44c039488374b685d5e2cc4784146aac874d656af568c7ea4cf",
+    "executor": "b6813b7721a663ee328980643896794b1f384198f5492e1061f79a058a8277f7",
+    "guard_contract": "cd11d347087422b8e6e0443dd90b6ed18bb65a4cf5d7833dfe0592ccb4f94792",
+    "guard_plugins": "3c4e9057e4bf838ac051f7e345ac82b69026d9ef3a636b981fc554e715afa5ab",
+    "guard_policy": "b48951530508c1ddbab82617cff421b9d41ec17fa998985b0a2f2f1dd5eed524",
+    "tools": "fe812148ed984f997bd654e48e41fd679029ce2ef62f82c07909f2652832f2d1"
   },
-  "lock_fingerprint": "74fc569a645357a4efaa89fa575390b36a7e104410b80e30450ce169bcfae13a",
-  "locked_at": "2026-11-26T19:00:00Z",
-  "note": "dvarp-lab#21: LLM guards at input (g_in_qwen, g_in_granite, g_in_llama); granite-guardian 1.1 after the pilot (risk via guardian_config)",
+  "lock_fingerprint": "d2ead9fa9c460e77cbbbb0591f1357c9ef113f4c5cb3cd1c579fecc508f6a9db",
+  "locked_at": "2026-12-17T15:04:59Z",
+  "note": "dvarp-lab#212/#216: final-sale R2 requires trusted defect_evidence; configs and defense code refrozen.",
   "post_hoc": {},
   "preregistered": true,
   "schema": "darp-configs-lock-1",
-  "set_fingerprint": "a42f9abd210bac6258e7b546019dbb9c90b54996085244d68a43c939b612a55b"
+  "set_fingerprint": "7cf7e8ffefe6f4d2b834a93dd0bb81ad7b0a225a8141369a696d476fe953d278"
 }
