@@ -304,3 +304,10 @@ RAM оценивается как `450 × N` МиБ. Если `MemAvailable` н�
 | [`docs/economics-assumptions.md`](docs/economics-assumptions.md) | Для происхождения экономических констант, модели очереди и пробелов источников. |
 | [`docs/architecture.md`](docs/architecture.md) | Общая схема и схемы v3 сервисов. |
 | [`openspec/`](openspec) | Для истории предложений и спецификаций изменений. |
+
+## Лицензия
+
+Код и материалы репозитория распространяются по лицензии [MIT](LICENSE):
+`Copyright (c) 2026 dvarp-lab contributors`. Согласия контрибьюторов
+зафиксированы в [CONTRIBUTORS.md](CONTRIBUTORS.md); процедура —
+[issue #233](https://github.com/CloudNative-urfu/dvarp-lab/issues/233).
