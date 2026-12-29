@@ -9,6 +9,7 @@
 | Документ | О чём |
 | --- | --- |
 | [architecture.md](architecture.md) | Компоненты, потоки данных, схемы v3. |
+| [defense-questions.md](defense-questions.md) | 28 вопросов комиссии и краткие ответы со ссылками на источники (#232). |
 | [api.md](api.md) | Контракты эндпоинтов и формат осей кампании. |
 | [validity.md](validity.md) | Граница претензий, угрозы валидности, переносимость. |
 | [pre-registration.md](pre-registration.md) | Пререгистрация кампании v6. |
